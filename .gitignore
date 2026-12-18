@@ -46,3 +46,15 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Signing material and store keys: never commit them (see docs/environments.md)
+key.properties
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
+.env
+
+# Claude Code personal settings
+.claude/settings.local.json
