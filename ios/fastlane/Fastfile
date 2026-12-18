@@ -1,0 +1,23 @@
+# fastlane docs: https://docs.fastlane.tools
+# Setup and usage: docs/environments.md › Upload to TestFlight.
+
+default_platform(:ios)
+
+platform :ios do
+  desc "Build the production IPA and upload it to TestFlight"
+  lane :beta do
+    ensure_git_branch(branch: "^main$")
+    ensure_git_status_clean
+
+    # Before the build, so a missing key fails early.
+    app_store_connect_api_key
+
+    # `flutter build ipa` succeeds even when the IPA export fails; the clean
+    # makes sure there is no old IPA to upload.
+    sh("flutter", "clean")
+    sh("flutter", "pub", "get")
+    sh("flutter", "build", "ipa", "--flavor", "production")
+
+    upload_to_testflight(ipa: "../build/ios/ipa/starling.ipa")
+  end
+end
