@@ -1,6 +1,6 @@
 # Development and production setup
 
-Starling has no backend and no runtime configuration. The two flavors only give development and production builds distinct app IDs, so a development build never touches a real pet.
+Starling has no backend and no runtime configuration. On Android and iOS, the two flavors only give development and production builds distinct app IDs, so a development build never touches a real pet. Desktop has no flavors: every desktop build uses the same save.
 
 Run development on a phone or simulator:
 
@@ -23,7 +23,7 @@ flutter build ipa --flavor production
 
 ## Versioning
 
-`version:` in `pubspec.yaml` is the only source, as `<versionName>+<build number>`. The version name is semver (`MAJOR.MINOR.PATCH`). The build number (Android `versionCode`, iOS `CFBundleVersion`) is one integer shared by both platforms, raised by one for every store upload and never reused.
+`version:` in `pubspec.yaml` is the only source, as `<versionName>+<build number>`. The version name is semver (`MAJOR.MINOR.PATCH`). The build number (Android `versionCode`, iOS `CFBundleVersion`) is one integer shared by all platforms, raised by one for every store upload and never reused.
 
 ## Android
 

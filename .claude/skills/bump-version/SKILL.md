@@ -16,7 +16,7 @@ Argument (`$ARGUMENTS`), default `patch`:
 
 The build number always goes up by exactly one, whatever the argument.
 
-This is a local change only: no GitHub issue, no branch, no commit, no PR.
+The skill only edits `pubspec.yaml`: it creates no issue, branch, commit or PR. The bump is merged through its own issue and PR (see `docs/RELEASE_CHECKLIST.md`).
 
 ## Steps
 

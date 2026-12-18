@@ -50,12 +50,12 @@ A creature lives about four weeks of real time. It branches twice: on day 4 its 
 
 | Stage | Duration | What happens |
 |-------|----------|--------------|
-| Egg | About 10 min | Tap it to keep it warm until it hatches |
-| Hatchling | Day 0–1 | Needs drop fast; lots of small care |
-| Fledgling | Day 1–4 | Minigames unlock and growth stats start to count |
-| Juvenile | Day 4–11 | The line is decided by the highest growth stat |
-| Adult | Day 11–25 | The final form is decided by care quality; all minigames available |
-| Elder | Day 25–28 | Slower, sleeps more, then lays an egg and retires |
+| Egg (Uovo) | About 10 min | Tap it to keep it warm until it hatches |
+| Hatchling (Cucciolo) | Day 0–1 | Needs drop fast; lots of small care |
+| Fledgling (Piccolo) | Day 1–4 | Minigames unlock and growth stats start to count |
+| Juvenile (Giovane) | Day 4–11 | The line is decided by the highest growth stat |
+| Adult (Adulto) | Day 11–25 | The final form is decided by care quality; all minigames available |
+| Elder (Anziano) | Day 25–28 | Slower, sleeps more, then lays an egg and retires |
 
 Evolution tree: play picks the line, care picks the outcome.
 

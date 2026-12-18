@@ -61,7 +61,7 @@ Nothing leaves the device. The game has no accounts, network calls, ads or analy
 
 ## Environments
 
-Android has `development` and `production` product flavors with distinct application IDs; iOS has matching schemes with distinct bundle IDs, so a development build never touches a real pet. macOS, Windows and Linux have no flavors. There is no runtime configuration or keys. Do not commit signing material. Android production releases are signed locally with an upload keystore kept outside the repo and read through the gitignored `android/key.properties`; without it a production release build fails. Signing, the fastlane uploads and the version scheme are in [environments.md](environments.md).
+Android has `development` and `production` product flavors with distinct application IDs; iOS has matching schemes with distinct bundle IDs, so a development build never touches a real pet on a phone. macOS, Windows and Linux have no flavors, so a desktop build of any kind uses the same save. There is no runtime configuration or keys. Do not commit signing material. Android production releases are signed locally with an upload keystore kept outside the repo and read through the gitignored `android/key.properties`; without it a production release build fails. Signing, the fastlane uploads and the version scheme are in [environments.md](environments.md).
 
 ## Decisions
 

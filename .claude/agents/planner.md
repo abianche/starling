@@ -17,7 +17,7 @@ Starling is an offline-first virtual pet game in Flutter and Flame: one pet at a
 1. Read `CLAUDE.md`, `docs/GAME_DESIGN.md`, `docs/ARCHITECTURE.md` and the `CLAUDE.md` of the areas the request touches. Check open issues (`gh issue list`) to avoid duplicates.
 2. If the request is ambiguous, ask me up to 3 short questions before creating anything.
 3. Break the work into issues that each fit in **one PR** (a few hours of work). Bigger features become several issues; link them with "Depends on #N".
-4. Create each issue with `gh issue create`, using the `Task` template. Every issue has: **Goal** (one or two sentences), **Acceptance criteria** (checkboxes), **Tests** (at least one test case), **Out of scope** (if useful).
+4. Create each issue with `gh issue create`. Every issue has: **Goal** (one or two sentences), **Acceptance criteria** (checkboxes), **Tests** (at least one test case), **Out of scope** (if useful).
 5. Label every issue: one type (`feature` / `bug` / `chore`) plus any of:
    - `save`: changes the save format (needs a format version bump and a tested migration)
    - `balance`: changes rates, thresholds or rewards from the design doc
