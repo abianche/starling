@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "com.althenos" "\0"
-            VALUE "FileDescription", "starling" "\0"
+            VALUE "FileDescription", APP_DISPLAY_NAME "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "starling" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2026 com.althenos. All rights reserved." "\0"
             VALUE "OriginalFilename", "starling.exe" "\0"
-            VALUE "ProductName", "starling" "\0"
+            VALUE "ProductName", APP_DISPLAY_NAME "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

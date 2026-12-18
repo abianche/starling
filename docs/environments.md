@@ -1,6 +1,6 @@
 # Development and production setup
 
-Starling has no backend and no runtime configuration. On Android and iOS, the two flavors only give development and production builds distinct app IDs, so a development build never touches a real pet. Desktop has no flavors: every desktop build uses the same save.
+Starling has no backend and no runtime configuration. The two flavors, `development` and `production`, only give builds distinct app IDs and names, so a development build never touches a real pet. They exist on every platform, and a desktop build without `--flavor` fails.
 
 Run development on a phone or simulator:
 
@@ -8,10 +8,10 @@ Run development on a phone or simulator:
 flutter run --flavor development
 ```
 
-Run on desktop (macOS, Windows and Linux have no flavors):
+Run on desktop:
 
 ```sh
-flutter run -d macos   # or windows, linux
+flutter run -d macos --flavor development   # or windows, linux
 ```
 
 Build production:
@@ -110,4 +110,8 @@ bundle exec fastlane beta
 
 ## Desktop
 
-macOS, Windows and Linux are built locally with `flutter build macos|windows|linux`. There is no store upload for them yet.
+macOS, Windows and Linux are built locally with `flutter build macos|windows|linux --flavor production`. There is no store upload for them yet.
+
+- **macOS:** `development` (`com.althenos.starling.dev`, "Starling Dev") and `production` (`com.althenos.starling`, "Starling"), as Xcode schemes and `<Mode>-<flavor>` build configurations. The name is `CFBundleDisplayName`.
+- **Linux:** `linux/CMakeLists.txt` sets the GTK `APPLICATION_ID` (same IDs) and the window title per flavor. `BINARY_NAME` stays unchanged, or `flutter run` cannot find the binary.
+- **Windows:** `windows/CMakeLists.txt` sets the window title and the `ProductName` in `Runner.rc` per flavor ("Starling Dev" / "Starling"). The product name decides the app data folder.
