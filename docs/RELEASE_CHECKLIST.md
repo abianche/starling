@@ -50,7 +50,7 @@ Follows Flutter's [iOS release guide](https://docs.flutter.dev/deployment/ios). 
 
 ### 1. Version bump
 
-- [ ] Set `version:` in `pubspec.yaml` ([scheme](environments.md#versioning)) and merge it through its own issue and PR.
+- [ ] Set `version:` in `pubspec.yaml` ([scheme](environments.md#versioning)) and merge it through its own issue and PR, with the `bump-version` skill.
 - [ ] The build number has never been uploaded to App Store Connect.
 
 ### 2. Build and upload

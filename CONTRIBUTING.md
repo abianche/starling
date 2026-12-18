@@ -6,7 +6,7 @@ Thanks for your interest in improving Starling!
 
 - For anything bigger than a small fix, please open an issue first so we can agree on the approach.
 - Keep pull requests focused: one change per PR.
-- Run `flutter analyze` and `flutter test` before submitting.
+- Run `dart format .`, `flutter analyze` and `flutter test` before submitting.
 
 ## License of contributions
 
@@ -23,7 +23,7 @@ By submitting a contribution (code, documentation, assets, or anything else), yo
    or otherwise, under any license terms.
 3. You're not expecting any payment, support, or warranty in return.
 
-To confirm this, add a sign-off line to each commit:
+To confirm this, contributors other than the maintainer add a sign-off line to each commit:
 
 ```
 Signed-off-by: Your Name <you@example.com>
