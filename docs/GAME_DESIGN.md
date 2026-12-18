@@ -1,0 +1,137 @@
+# Starling game design
+
+The source of truth for gameplay. Update it in the same PR as any change to a design decision. Rates and thresholds are starting points to tune in playtests.
+
+## Overview
+
+Starling is an offline virtual pet for phones, with desktop as an extra, built with Flutter and Flame. You hatch an egg and raise the creature for about four weeks of real time. How you care for it, and the minigames you play with it, decide which of the nine adult forms it becomes. When it grows old it leaves an egg that inherits something from it, so the game goes on from generation to generation.
+
+Design pillars:
+
+- **Lives in real time.** The creature eats, sleeps and grows even when the app is closed.
+- **Play decides who it becomes.** Minigames aren't side content: they are how you guide its evolution.
+- **Kind, never cruel.** Neglect has consequences, but a busy week never ends the game.
+- **Offline first.** The core game needs no account, server or connection, and saves on the device. Optional online extras may come later, but playing will never need them.
+
+## Game loop
+
+The player visits the creature about three times a day, for 2–5 minutes each time. A visit goes like this:
+
+1. **Catch up.** On opening, the game simulates the time since the last visit and shows a short "while you were away" note.
+2. **Look at the creature.** Mood, animations and need bars show what it wants.
+3. **Care.** Feed it, wash it, put it to bed, give it medicine if it's sick.
+4. **Play.** One or two minigames. They raise Mood, grow a stat and earn coins for food and toys.
+5. **Leave.** The game saves and schedules a local notification for the next real need (for example when Fullness is running low).
+
+**Real time.** The creature follows the device clock. It sleeps at night (22:00–07:00 local time, changeable in settings), and while it sleeps its needs drop much more slowly.
+
+**Offline catch-up.** Save a `lastSeen` timestamp. On resume, simulate the gap in fixed 1-minute steps, capped at 48 hours, so a long absence can't wipe out progress. If the clock went backwards, ignore the gap instead of punishing or rewarding.
+
+## Stats and needs
+
+The creature has two kinds of values: **needs**, which drop over time and should be kept high, and **growth stats**, which only go up and decide what it evolves into. All values range from 0 to 100.
+
+| Stat | Kind | Drops (awake) | Raised by |
+|------|------|---------------|-----------|
+| Fullness | Need | −1 every 12 min | Food (meal +40, snack +15) |
+| Energy | Need | −1 every 15 min, faster during minigames | Sleep, naps |
+| Mood | Need | −1 every 10 min, faster when other needs are low | Minigames, toys, cuddles |
+| Hygiene | Need | −1 every 20 min, after meals and play | Bath |
+| Agility | Growth | Never | Catch minigame |
+| Smarts | Growth | Never | Memory Song minigame |
+| Strength | Growth | Never | Tug of War minigame |
+| Bond | Growth | Never | Hide and Seek, cuddles, answering needs quickly |
+
+**Care quality** is a hidden score of how well the needs were kept during the current stage (the share of time all four stayed above 25). It decides whether the adult grows up well cared for or scruffy.
+
+## Life cycle and evolution
+
+A creature lives about four weeks of real time. It branches twice: on day 4 its highest growth stat picks one of four lines, and on day 11 the care quality it got as a Juvenile picks the outcome.
+
+| Stage | Duration | What happens |
+|-------|----------|--------------|
+| Egg | About 10 min | Tap it to keep it warm until it hatches |
+| Hatchling | Day 0–1 | Needs drop fast; lots of small care |
+| Fledgling | Day 1–4 | Minigames unlock and growth stats start to count |
+| Juvenile | Day 4–11 | The line is decided by the highest growth stat |
+| Adult | Day 11–25 | The final form is decided by care quality; all minigames available |
+| Elder | Day 25–28 | Slower, sleeps more, then lays an egg and retires |
+
+Evolution tree: play picks the line, care picks the outcome.
+
+| Juvenile line (day 4) | Picked by | Well cared for (day 11) | Scruffy (day 11) |
+|-----------------------|-----------|-------------------------|------------------|
+| Swift | Highest Agility | Darter | Scrapwing |
+| Clever | Highest Smarts | Sage | Muddle |
+| Sturdy | Highest Strength | Bulwark | Brute |
+| Gentle | Highest Bond | Lumen | Mope |
+
+**Aurora** is the rare form, reachable from any line: Bond 90+ and no growth stat below 40.
+
+A well-cared-for adult needs 60% care quality or more as a Juvenile; below that it grows up scruffy, still lovable but with a messier look.
+
+**Generations.** The Elder's egg starts with +10 in the parent's highest growth stat, and inherits its color as a tint and its name. A Hall of Fame keeps every adult you raised, so filling all nine slots is the long-term goal.
+
+## Minigames
+
+Each minigame lasts 30–90 seconds, uses some Energy, raises Mood and grows one stat. That makes "what do I play today?" the main way to guide evolution.
+
+| Minigame | How it plays | Grows | Length | Unlocks |
+|----------|--------------|-------|--------|---------|
+| Catch | Tilt the phone (drag on desktop) to catch falling fruit and dodge rocks | Agility | 45 s | Fledgling |
+| Memory Song | The creature sings a sequence of notes on four keys; repeat it, one note longer each round | Smarts | Until the first mistake, ~60 s | Fledgling |
+| Tug of War | Tap in time with the beat to beat a little rival creature | Strength | 30 s | Juvenile |
+| Hide and Seek | The creature hides in its room; tap the furniture to find it, with fewer hints each time | Bond | ~60 s | Fledgling |
+| Bubble Bath | Swipe to pop soap bubbles before they float away | Hygiene (care) | 30 s | Hatchling |
+
+**Rewards.** A good score gives up to +6 to the minigame's stat and 5–20 coins for food, toys and room items.
+
+**Diminishing returns.** The first three plays of a minigame each day give full growth, the next three half, and the rest only coins and Mood. Repeating one game in a single session doesn't pay, and coming back several times a day does.
+
+**Refusals.** A creature low on Energy or Mood may refuse to play, so players learn to care for it before playing.
+
+## Neglect, sickness and fairness
+
+The creature never dies from neglect. Neglect costs care quality and the well-cared-for adult form, never the save. This is a fixed rule, with no permadeath option.
+
+- **Sickness.** If a need stays at 0 for 3 hours, or Hygiene stays below 15 for 6 hours, the creature gets sick. It stops growing until you give it medicine (costs coins) and let it rest.
+- **Sulking.** After a long absence (over 24 hours) the creature sulks for a while: lower Mood and a few refusals before it's affectionate again. The absence is felt, without harsh punishment.
+- **Holiday mode.** In settings you can send the creature to grandma's for up to 7 days. Needs and growth pause and nothing is lost.
+- **Nights are safe.** Needs drop slowly during sleep, so nobody has to wake up for it.
+- **Clock changes.** Moving the clock backwards is ignored. Moving it forwards counts as a normal absence, with the same 48-hour cap.
+
+## Architecture overview
+
+Creature rules are pure Dart, with no Flutter imports, so they can be unit tested and fast-forwarded. Flame only draws the creature and runs the minigames. Details are in [ARCHITECTURE.md](ARCHITECTURE.md).
+
+**Debug time speed.** The simulator has a hidden multiplier (×1, ×60, ×1440), so a whole four-week life can be tested in minutes.
+
+## MVP scope and milestones
+
+The first playable version has one creature with a full life from egg to adult, two minigames and three adult forms: one line, in its well-cared-for and scruffy versions, plus Aurora. Everything else in this document comes later.
+
+1. **Simulation core.** Domain model, `Simulator.advance`, offline catch-up and unit tests. No graphics yet.
+2. **Main room.** A Flame scene with a placeholder creature sprite, need bars and care buttons (food, clean, sleep, medicine).
+3. **Persistence.** Save and load, catch-up on resume, the "while you were away" note, local notifications.
+4. **Life stages.** Egg to adult, with the reduced evolution rules and the debug time speed selector.
+5. **Two minigames.** Catch and Memory Song, with growth rewards and diminishing returns.
+6. **Real-world test.** Raise a creature at ×1 speed on a real phone for a week and tune the drop rates by feel.
+
+After the MVP: the other three lines and their minigames, Hall of Fame and generations, room decoration, audio.
+
+## Design decisions
+
+| Topic | Decision |
+|-------|----------|
+| Art style | Pixel art (chosen after comparing with a vector style) |
+| Sprite resolution | Creature 64×64 pixels (soft shading, feathers, eyes with irises), items and icons 16×16, backgrounds at 4 pixels per dot |
+| Art production | Sprites generated by a parametric script: expressions, adult forms and inherited colors are parameters, not hand drawings. To do: add PNG export for Flame to the script |
+| Number of creatures | One at a time |
+| Name | The player names the creature, and the name passes to the next generations |
+| Lifespan | No permadeath: the creature never dies |
+| Business model | Free for now; no third-party ads or analytics SDKs |
+| Notifications | Gentle, never guilt-tripping |
+
+## Open questions
+
+- [ ] Is four weeks the right lifespan, or should the first creature grow faster to hook new players? Postponed: not a priority for now.

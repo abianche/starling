@@ -1,0 +1,68 @@
+# Starling architecture
+
+Living document. Update it in the same PR as the change it describes. Gameplay is in [GAME_DESIGN.md](GAME_DESIGN.md).
+
+Starling is offline first: the pet lives on the device, with no accounts, server or push service. Most of the structure below is the target layout from the design doc; folders appear as the issues that need them land.
+
+## Stack
+
+- **Flutter** (stable channel), Dart 3, with `material_ui` for Material widgets
+- **Game engine:** Flame for the pet's room, sprite animations and minigames
+- **Not decided yet:** state management, the save storage package, audio. Each is chosen in its own issue and logged in [DECISIONS.md](DECISIONS.md).
+
+## Folder structure
+
+```
+lib/
+  main.dart
+  domain/      # pure Dart: pet state, stats, life stages, Simulator, Evolution
+  data/        # SaveRepository: the ONLY place that touches storage
+  game/        # Flame: StarlingGame, PetComponent, one component per minigame
+  ui/          # Flutter widgets shown as Flame overlays: need bars, care buttons, menus
+  services/    # platform services such as local notifications
+test/          # mirrors lib/
+```
+
+## Areas
+
+Each area with real logic gets a `CLAUDE.md` with its flows, rules and reasons, listed here (see the `docs-map` skill). None yet.
+
+## Code rules
+
+- `lib/domain/` imports no Flutter or Flame. Every game rule (need decay, sleep, sickness, growth, evolution) lives there and has unit tests.
+- Domain code gets the current time as input, never reads the clock itself, so tests and the debug time speed can advance it.
+- Flame components and widgets show state and forward player actions; they don't decide rules.
+- Each minigame is its own Flame component, reached through Flame's `RouterComponent`.
+- Only `lib/ui/` produces user-facing text.
+
+## Time and simulation
+
+- `Simulator.advance(state, duration)` moves the pet forward in fixed 1-minute steps. On resume it simulates the time since `lastSeen`, capped at 48 hours; a clock moved backwards adds no time.
+- A hidden debug multiplier (×1, ×60, ×1440) speeds up time to test a whole life in minutes. It never ships enabled in production builds.
+
+## Saving
+
+- `SaveRepository` stores the pet state as versioned JSON together with `lastSeen`. It saves after every action and when the app goes to the background (`AppLifecycleState.paused`).
+- Every save goes through this one interface, so an optional online feature such as cloud backup can be added later without touching game logic.
+- **Save format changes are migrations.** The save is the only copy of the player's pet, so every format change bumps the format version by one and adds a migration step; a released version is never edited. Each migration has a test that loads a save of every older version and checks the pet survives with its name, stage and stats. This is the only exception to the no-fallbacks rule.
+
+## Localization
+
+- English and Italian, with Flutter `gen-l10n` ARB files once the first user-facing text lands. Every user-facing string is an ARB key, and both files have the same keys. The game follows the device locale; any other locale gets English.
+
+## Notifications
+
+- After each save, the simulator runs ahead to find when a need will drop below 20, and one local notification is scheduled for that moment.
+- Notifications are gentle and never guilt-trip ("Starling is getting hungry", not "Starling is suffering").
+
+## Privacy
+
+Nothing leaves the device. The game has no accounts, network calls, ads or analytics, and the audience includes kids.
+
+## Environments
+
+Android has `development` and `production` product flavors with distinct application IDs; iOS has matching schemes with distinct bundle IDs, so a development build never touches a real pet. macOS, Windows and Linux have no flavors. There is no runtime configuration or keys. Do not commit signing material. Android production releases are signed locally with an upload keystore kept outside the repo and read through the gitignored `android/key.properties`; without it a production release build fails. Signing, the fastlane uploads and the version scheme are in [environments.md](environments.md).
+
+## Decisions
+
+What was decided and why is in the [decisions log](DECISIONS.md). A change that makes an app-wide decision adds a row there in the same PR.

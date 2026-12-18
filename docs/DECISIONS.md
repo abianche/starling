@@ -1,0 +1,12 @@
+# Decisions log
+
+App-wide decisions and why they were made, newest last. Add a row in the same PR as the change. [Architecture](ARCHITECTURE.md) describes how the code works today; [Game design](GAME_DESIGN.md) holds gameplay decisions.
+
+| Date | Decision | Why |
+|------|----------|-----|
+| 2026-12-17 | Flutter + Flame, mobile first, desktop as an extra | One codebase for every platform; Flame covers sprites and minigames without leaving Flutter |
+| 2026-12-17 | Offline first: no accounts or server, every save through `SaveRepository` | The core game must work without a connection; one save interface lets optional online features come later |
+| 2026-12-17 | Game rules in pure Dart with unit tests; Flame only draws and runs minigames, each its own component | Rules can be tested and fast-forwarded without a device |
+| 2026-12-17 | The pet never dies; free for now, with no third-party ads or analytics SDKs; gentle notifications | A global audience that includes kids; neglect should cost care quality, not the game |
+| 2026-12-18 | `development` and `production` flavors on Android and iOS; Android production releases are signed locally from a keystore outside the repo via `android/key.properties`, with no debug-key fallback | A development build never touches a real pet; signing material never enters the repo or CI |
+| 2026-12-18 | Store uploads (Play closed testing, TestFlight) use fastlane, run locally on a clean `main`; store keys stay outside the repo, with their paths in gitignored `.env` files | Flutter's documented approach; keeps store keys and signing out of CI, and every store build matches a commit on `main` |
