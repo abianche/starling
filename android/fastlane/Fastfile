@@ -1,0 +1,32 @@
+# fastlane docs: https://docs.fastlane.tools
+# Setup and usage: docs/environments.md › Upload with fastlane.
+
+default_platform(:android)
+
+platform :android do
+  desc "Build and upload the production bundle and its release notes to Play closed testing"
+  lane :alpha do
+    ensure_git_branch(branch: "^main$")
+    ensure_git_status_clean
+
+    # supply leaves out a language that has no notes.
+    build = File.read("../../pubspec.yaml")[/^version: .*\+(\d+)$/, 1]
+    Dir["metadata/android/*/"].each do |language|
+      notes = "#{language}changelogs/#{build}.txt"
+      UI.user_error!("Missing release notes: android/fastlane/#{notes}") unless File.exist?(notes)
+    end
+
+    # The clean makes sure there is no old bundle to upload.
+    sh("flutter", "clean")
+    sh("flutter", "pub", "get")
+    sh("flutter", "build", "appbundle", "--flavor", "production")
+
+    upload_to_play_store(
+      track: "alpha",
+      aab: "../build/app/outputs/bundle/productionRelease/app-production-release.aab",
+      skip_upload_metadata: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true
+    )
+  end
+end
