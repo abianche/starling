@@ -5,9 +5,6 @@ project(runner LANGUAGES CXX)
 # The name of the executable created for the application. Change this to change
 # the on-disk name of your application.
 set(BINARY_NAME "starling")
-# The unique GTK application identifier for this application. See:
-# https://wiki.gnome.org/HowDoI/ChooseApplicationID
-set(APPLICATION_ID "com.althenos.starling")
 
 # Explicitly opt in to modern CMake behaviors to avoid warnings with recent
 # versions of CMake.
@@ -49,6 +46,20 @@ endfunction()
 # Flutter library and tool build rules.
 set(FLUTTER_MANAGED_DIR "${CMAKE_CURRENT_SOURCE_DIR}/flutter")
 add_subdirectory(${FLUTTER_MANAGED_DIR})
+
+# The unique GTK application identifier and window title, per flavor. This must
+# come after the line above (which defines FLUTTER_APP_FLAVOR) and before
+# add_subdirectory("runner"). See:
+# https://wiki.gnome.org/HowDoI/ChooseApplicationID
+if(FLUTTER_APP_FLAVOR STREQUAL "development")
+  set(APPLICATION_ID "com.althenos.starling.dev")
+  set(APP_DISPLAY_NAME "Starling Dev")
+elseif(FLUTTER_APP_FLAVOR STREQUAL "production")
+  set(APPLICATION_ID "com.althenos.starling")
+  set(APP_DISPLAY_NAME "Starling")
+else()
+  message(FATAL_ERROR "Pass --flavor development or --flavor production.")
+endif()
 
 # System-level dependencies.
 find_package(PkgConfig REQUIRED)

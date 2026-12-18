@@ -49,6 +49,17 @@ endfunction()
 set(FLUTTER_MANAGED_DIR "${CMAKE_CURRENT_SOURCE_DIR}/flutter")
 add_subdirectory(${FLUTTER_MANAGED_DIR})
 
+# Window title and product name per flavor. FLUTTER_APP_FLAVOR is defined by the
+# line above. The product name also names the app data folder, so each flavor
+# has its own save.
+if(FLUTTER_APP_FLAVOR STREQUAL "development")
+  set(APP_DISPLAY_NAME "Starling Dev")
+elseif(FLUTTER_APP_FLAVOR STREQUAL "production")
+  set(APP_DISPLAY_NAME "Starling")
+else()
+  message(FATAL_ERROR "Pass --flavor development or --flavor production.")
+endif()
+
 # Application build; see runner/CMakeLists.txt.
 add_subdirectory("runner")
 

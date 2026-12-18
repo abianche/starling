@@ -17,10 +17,11 @@
       "args": ["--flavor", "production"]
     },
     {
-      "name": "Starling (desktop)",
+      "name": "Starling (desktop development)",
       "request": "launch",
       "type": "dart",
-      "program": "lib/main.dart"
+      "program": "lib/main.dart",
+      "args": ["--flavor", "development"]
     }
   ]
 }
