@@ -110,7 +110,13 @@ bundle exec fastlane beta
 
 ## Desktop
 
-macOS, Windows and Linux are built locally with `flutter build macos|windows|linux --flavor production`. There is no store upload for them yet.
+macOS, Windows and Linux are built with `flutter build macos|windows|linux --flavor production`. There is no store upload for them yet.
+
+Flutter can't cross-compile desktop apps, so the `Desktop builds` workflow builds unsigned production releases on GitHub runners on every push to `main`, or on demand from Actions › Desktop builds › Run workflow. Download them from the run's Artifacts section:
+
+- `starling-windows-x64`: the `Release` folder; run `starling.exe`. It also runs on Windows on ARM through emulation.
+- `starling-linux-x64` and `starling-linux-arm64`: `bundle/` in a `.tar.gz`; run `bundle/starling`. It needs a graphical session with GTK 3.
+- `starling-macos`: `starling.app` in a `.zip`. It is not notarized, so macOS blocks it until you run `xattr -dr com.apple.quarantine starling.app`.
 
 - **macOS:** `development` (`com.althenos.starling.dev`, "Starling Dev") and `production` (`com.althenos.starling`, "Starling"), as Xcode schemes and `<Mode>-<flavor>` build configurations. The name is `CFBundleDisplayName`.
 - **Linux:** `linux/CMakeLists.txt` sets the GTK `APPLICATION_ID` (same IDs) and the window title per flavor. `BINARY_NAME` stays unchanged, or `flutter run` cannot find the binary.

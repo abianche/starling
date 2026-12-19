@@ -1,0 +1,73 @@
+name: Desktop builds
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  # Check changes to this workflow before they reach main.
+  pull_request:
+    paths: [.github/workflows/desktop.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: windows-x64
+            runner: windows-latest
+            platform: windows
+          - name: linux-x64
+            runner: ubuntu-latest
+            platform: linux
+          - name: linux-arm64
+            runner: ubuntu-24.04-arm
+            platform: linux
+          - name: macos
+            runner: macos-latest
+            platform: macos
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Flutter publishes no Linux arm64 archive, so that runner clones the same tag instead.
+      - if: matrix.name != 'linux-arm64'
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          flutter-version: 3.50.3
+          channel: stable
+          cache: true
+
+      - if: matrix.name == 'linux-arm64'
+        run: |
+          git clone --depth 1 --branch 3.50.3 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+
+      - if: matrix.platform == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev
+
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter build ${{ matrix.platform }} --release --flavor production
+
+      # Archive first: workflow artifacts drop file permissions and macOS symlinks.
+      - if: matrix.platform == 'linux'
+        run: tar -czf starling-${{ matrix.name }}.tar.gz -C build/linux/*/release bundle
+      - if: matrix.platform == 'macos'
+        run: ditto -c -k --keepParent build/macos/Build/Products/Release-production/starling.app starling-macos.zip
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: starling-${{ matrix.name }}
+          path: |
+            starling-${{ matrix.name }}.tar.gz
+            starling-macos.zip
+            build/windows/x64/runner/Release/
+          if-no-files-found: error
