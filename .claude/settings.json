@@ -8,7 +8,8 @@
       "Bash(flutter test:*)",
       "Bash(dart format:*)",
       "Bash(dart analyze:*)",
-      "Bash(gh pr review:*)"
+      "Bash(gh pr review:*)",
+      "Agent(reviewer)"
     ]
   }
 }
