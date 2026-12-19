@@ -26,7 +26,9 @@ test/          # mirrors lib/
 
 ## Areas
 
-Each area with real logic gets a `CLAUDE.md` with its flows, rules and reasons, listed here (see the `docs-map` skill). None yet.
+Each area with real logic gets a `CLAUDE.md` with its flows, rules and reasons, listed here (see the `docs-map` skill).
+
+- [lib/game](../lib/game/CLAUDE.md): the Flame game, its pixel-perfect camera and scene routes.
 
 ## Code rules
 
@@ -35,6 +37,10 @@ Each area with real logic gets a `CLAUDE.md` with its flows, rules and reasons, 
 - Flame components and widgets show state and forward player actions; they don't decide rules.
 - Each minigame is its own Flame component, reached through Flame's `RouterComponent`.
 - Only `lib/ui/` produces user-facing text.
+
+## Game shell
+
+`StarlingGame` is shown from `main.dart` through a `GameWidget`. The world is a fixed 180×320 portrait canvas scaled by a whole number of physical pixels, with no smoothing, and letterboxed. Android devices and iPhones are locked to portrait. Scenes are routes of one `RouterComponent`. Details are in [lib/game/CLAUDE.md](../lib/game/CLAUDE.md).
 
 ## Time and simulation
 

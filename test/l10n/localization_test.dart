@@ -1,8 +1,10 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flame/game.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:starling/game/starling_game.dart';
 import 'package:starling/l10n/app_localizations.dart';
 import 'package:starling/main.dart';
 
@@ -17,8 +19,11 @@ Future<Locale> _pumpWithDeviceLocale(WidgetTester tester, Locale locale) async {
   tester.platformDispatcher.localesTestValue = [locale];
   addTearDown(tester.platformDispatcher.clearLocalesTestValue);
   await tester.pumpWidget(const MainApp());
-  await tester.pumpAndSettle();
-  return Localizations.localeOf(tester.element(find.byType(Scaffold)));
+  // The game loop never settles, so pump once instead of pumpAndSettle.
+  await tester.pump();
+  return Localizations.localeOf(
+    tester.element(find.byType(GameWidget<StarlingGame>)),
+  );
 }
 
 void main() {
