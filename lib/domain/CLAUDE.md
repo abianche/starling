@@ -1,10 +1,10 @@
 # Domain
 
-The pure Dart rules of the pet, with no Flutter or Flame. It holds the pet's state (its name, the four needs, the four growth stats, its life stage, when it hatched, whether it is awake, napping or asleep for the night, and whether it is sick), the `Simulator` that moves it through time, the offline catch-up (`CatchUp`), the sleep rules (`SleepSchedule`, `Sleep`), the care actions (`Care`), the Bond rules (`Bond`) and care quality (`CareQuality`).
+The pure Dart rules of the pet, with no Flutter or Flame. It holds the pet's state (its name, the four needs, the four growth stats, its life stage, when it hatched, whether it is awake, napping or asleep for the night, whether it is sick, and its coins), the `Simulator` that moves it through time, the offline catch-up (`CatchUp`), the sleep rules (`SleepSchedule`, `Sleep`), the care actions (`Care`), the Bond rules (`Bond`), care quality (`CareQuality`) and the coins wallet (`Wallet`).
 
 ## Flows
 
-- New game: `PetState.newEgg` lays an unnamed egg with full needs and zero growth stats, awake and well, not yet hatched.
+- New game: `PetState.newEgg` lays an unnamed egg with full needs, zero growth stats and 30 coins, awake and well, not yet hatched.
 - Time: `Simulator.advance(state, from, to, schedule:)` takes one step per wall-clock minute boundary between the two times. Each step first applies the minute that just passed at the pet's current rest, then sets its rest for the new minute.
 - Decay: an awake minute adds 4 units to every need's decay progress, an asleep minute 1, and a need drops by 1 when its progress reaches 4 × its interval (Fullness 12, Energy 15, Mood 10, Hygiene 20 minutes). Mood counts double while Fullness, Energy or Hygiene is below 25. While asleep, Energy doesn't drop: it rises by 1 every 3 minutes.
 - Night: the pet is asleep for the night whenever the new minute is inside the `SleepSchedule` (default 22:00–07:00, read in the time zone of `to`), and wakes on the first minute outside it.
@@ -12,6 +12,7 @@ The pure Dart rules of the pet, with no Flutter or Flame. It holds the pet's sta
 - Care: `Care.apply(pet, action, now)` gives a meal (+40 Fullness, −5 Hygiene), snack (+15 Fullness, +3 Mood), bath (Hygiene to 100) or cuddle (+5 Mood), and returns `CareDone` with the new pet or `CareRejected` with the reason.
 - Bond: a cuddle gives +1 Bond while cuddles have given less than 5 on `now`'s local day. Each simulator step marks a need that drops below 30 as low since that minute (`BondProgress.lowSince`), and a meal pushing Hygiene below 30 marks it at the meal. A care action raising a marked need, or a nap for marked Energy, within 30 minutes of the mark gives +2 Bond per need; raising it spends the mark either way.
 - Care quality: each simulator step counts its minute in `CareQualityProgress.minutes`, and in `wellMinutes` too if all four needs were above 25 when the minute started, awake or asleep. `CareQuality.percent` is the share from 0 to 100; `CareQuality.reset` empties the count for a new stage and returns the finished stage's percent (stage changes don't call it yet).
+- Coins: `Wallet.earn(pet, amount)` adds coins; `Wallet.spend(pet, amount)` takes them away, or returns null and changes nothing when the pet has fewer than `amount`. Nothing calls them yet.
 - Catch-up: `CatchUp.run(state, lastSeen, now, schedule:)` simulates the gap up to `now`, at most its last 48 hours, and returns an `AwaySummary`: real and simulated time away, the pet before and after, and whether it slept (napped or night) or got sick. Text for the away note is built in `lib/ui/`.
 - Change: rules never edit a pet; they build a new state from the old one with the changed values.
 
@@ -22,6 +23,7 @@ The pure Dart rules of the pet, with no Flutter or Flame. It holds the pet's sta
 - The player can't wake the pet at night, and can't start a nap while asleep or at full Energy: those actions return the pet unchanged.
 - A napping or sleeping pet refuses every care action (`CareRejection.asleep`); the player can wake a nap first. Medicine, the one action allowed while asleep, doesn't exist yet.
 - A need answered once stays unmarked until it climbs back to 30 and drops again, so one drop pays once. A need back at 30 or above, even through sleep, loses its mark without paying. Time passing never gives Bond.
+- Coins are a whole number of 0 or more with no upper limit; a negative balance is clamped to 0 when a state is built. A negative earn or spend amount is a bug and throws.
 - Care quality rounds down, so 59.9% stays below a 60% threshold. A stage with no minutes yet is at 100%. A need at exactly 25 is not above it.
 - Life stages run Egg, Hatchling, Fledgling, Juvenile, Adult. The name and the hatch time are empty while the pet is an egg and, once set, are never cleared.
 
