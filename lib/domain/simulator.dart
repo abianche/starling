@@ -1,4 +1,5 @@
 import 'bond.dart';
+import 'care_quality.dart';
 import 'pet_state.dart';
 import 'sleep.dart';
 
@@ -26,7 +27,8 @@ abstract final class Simulator {
   /// Each step applies the minute that just passed, then puts the pet to
   /// sleep or wakes it by [schedule], read in [to]'s time zone, and ends a
   /// nap at full Energy or after [napMaxMinutes]. A need that drops below
-  /// [lowNeedMark] is marked low from that minute ([Bond.track]).
+  /// [lowNeedMark] is marked low from that minute ([Bond.track]), and every
+  /// minute counts towards care quality ([CareQuality.track]).
   static PetState advance(
     PetState state,
     DateTime from,
@@ -42,7 +44,7 @@ abstract final class Simulator {
         isUtc: to.isUtc,
       );
       final next = _rest(_decay(pet), schedule.isNight(now));
-      pet = Bond.track(pet, next, now);
+      pet = CareQuality.track(pet, Bond.track(pet, next, now));
     }
     return pet;
   }

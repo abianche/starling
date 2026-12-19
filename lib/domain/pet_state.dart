@@ -95,6 +95,30 @@ class BondProgress {
       'cuddleBond: $cuddleBond)';
 }
 
+/// The minutes counted towards care quality in the current life stage.
+///
+/// [minutes] is every minute of the stage, awake or asleep; [wellMinutes] the
+/// ones during which all four needs stayed above the care mark.
+class CareQualityProgress {
+  const CareQualityProgress({this.minutes = 0, this.wellMinutes = 0});
+
+  final int minutes;
+  final int wellMinutes;
+
+  @override
+  bool operator ==(Object other) =>
+      other is CareQualityProgress &&
+      other.minutes == minutes &&
+      other.wellMinutes == wellMinutes;
+
+  @override
+  int get hashCode => Object.hash(minutes, wellMinutes);
+
+  @override
+  String toString() =>
+      'CareQualityProgress(minutes: $minutes, wellMinutes: $wellMinutes)';
+}
+
 /// An immutable snapshot of one pet.
 ///
 /// Needs (fullness, energy, mood, hygiene) drop over time; growth stats
@@ -118,6 +142,7 @@ class PetState {
     this.napMinutes = 0,
     this.decay = const DecayProgress(),
     this.bondProgress = const BondProgress(),
+    this.careQuality = const CareQualityProgress(),
   }) : fullness = _clamp(fullness),
        energy = _clamp(energy),
        mood = _clamp(mood),
@@ -178,6 +203,9 @@ class PetState {
   /// What the Bond rules remember: recent low needs and today's cuddles.
   final BondProgress bondProgress;
 
+  /// The minutes counted towards care quality in the current stage.
+  final CareQualityProgress careQuality;
+
   /// The current value of [need].
   int valueOf(Need need) => switch (need) {
     Need.fullness => fullness,
@@ -207,6 +235,7 @@ class PetState {
     int? napMinutes,
     DecayProgress? decay,
     BondProgress? bondProgress,
+    CareQualityProgress? careQuality,
   }) => PetState(
     name: name ?? this.name,
     fullness: fullness ?? this.fullness,
@@ -224,6 +253,7 @@ class PetState {
     napMinutes: napMinutes ?? this.napMinutes,
     decay: decay ?? this.decay,
     bondProgress: bondProgress ?? this.bondProgress,
+    careQuality: careQuality ?? this.careQuality,
   );
 
   static int _clamp(int value) => value.clamp(statMin, statMax);
@@ -246,7 +276,8 @@ class PetState {
       other.sick == sick &&
       other.napMinutes == napMinutes &&
       other.decay == decay &&
-      other.bondProgress == bondProgress;
+      other.bondProgress == bondProgress &&
+      other.careQuality == careQuality;
 
   @override
   int get hashCode => Object.hash(
@@ -266,6 +297,7 @@ class PetState {
     napMinutes,
     decay,
     bondProgress,
+    careQuality,
   );
 
   @override
