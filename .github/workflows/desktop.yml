@@ -1,8 +1,6 @@
 name: Desktop builds
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
   # Check changes to this workflow before they reach main.
   pull_request:
