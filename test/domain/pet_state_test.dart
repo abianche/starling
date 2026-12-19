@@ -111,6 +111,7 @@ void main() {
           hatchedAt: hatched,
           rest: Rest.awake,
           sick: true,
+          coins: 30,
         ),
       );
     });
