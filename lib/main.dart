@@ -1,11 +1,13 @@
-import 'package:flame/game.dart';
+import 'package:flame_riverpod/flame_riverpod.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'game/starling_game.dart';
 import 'l10n/app_localizations.dart';
+import 'ui/placeholder_overlay.dart';
 
 void main() {
-  runApp(const MainApp());
+  runApp(const ProviderScope(child: MainApp()));
 }
 
 class MainApp extends StatefulWidget {
@@ -18,6 +20,8 @@ class MainApp extends StatefulWidget {
 class _MainAppState extends State<MainApp> {
   // Kept in state so rebuilds don't restart the game.
   final _game = StarlingGame();
+  final _gameWidgetKey =
+      GlobalKey<RiverpodAwareGameWidgetState<StarlingGame>>();
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +29,14 @@ class _MainAppState extends State<MainApp> {
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: GameWidget<StarlingGame>(game: _game),
+      home: RiverpodAwareGameWidget<StarlingGame>(
+        key: _gameWidgetKey,
+        game: _game,
+        overlayBuilderMap: {
+          Overlays.placeholder: (context, game) => const PlaceholderOverlay(),
+        },
+        initialActiveOverlays: const [Overlays.placeholder],
+      ),
     );
   }
 }

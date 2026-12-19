@@ -1,5 +1,6 @@
 import 'package:flame/components.dart';
 import 'package:flame/game.dart';
+import 'package:flame_riverpod/flame_riverpod.dart';
 import 'package:flutter/widgets.dart' show WidgetsBinding;
 
 import 'pixel_perfect_viewport.dart';
@@ -10,9 +11,17 @@ abstract final class Routes {
   static const room = 'room';
 }
 
+/// Overlay names for [StarlingGame.overlays].
+abstract final class Overlays {
+  static const placeholder = 'placeholder';
+}
+
 /// The Flame game: a fixed 180×320 portrait world shown at whole-number
 /// scale, with one route per scene (the room, later each minigame).
-class StarlingGame extends FlameGame {
+///
+/// Components reach app state through Riverpod; show it with
+/// `RiverpodAwareGameWidget`.
+class StarlingGame extends FlameGame with RiverpodGameMixin {
   StarlingGame()
     : super(
         camera: CameraComponent(
@@ -33,6 +42,7 @@ class StarlingGame extends FlameGame {
 
   @override
   Future<void> onLoad() async {
+    await super.onLoad();
     router = RouterComponent(
       initialRoute: Routes.room,
       routes: {Routes.room: Route(() => RoomComponent(size: resolution))},

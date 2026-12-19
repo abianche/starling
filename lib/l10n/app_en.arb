@@ -3,5 +3,18 @@
   "appTitle": "Starling",
   "@appTitle": {
     "description": "The name of the game, shown as the app title."
+  },
+  "placeholderFeed": "Feed",
+  "@placeholderFeed": {
+    "description": "Placeholder button that feeds the pet."
+  },
+  "placeholderFedCount": "{count, plural, =0{Not fed yet} =1{Fed once} other{Fed {count} times}}",
+  "@placeholderFedCount": {
+    "description": "Placeholder text: how many times the pet was fed.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }
