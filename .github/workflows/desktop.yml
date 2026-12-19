@@ -69,5 +69,5 @@ jobs:
           path: |
             starling-${{ matrix.name }}.tar.gz
             starling-macos.zip
-            build/windows/x64/runner/Release/
+            build/windows/x64/production/runner/Release/
           if-no-files-found: error
