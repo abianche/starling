@@ -19,7 +19,7 @@ void main() {
 
     final game = StarlingGame();
     // Flame loads on real async work, so run it outside the fake clock,
-    // as flame_test's FlameTester does.
+    // as Flame's own test helpers do.
     await tester.runAsync(() async {
       await tester.pumpWidget(GameWidget(game: game));
       await tester.pump();
