@@ -8,7 +8,8 @@ Starling is offline first: the pet lives on the device, with no accounts, server
 
 - **Flutter** (stable channel), Dart 3, with `material_ui` for Material widgets
 - **Game engine:** Flame for the pet's room, sprite animations and minigames
-- **Not decided yet:** state management, the save storage package, audio. Each is chosen in its own issue and logged in [DECISIONS.md](DECISIONS.md).
+- **State management:** Riverpod (`flutter_riverpod`), hand-written providers without code generation; `flame_riverpod` lets Flame components read them
+- **Not decided yet:** the save storage package, audio. Each is chosen in its own issue and logged in [DECISIONS.md](DECISIONS.md).
 
 ## Folder structure
 
@@ -18,6 +19,7 @@ lib/
   l10n/        # ARB files; generated AppLocalizations (gitignored)
   domain/      # pure Dart: pet state, stats, life stages, Simulator, Evolution
   data/        # SaveRepository: the ONLY place that touches storage
+  state/       # Riverpod providers: app state shared by the game and the overlays
   game/        # Flame: StarlingGame, PetComponent, one component per minigame
   ui/          # Flutter widgets shown as Flame overlays: need bars, care buttons, menus
   services/    # platform services such as local notifications
@@ -37,6 +39,24 @@ Each area with real logic gets a `CLAUDE.md` with its flows, rules and reasons, 
 - Flame components and widgets show state and forward player actions; they don't decide rules.
 - Each minigame is its own Flame component, reached through Flame's `RouterComponent`.
 - Only `lib/ui/` produces user-facing text.
+
+## State
+
+Who owns what:
+
+| State | Owner |
+|---|---|
+| Position, animation, physics, the game loop | Flame components |
+| A minigame's score during a run | The minigame component; pushed to a provider only when an overlay shows it |
+| Pet state (needs, stats, stage, care quality) | A provider in `lib/state/`, the single source of truth |
+| Game rules | Pure Dart in `lib/domain/`, called by the providers |
+| HUD and menus | Overlays in `lib/ui/`, reading providers as `ConsumerWidget`s |
+| Saves and settings | Providers backed by `SaveRepository` |
+
+- The whole app sits in one `ProviderScope`. `StarlingGame` uses `RiverpodGameMixin` and is shown with a `RiverpodAwareGameWidget`; components that read providers use `RiverpodComponentMixin`.
+- Components prefer `ref.listen` to `ref.watch`: a watch rebuilds the whole `GameWidget` on every change.
+- The pet's clock is not the Flame loop: the pet keeps ageing during minigames and off screen, so a provider drives the simulator with the current time.
+- A minigame never changes the pet. At the end of a run it reports its result to a provider, and the domain turns that into stat and mood changes.
 
 ## Game shell
 

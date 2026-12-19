@@ -1,7 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flame/game.dart';
+import 'package:flame_riverpod/flame_riverpod.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:starling/game/starling_game.dart';
@@ -18,11 +19,11 @@ Iterable<String> _messageKeys(Map<String, dynamic> arb) =>
 Future<Locale> _pumpWithDeviceLocale(WidgetTester tester, Locale locale) async {
   tester.platformDispatcher.localesTestValue = [locale];
   addTearDown(tester.platformDispatcher.clearLocalesTestValue);
-  await tester.pumpWidget(const MainApp());
+  await tester.pumpWidget(const ProviderScope(child: MainApp()));
   // The game loop never settles, so pump once instead of pumpAndSettle.
   await tester.pump();
   return Localizations.localeOf(
-    tester.element(find.byType(GameWidget<StarlingGame>)),
+    tester.element(find.byType(RiverpodAwareGameWidget<StarlingGame>)),
   );
 }
 

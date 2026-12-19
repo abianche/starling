@@ -1,6 +1,9 @@
 import 'dart:ui' show Size;
 
 import 'package:flame/game.dart';
+import 'package:flame_riverpod/flame_riverpod.dart';
+import 'package:flutter/widgets.dart' show GlobalKey;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:starling/game/pixel_perfect_viewport.dart';
 import 'package:starling/game/room/room_component.dart';
@@ -21,7 +24,14 @@ void main() {
     // Flame loads on real async work, so run it outside the fake clock,
     // as Flame's own test helpers do.
     await tester.runAsync(() async {
-      await tester.pumpWidget(GameWidget(game: game));
+      await tester.pumpWidget(
+        ProviderScope(
+          child: RiverpodAwareGameWidget(
+            key: GlobalKey<RiverpodAwareGameWidgetState<StarlingGame>>(),
+            game: game,
+          ),
+        ),
+      );
       await tester.pump();
       await game.ready();
     });
