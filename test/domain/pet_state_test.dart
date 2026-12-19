@@ -121,6 +121,15 @@ void main() {
 
       expect(egg, PetState.newEgg());
     });
+
+    test('keeps decay progress unless replaced, and compares it', () {
+      const progress = DecayProgress(fullness: 3, mood: 7);
+      final pet = PetState.newEgg().copyWith(decay: progress);
+
+      expect(pet.decay, progress);
+      expect(pet.copyWith(mood: 50).decay, progress);
+      expect(pet, isNot(PetState.newEgg()));
+    });
   });
 
   test('life stages are in growth order', () {
