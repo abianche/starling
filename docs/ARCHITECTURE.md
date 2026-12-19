@@ -40,7 +40,7 @@ Each area with real logic gets a `CLAUDE.md` with its flows, rules and reasons, 
 
 ## Game shell
 
-`StarlingGame` is shown from `main.dart` through a `GameWidget`. The world is a fixed 180×320 portrait canvas scaled by a whole number of physical pixels, with no smoothing, and letterboxed. Phones are locked to portrait. Scenes are routes of one `RouterComponent`. Details are in [lib/game/CLAUDE.md](../lib/game/CLAUDE.md).
+`StarlingGame` is shown from `main.dart` through a `GameWidget`. The world is a fixed 180×320 portrait canvas scaled by a whole number of physical pixels, with no smoothing, and letterboxed. Android devices and iPhones are locked to portrait. Scenes are routes of one `RouterComponent`. Details are in [lib/game/CLAUDE.md](../lib/game/CLAUDE.md).
 
 ## Time and simulation
 
