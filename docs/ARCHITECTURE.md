@@ -15,6 +15,7 @@ Starling is offline first: the pet lives on the device, with no accounts, server
 ```
 lib/
   main.dart
+  l10n/        # ARB files; generated AppLocalizations (gitignored)
   domain/      # pure Dart: pet state, stats, life stages, Simulator, Evolution
   data/        # SaveRepository: the ONLY place that touches storage
   game/        # Flame: StarlingGame, PetComponent, one component per minigame
@@ -48,7 +49,9 @@ Each area with real logic gets a `CLAUDE.md` with its flows, rules and reasons, 
 
 ## Localization
 
-- English and Italian, with Flutter `gen-l10n` ARB files once the first user-facing text lands. Every user-facing string is an ARB key, and both files have the same keys. The game follows the device locale; any other locale gets English.
+- English and Italian through Flutter `gen-l10n` (`l10n.yaml`). Every user-facing string is a key in `lib/l10n/app_en.arb` (the template) and `lib/l10n/app_it.arb`; a test fails if the two files' keys differ.
+- `AppLocalizations` is generated into `lib/l10n/` on every `pub get`, `analyze` and `test`, and is gitignored. Its delegates include `material_ui`'s `GlobalMaterialLocalizations.delegates`.
+- The game follows the device locale; any other locale gets English, the first supported locale.
 
 ## Notifications
 

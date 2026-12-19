@@ -1,0 +1,7 @@
+{
+  "@@locale": "en",
+  "appTitle": "Starling",
+  "@appTitle": {
+    "description": "The name of the game, shown as the app title."
+  }
+}
