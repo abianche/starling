@@ -13,7 +13,7 @@ PetState _petWithAll(int value) => PetState(
   bond: value,
   stage: LifeStage.juvenile,
   hatchedAt: DateTime.utc(2026, 12, 1),
-  asleep: false,
+  rest: Rest.awake,
   sick: false,
 );
 
@@ -109,7 +109,7 @@ void main() {
           bond: 0,
           stage: LifeStage.hatchling,
           hatchedAt: hatched,
-          asleep: false,
+          rest: Rest.awake,
           sick: true,
         ),
       );
@@ -117,7 +117,7 @@ void main() {
 
     test('leaves the original unchanged', () {
       final egg = PetState.newEgg();
-      egg.copyWith(fullness: 10, asleep: true);
+      egg.copyWith(fullness: 10, rest: Rest.night);
 
       expect(egg, PetState.newEgg());
     });

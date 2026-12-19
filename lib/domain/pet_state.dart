@@ -7,23 +7,29 @@ const int statMin = 0;
 /// The highest value a need or growth stat can hold.
 const int statMax = 100;
 
-/// Minutes a pet has spent towards its next drop in each need.
+/// Whether the pet is awake, napping or asleep for the night.
+enum Rest { awake, napping, night }
+
+/// Progress a pet has made towards its next change in each need.
 ///
-/// The simulator adds to these every minute and lowers a need when its
-/// counter reaches that need's interval, so a short advance never loses the
-/// minutes it didn't use.
+/// The drop counters are in quarter minutes, so a sleeping pet can decay at a
+/// quarter of the awake rate. [energyGain] is the whole minutes slept towards
+/// the next Energy point. A short advance never loses the progress it didn't
+/// use.
 class DecayProgress {
   const DecayProgress({
     this.fullness = 0,
     this.energy = 0,
     this.mood = 0,
     this.hygiene = 0,
+    this.energyGain = 0,
   });
 
   final int fullness;
   final int energy;
   final int mood;
   final int hygiene;
+  final int energyGain;
 
   @override
   bool operator ==(Object other) =>
@@ -31,15 +37,16 @@ class DecayProgress {
       other.fullness == fullness &&
       other.energy == energy &&
       other.mood == mood &&
-      other.hygiene == hygiene;
+      other.hygiene == hygiene &&
+      other.energyGain == energyGain;
 
   @override
-  int get hashCode => Object.hash(fullness, energy, mood, hygiene);
+  int get hashCode => Object.hash(fullness, energy, mood, hygiene, energyGain);
 
   @override
   String toString() =>
       'DecayProgress(fullness: $fullness, energy: $energy, mood: $mood, '
-      'hygiene: $hygiene)';
+      'hygiene: $hygiene, energyGain: $energyGain)';
 }
 
 /// An immutable snapshot of one pet.
@@ -60,8 +67,9 @@ class PetState {
     required int bond,
     required this.stage,
     required this.hatchedAt,
-    required this.asleep,
+    required this.rest,
     required this.sick,
+    this.napMinutes = 0,
     this.decay = const DecayProgress(),
   }) : fullness = _clamp(fullness),
        energy = _clamp(energy),
@@ -86,7 +94,7 @@ class PetState {
     bond: statMin,
     stage: LifeStage.egg,
     hatchedAt: null,
-    asleep: false,
+    rest: Rest.awake,
     sick: false,
   );
 
@@ -108,8 +116,14 @@ class PetState {
   /// When the egg hatched; null while the pet is still an egg.
   final DateTime? hatchedAt;
 
-  final bool asleep;
+  final Rest rest;
   final bool sick;
+
+  /// Minutes the current nap has lasted; 0 when not napping.
+  final int napMinutes;
+
+  /// Whether the pet is napping or asleep for the night.
+  bool get asleep => rest != Rest.awake;
 
   /// Minutes carried towards the next drop in each need.
   final DecayProgress decay;
@@ -130,8 +144,9 @@ class PetState {
     int? bond,
     LifeStage? stage,
     DateTime? hatchedAt,
-    bool? asleep,
+    Rest? rest,
     bool? sick,
+    int? napMinutes,
     DecayProgress? decay,
   }) => PetState(
     name: name ?? this.name,
@@ -145,8 +160,9 @@ class PetState {
     bond: bond ?? this.bond,
     stage: stage ?? this.stage,
     hatchedAt: hatchedAt ?? this.hatchedAt,
-    asleep: asleep ?? this.asleep,
+    rest: rest ?? this.rest,
     sick: sick ?? this.sick,
+    napMinutes: napMinutes ?? this.napMinutes,
     decay: decay ?? this.decay,
   );
 
@@ -166,8 +182,9 @@ class PetState {
       other.bond == bond &&
       other.stage == stage &&
       other.hatchedAt == hatchedAt &&
-      other.asleep == asleep &&
+      other.rest == rest &&
       other.sick == sick &&
+      other.napMinutes == napMinutes &&
       other.decay == decay;
 
   @override
@@ -183,8 +200,9 @@ class PetState {
     bond,
     stage,
     hatchedAt,
-    asleep,
+    rest,
     sick,
+    napMinutes,
     decay,
   );
 
@@ -193,5 +211,5 @@ class PetState {
       'PetState($name, $stage, fullness: $fullness, energy: $energy, '
       'mood: $mood, hygiene: $hygiene, agility: $agility, smarts: $smarts, '
       'strength: $strength, bond: $bond, hatchedAt: $hatchedAt, '
-      'asleep: $asleep, sick: $sick, $decay)';
+      'rest: $rest, napMinutes: $napMinutes, sick: $sick, $decay)';
 }
