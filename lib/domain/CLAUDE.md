@@ -1,25 +1,31 @@
 # Domain
 
-The pure Dart rules of the pet, with no Flutter or Flame. It holds the pet's state (its name, the four needs, the four growth stats, its life stage, when it hatched, and whether it is asleep or sick) and the `Simulator` that moves it through time.
+The pure Dart rules of the pet, with no Flutter or Flame. It holds the pet's state (its name, the four needs, the four growth stats, its life stage, when it hatched, whether it is awake, napping or asleep for the night, and whether it is sick), the `Simulator` that moves it through time, and the sleep rules (`SleepSchedule`, `Sleep`).
 
 ## Flows
 
 - New game: `PetState.newEgg` lays an unnamed egg with full needs and zero growth stats, awake and well, not yet hatched.
-- Time: `Simulator.advance(state, from, to)` takes one step per wall-clock minute boundary between the two times. Each step adds a minute to every need's decay progress and lowers the need by 1 when the progress reaches its interval (Fullness 12, Energy 15, Mood 10, Hygiene 20). Mood adds two minutes per step while Fullness, Energy or Hygiene is below 25.
+- Time: `Simulator.advance(state, from, to, schedule:)` takes one step per wall-clock minute boundary between the two times. Each step first applies the minute that just passed at the pet's current rest, then sets its rest for the new minute.
+- Decay: an awake minute adds 4 units to every need's decay progress, an asleep minute 1, and a need drops by 1 when its progress reaches 4 × its interval (Fullness 12, Energy 15, Mood 10, Hygiene 20 minutes). Mood counts double while Fullness, Energy or Hygiene is below 25. While asleep, Energy doesn't drop: it rises by 1 every 3 minutes.
+- Night: the pet is asleep for the night whenever the new minute is inside the `SleepSchedule` (default 22:00–07:00, read in the time zone of `to`), and wakes on the first minute outside it.
+- Nap: `Sleep.startNap` puts an awake pet below 100 Energy to nap. It ends on the step that reaches Energy 100 or 60 minutes, or with `Sleep.wake`. A nap running into the night becomes night sleep.
 - Change: rules never edit a pet; they build a new state from the old one with the changed values.
 
 ## Rules and edge cases
 
 - Every need and growth stat is a whole number from 0 to 100. Values outside the range are clamped whenever a state is built, so a rule can add or subtract without checking bounds.
-- Time running backwards (`to` before `from`) changes nothing. Sleep and stage-based rates don't exist yet: every pet decays at the awake rate.
+- Time running backwards (`to` before `from`) changes nothing. Stage-based rates don't exist yet.
+- The player can't wake the pet at night, and can't start a nap while asleep or at full Energy: those actions return the pet unchanged.
 - Life stages run Egg, Hatchling, Fledgling, Juvenile, Adult. The name and the hatch time are empty while the pet is an egg and, once set, are never cleared.
 
 ## Why
 
 - The state is immutable so the simulator can step it forward and tests can compare snapshots by value.
 - Leftover minutes live in the state (`DecayProgress`), not in the clock: later rules change rates (sleep, hatchlings, low needs), and a drop schedule tied to clock minutes can't express rates like every 2.5 minutes.
+- Decay progress is in quarter minutes so sleep's quarter rate stays exact across transitions; Energy's rise has its own counter (`energyGain`).
+- Night versus nap is part of the state (`Rest`) because only a nap ends at full Energy or by the player, and only the night ends at 07:00.
 - Steps count minute boundaries rather than whole elapsed minutes, so a caller advancing every few seconds still sees the pet decay.
 
 ## Related
 
-- [Game design](../../docs/GAME_DESIGN.md) › Stats and needs, Life cycle and evolution.
+- [Game design](../../docs/GAME_DESIGN.md) › Real time, Stats and needs, Starting values, Life cycle and evolution.
