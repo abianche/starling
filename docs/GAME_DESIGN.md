@@ -88,7 +88,7 @@ Each minigame lasts 30–90 seconds, uses some Energy, raises Mood and grows one
 
 **Diminishing returns.** The first three plays of a minigame each day give full growth, the next three half, and the rest only coins and Mood. Repeating one game in a single session doesn't pay, and coming back several times a day does.
 
-**Refusals.** A creature low on Energy or Mood may refuse to play, so players learn to care for it before playing.
+**Refusals.** A creature low on Energy or Mood refuses to play, so players learn to care for it before playing (thresholds in [Starting values](#starting-values)).
 
 ## Neglect, sickness and fairness
 
@@ -99,6 +99,23 @@ The creature never dies from neglect. Neglect costs care quality and the well-ca
 - **Holiday mode.** In settings you can send the creature to grandma's for up to 7 days. Needs and growth pause and nothing is lost.
 - **Nights are safe.** Needs drop slowly during sleep, so nobody has to wake up for it.
 - **Clock changes.** Moving the clock backwards is ignored. Moving it forwards counts as a normal absence, with the same 48-hour cap.
+
+## Starting values
+
+Exact numbers for the rules above, so the domain can test them. They are tuned in the real-world test (milestone 6).
+
+- **Sleep:** while asleep, needs drop at a quarter of the awake rate and Energy rises by 1 every 3 minutes.
+- **Naps:** last until Energy is 100, 60 minutes pass or the player wakes the creature.
+- **Mood:** drops twice as fast while any other need is below 25.
+- **Hatchling:** needs drop twice as fast.
+- **Care actions:** meal +40 Fullness and −5 Hygiene; snack +15 Fullness and +3 Mood; bath sets Hygiene to 100; cuddle +5 Mood. While the creature sleeps at night, only medicine is available.
+- **Bond:** cuddle +1, at most +5 a day from cuddles. Raising a need within 30 minutes of it dropping below 30 gives +2.
+- **Sickness cure:** medicine, then 60 minutes of sleep (nap or night).
+- **Coins:** a new egg starts with 30 coins; medicine costs 15. A player who can't afford it gets it free.
+- **Minigames:** each play costs 10 Energy and 5 Hygiene and gives +10 Mood. The creature refuses below 20 Energy, below 20 Mood or while sick. The daily play counter resets at local midnight.
+- **Egg:** hatches 10 minutes after it's laid; each tap takes 5 seconds off, at most 5 minutes in total.
+- **Line ties on day 4:** Bond wins, then Smarts, then Agility, then Strength.
+- **Away note:** shown after an absence of 30 minutes or more.
 
 ## Architecture overview
 
