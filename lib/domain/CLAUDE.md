@@ -1,6 +1,6 @@
 # Domain
 
-The pure Dart rules of the pet, with no Flutter or Flame. It holds the pet's state (its name, the four needs, the four growth stats, its life stage, when it hatched, whether it is awake, napping or asleep for the night, and whether it is sick), the `Simulator` that moves it through time, the offline catch-up (`CatchUp`), and the sleep rules (`SleepSchedule`, `Sleep`).
+The pure Dart rules of the pet, with no Flutter or Flame. It holds the pet's state (its name, the four needs, the four growth stats, its life stage, when it hatched, whether it is awake, napping or asleep for the night, and whether it is sick), the `Simulator` that moves it through time, the offline catch-up (`CatchUp`), the sleep rules (`SleepSchedule`, `Sleep`) and the care actions (`Care`).
 
 ## Flows
 
@@ -9,6 +9,7 @@ The pure Dart rules of the pet, with no Flutter or Flame. It holds the pet's sta
 - Decay: an awake minute adds 4 units to every need's decay progress, an asleep minute 1, and a need drops by 1 when its progress reaches 4 × its interval (Fullness 12, Energy 15, Mood 10, Hygiene 20 minutes). Mood counts double while Fullness, Energy or Hygiene is below 25. While asleep, Energy doesn't drop: it rises by 1 every 3 minutes.
 - Night: the pet is asleep for the night whenever the new minute is inside the `SleepSchedule` (default 22:00–07:00, read in the time zone of `to`), and wakes on the first minute outside it.
 - Nap: `Sleep.startNap` puts an awake pet below 100 Energy to nap. It ends on the step that reaches Energy 100 or 60 minutes, or with `Sleep.wake`. A nap running into the night becomes night sleep.
+- Care: `Care.apply(pet, action)` gives a meal (+40 Fullness, −5 Hygiene), snack (+15 Fullness, +3 Mood), bath (Hygiene to 100) or cuddle (+5 Mood), and returns `CareDone` with the new pet or `CareRejected` with the reason.
 - Catch-up: `CatchUp.run(state, lastSeen, now, schedule:)` simulates the gap up to `now`, at most its last 48 hours, and returns an `AwaySummary`: real and simulated time away, the pet before and after, and whether it slept (napped or night) or got sick. Text for the away note is built in `lib/ui/`.
 - Change: rules never edit a pet; they build a new state from the old one with the changed values.
 
@@ -17,6 +18,7 @@ The pure Dart rules of the pet, with no Flutter or Flame. It holds the pet's sta
 - Every need and growth stat is a whole number from 0 to 100. Values outside the range are clamped whenever a state is built, so a rule can add or subtract without checking bounds.
 - Time running backwards (`to` before `from`, or `now` before `lastSeen`) changes nothing. Stage-based rates don't exist yet.
 - The player can't wake the pet at night, and can't start a nap while asleep or at full Energy: those actions return the pet unchanged.
+- A napping or sleeping pet refuses every care action (`CareRejection.asleep`); the player can wake a nap first. Medicine, the one action allowed while asleep, doesn't exist yet.
 - Life stages run Egg, Hatchling, Fledgling, Juvenile, Adult. The name and the hatch time are empty while the pet is an egg and, once set, are never cleared.
 
 ## Why
@@ -26,6 +28,7 @@ The pure Dart rules of the pet, with no Flutter or Flame. It holds the pet's sta
 - Decay progress is in quarter minutes so sleep's quarter rate stays exact across transitions; Energy's rise has its own counter (`energyGain`).
 - Night versus nap is part of the state (`Rest`) because only a nap ends at full Energy or by the player, and only the night ends at 07:00.
 - Catch-up simulates the 48 hours ending at `now`, not the 48 after `lastSeen`, so the pet's rest matches the current time.
+- Care returns a result instead of the unchanged pet so the UI can tell the player why nothing happened.
 - Steps count minute boundaries rather than whole elapsed minutes, so a caller advancing every few seconds still sees the pet decay.
 
 ## Related
