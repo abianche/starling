@@ -9,7 +9,8 @@
       "Bash(dart format:*)",
       "Bash(dart analyze:*)",
       "Bash(gh pr review:*)",
-      "Agent(reviewer)"
+      "Agent(reviewer)",
+      "WebFetch(domain:api.github.com)"
     ]
   }
 }

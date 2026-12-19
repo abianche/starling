@@ -7,6 +7,41 @@ const int statMin = 0;
 /// The highest value a need or growth stat can hold.
 const int statMax = 100;
 
+/// Minutes a pet has spent towards its next drop in each need.
+///
+/// The simulator adds to these every minute and lowers a need when its
+/// counter reaches that need's interval, so a short advance never loses the
+/// minutes it didn't use.
+class DecayProgress {
+  const DecayProgress({
+    this.fullness = 0,
+    this.energy = 0,
+    this.mood = 0,
+    this.hygiene = 0,
+  });
+
+  final int fullness;
+  final int energy;
+  final int mood;
+  final int hygiene;
+
+  @override
+  bool operator ==(Object other) =>
+      other is DecayProgress &&
+      other.fullness == fullness &&
+      other.energy == energy &&
+      other.mood == mood &&
+      other.hygiene == hygiene;
+
+  @override
+  int get hashCode => Object.hash(fullness, energy, mood, hygiene);
+
+  @override
+  String toString() =>
+      'DecayProgress(fullness: $fullness, energy: $energy, mood: $mood, '
+      'hygiene: $hygiene)';
+}
+
 /// An immutable snapshot of one pet.
 ///
 /// Needs (fullness, energy, mood, hygiene) drop over time; growth stats
@@ -27,6 +62,7 @@ class PetState {
     required this.hatchedAt,
     required this.asleep,
     required this.sick,
+    this.decay = const DecayProgress(),
   }) : fullness = _clamp(fullness),
        energy = _clamp(energy),
        mood = _clamp(mood),
@@ -75,6 +111,9 @@ class PetState {
   final bool asleep;
   final bool sick;
 
+  /// Minutes carried towards the next drop in each need.
+  final DecayProgress decay;
+
   /// A copy with the given fields replaced. Values are clamped again.
   ///
   /// [name] and [hatchedAt] can only be set, not cleared: a pet never loses
@@ -93,6 +132,7 @@ class PetState {
     DateTime? hatchedAt,
     bool? asleep,
     bool? sick,
+    DecayProgress? decay,
   }) => PetState(
     name: name ?? this.name,
     fullness: fullness ?? this.fullness,
@@ -107,6 +147,7 @@ class PetState {
     hatchedAt: hatchedAt ?? this.hatchedAt,
     asleep: asleep ?? this.asleep,
     sick: sick ?? this.sick,
+    decay: decay ?? this.decay,
   );
 
   static int _clamp(int value) => value.clamp(statMin, statMax);
@@ -126,7 +167,8 @@ class PetState {
       other.stage == stage &&
       other.hatchedAt == hatchedAt &&
       other.asleep == asleep &&
-      other.sick == sick;
+      other.sick == sick &&
+      other.decay == decay;
 
   @override
   int get hashCode => Object.hash(
@@ -143,6 +185,7 @@ class PetState {
     hatchedAt,
     asleep,
     sick,
+    decay,
   );
 
   @override
@@ -150,5 +193,5 @@ class PetState {
       'PetState($name, $stage, fullness: $fullness, energy: $energy, '
       'mood: $mood, hygiene: $hygiene, agility: $agility, smarts: $smarts, '
       'strength: $strength, bond: $bond, hatchedAt: $hatchedAt, '
-      'asleep: $asleep, sick: $sick)';
+      'asleep: $asleep, sick: $sick, $decay)';
 }

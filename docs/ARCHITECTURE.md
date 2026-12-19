@@ -65,7 +65,7 @@ Who owns what:
 
 ## Time and simulation
 
-- `Simulator.advance(state, duration)` moves the pet forward in fixed 1-minute steps. On resume it simulates the time since `lastSeen`, capped at 48 hours; a clock moved backwards adds no time.
+- `Simulator.advance(state, from, to)` moves the pet forward one step per wall-clock minute boundary crossed, so seconds carry over between calls. The minutes each need has spent towards its next drop are part of the pet state, so short advances add up exactly like one long one. On resume it simulates the time since `lastSeen`, capped at 48 hours; a clock moved backwards adds no time.
 - A hidden debug multiplier (×1, ×60, ×1440) speeds up time to test a whole life in minutes. It never ships enabled in production builds.
 
 ## Saving
