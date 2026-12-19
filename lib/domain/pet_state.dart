@@ -7,6 +7,9 @@ const int statMin = 0;
 /// The highest value a need or growth stat can hold.
 const int statMax = 100;
 
+/// The coins a freshly laid egg comes with.
+const int startingCoins = 30;
+
 /// Whether the pet is awake, napping or asleep for the night.
 enum Rest { awake, napping, night }
 
@@ -123,7 +126,8 @@ class CareQualityProgress {
 ///
 /// Needs (fullness, energy, mood, hygiene) drop over time; growth stats
 /// (agility, smarts, strength, bond) only go up. Every value is clamped to
-/// [statMin]–[statMax] on construction, so a rule can add or subtract freely.
+/// [statMin]–[statMax] on construction, and [coins] to 0 or more, so a rule
+/// can add or subtract freely.
 class PetState {
   PetState({
     required this.name,
@@ -143,7 +147,9 @@ class PetState {
     this.decay = const DecayProgress(),
     this.bondProgress = const BondProgress(),
     this.careQuality = const CareQualityProgress(),
-  }) : fullness = _clamp(fullness),
+    int coins = 0,
+  }) : coins = coins < 0 ? 0 : coins,
+       fullness = _clamp(fullness),
        energy = _clamp(energy),
        mood = _clamp(mood),
        hygiene = _clamp(hygiene),
@@ -168,6 +174,7 @@ class PetState {
     hatchedAt: null,
     rest: Rest.awake,
     sick: false,
+    coins: startingCoins,
   );
 
   /// The name the player gives on hatching; null while the pet is an egg.
@@ -206,6 +213,9 @@ class PetState {
   /// The minutes counted towards care quality in the current stage.
   final CareQualityProgress careQuality;
 
+  /// The coins the player has to spend; never below 0, with no upper limit.
+  final int coins;
+
   /// The current value of [need].
   int valueOf(Need need) => switch (need) {
     Need.fullness => fullness,
@@ -236,6 +246,7 @@ class PetState {
     DecayProgress? decay,
     BondProgress? bondProgress,
     CareQualityProgress? careQuality,
+    int? coins,
   }) => PetState(
     name: name ?? this.name,
     fullness: fullness ?? this.fullness,
@@ -254,6 +265,7 @@ class PetState {
     decay: decay ?? this.decay,
     bondProgress: bondProgress ?? this.bondProgress,
     careQuality: careQuality ?? this.careQuality,
+    coins: coins ?? this.coins,
   );
 
   static int _clamp(int value) => value.clamp(statMin, statMax);
@@ -277,7 +289,8 @@ class PetState {
       other.napMinutes == napMinutes &&
       other.decay == decay &&
       other.bondProgress == bondProgress &&
-      other.careQuality == careQuality;
+      other.careQuality == careQuality &&
+      other.coins == coins;
 
   @override
   int get hashCode => Object.hash(
@@ -298,6 +311,7 @@ class PetState {
     decay,
     bondProgress,
     careQuality,
+    coins,
   );
 
   @override
@@ -305,6 +319,6 @@ class PetState {
       'PetState($name, $stage, fullness: $fullness, energy: $energy, '
       'mood: $mood, hygiene: $hygiene, agility: $agility, smarts: $smarts, '
       'strength: $strength, bond: $bond, hatchedAt: $hatchedAt, '
-      'rest: $rest, napMinutes: $napMinutes, sick: $sick, $decay, '
-      '$bondProgress)';
+      'rest: $rest, napMinutes: $napMinutes, sick: $sick, coins: $coins, '
+      '$decay, $bondProgress, $careQuality)';
 }
