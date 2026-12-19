@@ -19,11 +19,11 @@ The player visits the creature about three times a day, for 2–5 minutes each t
 
 1. **Catch up.** On opening, the game simulates the time since the last visit and shows a short "while you were away" note.
 2. **Look at the creature.** Mood, animations and need bars show what it wants.
-3. **Care.** Feed it, wash it, put it to bed, give it medicine if it's sick.
+3. **Care.** Feed it, wash it, let it nap, give it medicine if it's sick.
 4. **Play.** One or two minigames. They raise Mood, grow a stat and earn coins for food and toys.
 5. **Leave.** The game saves and schedules a local notification for the next real need (for example when Fullness is running low).
 
-**Real time.** The creature follows the device clock. It sleeps at night (22:00–07:00 local time, changeable in settings), and while it sleeps its needs drop much more slowly.
+**Real time.** The creature follows the device clock. It falls asleep and wakes up on its own by the schedule (22:00–07:00 local time, changeable in settings), and while it sleeps its needs drop much more slowly. While it's awake, the player can start a nap.
 
 **Offline catch-up.** Save a `lastSeen` timestamp. On resume, simulate the gap in fixed 1-minute steps, capped at 48 hours, so a long absence can't wipe out progress. If the clock went backwards, ignore the gap instead of punishing or rewarding.
 
@@ -80,7 +80,7 @@ Each minigame lasts 30–90 seconds, uses some Energy, raises Mood and grows one
 |----------|--------------|-------|--------|---------|
 | Catch | Tilt the phone (drag on desktop) to catch falling fruit and dodge rocks | Agility | 45 s | Fledgling |
 | Memory Song | The creature sings a sequence of notes on four keys; repeat it, one note longer each round | Smarts | Until the first mistake, ~60 s | Fledgling |
-| Tug of War | Tap in time with the beat to beat a little rival creature | Strength | 30 s | Juvenile |
+| Tug of War | Tap in time with the beat to beat a little rival creature | Strength | 30 s | Fledgling |
 | Hide and Seek | The creature hides in its room; tap the furniture to find it, with fewer hints each time | Bond | ~60 s | Fledgling |
 | Bubble Bath | Swipe to pop soap bubbles before they float away | Hygiene (care) | 30 s | Hatchling |
 
@@ -108,16 +108,25 @@ Creature rules are pure Dart, with no Flutter imports, so they can be unit teste
 
 ## MVP scope and milestones
 
-The first playable version has one creature with a full life from egg to adult, two minigames and three adult forms: one line, in its well-cared-for and scruffy versions, plus Aurora. Everything else in this document comes later.
+The first playable version has one creature with a full life from egg to adult, three minigames (Catch, Memory Song and Tug of War) and the full evolution tree: all four lines and all nine adult forms. Bond grows from cuddles and answering needs quickly, so the Gentle line needs no minigame.
 
-1. **Simulation core.** Domain model, `Simulator.advance`, offline catch-up and unit tests. No graphics yet.
-2. **Main room.** A Flame scene with a placeholder creature sprite, need bars and care buttons (food, clean, sleep, medicine).
+MVP-only rules:
+
+- **No shop.** Food is free; coins only buy medicine.
+- **Memory Song is visual only:** the keys flash instead of singing, until audio lands.
+- **Catch** uses tilt on phones and drag on desktop.
+- **Sleep hours are fixed** at 22:00–07:00, with no settings screen.
+
+Milestones, one per GitHub milestone:
+
+1. **Simulation core.** Domain model, `Simulator.advance`, sleep and naps, offline catch-up, care, Bond, care quality, coins and sickness, with unit tests. No graphics yet.
+2. **Main room.** A Flame scene with a placeholder creature sprite, need bars and care buttons (food, bath, nap, medicine).
 3. **Persistence.** Save and load, catch-up on resume, the "while you were away" note, local notifications.
-4. **Life stages.** Egg to adult, with the reduced evolution rules and the debug time speed selector.
-5. **Two minigames.** Catch and Memory Song, with growth rewards and diminishing returns.
+4. **Life stages.** Egg to adult, the full evolution rules and the debug time speed selector.
+5. **Minigames.** Catch, Memory Song and Tug of War, with growth rewards and diminishing returns.
 6. **Real-world test.** Raise a creature at ×1 speed on a real phone for a week and tune the drop rates by feel.
 
-After the MVP: the other three lines and their minigames, Hall of Fame and generations, room decoration, audio.
+After the MVP: Elder, generations and Hall of Fame, sulking, holiday mode, a settings screen, Bubble Bath, Hide and Seek, room decoration, audio.
 
 ## Design decisions
 
