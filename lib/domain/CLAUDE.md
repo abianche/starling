@@ -18,7 +18,7 @@ The pure Dart rules of the pet, with no Flutter or Flame. It holds the pet's sta
 - Every need and growth stat is a whole number from 0 to 100. Values outside the range are clamped whenever a state is built, so a rule can add or subtract without checking bounds.
 - Time running backwards (`to` before `from`, or `now` before `lastSeen`) changes nothing. Stage-based rates don't exist yet.
 - The player can't wake the pet at night, and can't start a nap while asleep or at full Energy: those actions return the pet unchanged.
-- A pet asleep for the night refuses every care action (`CareRejection.asleepAtNight`); a napping pet accepts them. Medicine, the one action allowed at night, doesn't exist yet.
+- A napping or sleeping pet refuses every care action (`CareRejection.asleep`); the player can wake a nap first. Medicine, the one action allowed while asleep, doesn't exist yet.
 - Life stages run Egg, Hatchling, Fledgling, Juvenile, Adult. The name and the hatch time are empty while the pet is an egg and, once set, are never cleared.
 
 ## Why

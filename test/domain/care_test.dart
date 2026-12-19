@@ -98,7 +98,7 @@ void main() {
           isA<CareRejected>().having(
             (r) => r.reason,
             'reason',
-            CareRejection.asleepAtNight,
+            CareRejection.asleep,
           ),
         );
       }
@@ -112,11 +112,18 @@ void main() {
       }
     });
 
-    test('a napping pet can still be cared for', () {
+    test('a napping pet refuses every action', () {
       final pet = _pet(rest: Rest.napping);
 
       for (final action in CareAction.values) {
-        expect(Care.apply(pet, action), isA<CareDone>());
+        expect(
+          Care.apply(pet, action),
+          isA<CareRejected>().having(
+            (r) => r.reason,
+            'reason',
+            CareRejection.asleep,
+          ),
+        );
       }
     });
   });
