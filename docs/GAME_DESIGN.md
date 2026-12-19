@@ -109,7 +109,7 @@ Exact numbers for the rules above, so the domain can test them. They are tuned i
 - **Mood:** drops twice as fast while any other need is below 25.
 - **Hatchling:** needs drop twice as fast.
 - **Care actions:** meal +40 Fullness and −5 Hygiene; snack +15 Fullness and +3 Mood; bath sets Hygiene to 100; cuddle +5 Mood. While the creature naps or sleeps at night, only medicine is available.
-- **Bond:** cuddle +1, at most +5 a day from cuddles. Raising a need within 30 minutes of it dropping below 30 gives +2.
+- **Bond:** cuddle +1, at most +5 a day from cuddles (local midnight resets the count). Raising a need within 30 minutes of it dropping below 30 gives +2 for each need raised, once per drop; starting a nap counts as raising Energy.
 - **Sickness cure:** medicine, then 60 minutes of sleep (nap or night).
 - **Coins:** a new egg starts with 30 coins; medicine costs 15. A player who can't afford it gets it free.
 - **Minigames:** each play costs 10 Energy and 5 Hygiene and gives +10 Mood. The creature refuses below 20 Energy, below 20 Mood or while sick. The daily play counter resets at local midnight.
