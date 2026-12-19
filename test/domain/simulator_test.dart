@@ -21,7 +21,7 @@ PetState _pet({
   bond: 0,
   stage: LifeStage.juvenile,
   hatchedAt: DateTime.utc(2026, 12, 1),
-  asleep: false,
+  rest: Rest.awake,
   sick: false,
 );
 
@@ -138,7 +138,7 @@ void main() {
     final pet = _advance(
       _pet(fullness: 1, energy: 1, mood: 1, hygiene: 1),
       Duration.zero,
-      const Duration(hours: 48),
+      const Duration(hours: 11),
     );
 
     expect([pet.fullness, pet.energy, pet.mood, pet.hygiene], everyElement(0));

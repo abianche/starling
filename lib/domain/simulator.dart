@@ -1,10 +1,15 @@
 import 'pet_state.dart';
+import 'sleep.dart';
 
 /// Minutes between drops of each need while the pet is awake.
 const int fullnessDecayMinutes = 12;
 const int energyDecayMinutes = 15;
 const int moodDecayMinutes = 10;
 const int hygieneDecayMinutes = 20;
+
+/// Decay progress units per awake minute. Asleep, a minute adds one unit, so
+/// needs drop at a quarter of the awake rate.
+const int _awakeUnits = 4;
 
 /// Below this, a need makes Mood drop twice as fast.
 const int lowNeedThreshold = 25;
@@ -16,11 +21,25 @@ abstract final class Simulator {
   /// Steps once per wall-clock minute boundary crossed between [from] and
   /// [to], so the seconds of a short advance carry over to the next one. Time
   /// running backwards changes nothing.
-  static PetState advance(PetState state, DateTime from, DateTime to) {
-    final steps = _minuteIndex(to) - _minuteIndex(from);
+  ///
+  /// Each step applies the minute that just passed, then puts the pet to
+  /// sleep or wakes it by [schedule], read in [to]'s time zone, and ends a
+  /// nap at full Energy or after [napMaxMinutes].
+  static PetState advance(
+    PetState state,
+    DateTime from,
+    DateTime to, {
+    SleepSchedule schedule = SleepSchedule.standard,
+  }) {
+    final first = _minuteIndex(from) + 1;
+    final last = _minuteIndex(to);
     var pet = state;
-    for (var i = 0; i < steps; i++) {
-      pet = _step(pet);
+    for (var minute = first; minute <= last; minute++) {
+      final now = DateTime.fromMillisecondsSinceEpoch(
+        minute * Duration.millisecondsPerMinute,
+        isUtc: to.isUtc,
+      );
+      pet = _rest(_decay(pet), schedule.isNight(now));
     }
     return pet;
   }
@@ -28,7 +47,9 @@ abstract final class Simulator {
   static int _minuteIndex(DateTime time) =>
       time.millisecondsSinceEpoch ~/ Duration.millisecondsPerMinute;
 
-  static PetState _step(PetState pet) {
+  /// One minute of decay, or of sleep, at the pet's current rest.
+  static PetState _decay(PetState pet) {
+    final units = pet.asleep ? 1 : _awakeUnits;
     final otherNeedLow =
         pet.fullness < lowNeedThreshold ||
         pet.energy < lowNeedThreshold ||
@@ -36,45 +57,76 @@ abstract final class Simulator {
     final fullness = _tick(
       pet.fullness,
       pet.decay.fullness,
-      1,
-      fullnessDecayMinutes,
+      units,
+      fullnessDecayMinutes * _awakeUnits,
     );
-    final energy = _tick(pet.energy, pet.decay.energy, 1, energyDecayMinutes);
     final mood = _tick(
       pet.mood,
       pet.decay.mood,
-      otherNeedLow ? 2 : 1,
-      moodDecayMinutes,
+      otherNeedLow ? units * 2 : units,
+      moodDecayMinutes * _awakeUnits,
     );
     final hygiene = _tick(
       pet.hygiene,
       pet.decay.hygiene,
-      1,
-      hygieneDecayMinutes,
+      units,
+      hygieneDecayMinutes * _awakeUnits,
     );
+    var energy = pet.energy;
+    var energyDrop = pet.decay.energy;
+    var energyGain = pet.decay.energyGain;
+    if (pet.asleep) {
+      final gain = _tick(0, energyGain, 1, energyGainMinutes);
+      energy -= gain.value;
+      energyGain = gain.progress;
+    } else {
+      final drop = _tick(
+        energy,
+        energyDrop,
+        _awakeUnits,
+        energyDecayMinutes * _awakeUnits,
+      );
+      energy = drop.value;
+      energyDrop = drop.progress;
+    }
     return pet.copyWith(
       fullness: fullness.value,
-      energy: energy.value,
+      energy: energy,
       mood: mood.value,
       hygiene: hygiene.value,
       decay: DecayProgress(
         fullness: fullness.progress,
-        energy: energy.progress,
+        energy: energyDrop,
         mood: mood.progress,
         hygiene: hygiene.progress,
+        energyGain: energyGain,
       ),
     );
   }
 
-  /// Adds [minutes] of progress and drops the need by 1 for each full
+  /// The pet's rest after a minute ending at night (or not): night sleep by
+  /// the schedule, and the end of a nap at full Energy or its time limit.
+  static PetState _rest(PetState pet, bool night) {
+    if (night) return pet.copyWith(rest: Rest.night, napMinutes: 0);
+    return switch (pet.rest) {
+      Rest.night => pet.copyWith(rest: Rest.awake),
+      Rest.napping
+          when pet.energy >= statMax || pet.napMinutes + 1 >= napMaxMinutes =>
+        pet.copyWith(rest: Rest.awake, napMinutes: 0),
+      Rest.napping => pet.copyWith(napMinutes: pet.napMinutes + 1),
+      Rest.awake => pet,
+    };
+  }
+
+  /// Adds [units] of progress and drops the need by 1 for each full
   /// [interval]. The need is clamped at 0 by [PetState].
   static ({int value, int progress}) _tick(
     int value,
     int progress,
-    int minutes,
+    int units,
     int interval,
   ) {
-    final total = progress + minutes;
+    final total = progress + units;
     return (value: value - total ~/ interval, progress: total % interval);
   }
 }
