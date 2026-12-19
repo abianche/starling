@@ -59,7 +59,7 @@ jobs:
 
       # Archive first: workflow artifacts drop file permissions and macOS symlinks.
       - if: matrix.platform == 'linux'
-        run: tar -czf starling-${{ matrix.name }}.tar.gz -C build/linux/*/release bundle
+        run: tar -czf starling-${{ matrix.name }}.tar.gz -C build/linux/*/production/release bundle
       - if: matrix.platform == 'macos'
         run: ditto -c -k --keepParent build/macos/Build/Products/Release-production/starling.app starling-macos.zip
 
