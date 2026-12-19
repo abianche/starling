@@ -30,6 +30,7 @@ test/          # mirrors lib/
 
 Each area with real logic gets a `CLAUDE.md` with its flows, rules and reasons, listed here (see the `docs-map` skill).
 
+- [lib/domain](../lib/domain/CLAUDE.md): the pure Dart pet state and game rules.
 - [lib/game](../lib/game/CLAUDE.md): the Flame game, its pixel-perfect camera and scene routes.
 
 ## Code rules

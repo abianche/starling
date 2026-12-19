@@ -1,0 +1,135 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:starling/domain/pet_state.dart';
+
+PetState _petWithAll(int value) => PetState(
+  name: 'Pip',
+  fullness: value,
+  energy: value,
+  mood: value,
+  hygiene: value,
+  agility: value,
+  smarts: value,
+  strength: value,
+  bond: value,
+  stage: LifeStage.juvenile,
+  hatchedAt: DateTime.utc(2026, 12, 1),
+  asleep: false,
+  sick: false,
+);
+
+List<int> _values(PetState pet) => [
+  pet.fullness,
+  pet.energy,
+  pet.mood,
+  pet.hygiene,
+  pet.agility,
+  pet.smarts,
+  pet.strength,
+  pet.bond,
+];
+
+void main() {
+  group('clamping', () {
+    test('values above 100 are clamped to 100', () {
+      expect(_values(_petWithAll(250)), everyElement(100));
+    });
+
+    test('values below 0 are clamped to 0', () {
+      expect(_values(_petWithAll(-7)), everyElement(0));
+    });
+
+    test('values inside the range are kept', () {
+      expect(_values(_petWithAll(42)), everyElement(42));
+      expect(_values(_petWithAll(0)), everyElement(0));
+      expect(_values(_petWithAll(100)), everyElement(100));
+    });
+
+    test('copyWith clamps the new values', () {
+      final pet = _petWithAll(50).copyWith(
+        fullness: 140,
+        energy: -1,
+        mood: 101,
+        hygiene: -30,
+        agility: 999,
+        smarts: -999,
+        strength: 100,
+        bond: 0,
+      );
+
+      expect(_values(pet), [100, 0, 100, 0, 100, 0, 100, 0]);
+    });
+  });
+
+  group('new egg', () {
+    final egg = PetState.newEgg();
+
+    test('has needs at 100', () {
+      expect([
+        egg.fullness,
+        egg.energy,
+        egg.mood,
+        egg.hygiene,
+      ], everyElement(100));
+    });
+
+    test('has growth stats at 0', () {
+      expect([egg.agility, egg.smarts, egg.strength, egg.bond], [0, 0, 0, 0]);
+    });
+
+    test('is an unnamed, unhatched egg, awake and well', () {
+      expect(egg.name, isNull);
+      expect(egg.stage, LifeStage.egg);
+      expect(egg.hatchedAt, isNull);
+      expect(egg.asleep, isFalse);
+      expect(egg.sick, isFalse);
+    });
+  });
+
+  group('copyWith', () {
+    test('replaces only the given fields', () {
+      final hatched = DateTime.utc(2026, 12, 19, 8);
+      final pet = PetState.newEgg().copyWith(
+        name: 'Pip',
+        stage: LifeStage.hatchling,
+        hatchedAt: hatched,
+        sick: true,
+      );
+
+      expect(
+        pet,
+        PetState(
+          name: 'Pip',
+          fullness: 100,
+          energy: 100,
+          mood: 100,
+          hygiene: 100,
+          agility: 0,
+          smarts: 0,
+          strength: 0,
+          bond: 0,
+          stage: LifeStage.hatchling,
+          hatchedAt: hatched,
+          asleep: false,
+          sick: true,
+        ),
+      );
+    });
+
+    test('leaves the original unchanged', () {
+      final egg = PetState.newEgg();
+      egg.copyWith(fullness: 10, asleep: true);
+
+      expect(egg, PetState.newEgg());
+    });
+  });
+
+  test('life stages are in growth order', () {
+    expect(LifeStage.values, [
+      LifeStage.egg,
+      LifeStage.hatchling,
+      LifeStage.fledgling,
+      LifeStage.juvenile,
+      LifeStage.adult,
+    ]);
+  });
+}
