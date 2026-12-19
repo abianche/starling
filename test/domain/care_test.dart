@@ -130,10 +130,12 @@ void main() {
       }
     });
 
-    test('a napping pet refuses every action', () {
+    test('a napping pet refuses every action but medicine', () {
       final pet = _pet(rest: Rest.napping);
 
-      for (final action in CareAction.values) {
+      for (final action in CareAction.values.where(
+        (action) => action != CareAction.medicine,
+      )) {
         expect(
           Care.apply(pet, action, _now),
           isA<CareRejected>().having(
