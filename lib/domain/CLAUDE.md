@@ -1,6 +1,6 @@
 # Domain
 
-The pure Dart rules of the pet, with no Flutter or Flame. It holds the pet's state (its name, the four needs, the four growth stats, its life stage, when it hatched, whether it is awake, napping or asleep for the night, and whether it is sick), the `Simulator` that moves it through time, the offline catch-up (`CatchUp`), the sleep rules (`SleepSchedule`, `Sleep`), the care actions (`Care`) and the Bond rules (`Bond`).
+The pure Dart rules of the pet, with no Flutter or Flame. It holds the pet's state (its name, the four needs, the four growth stats, its life stage, when it hatched, whether it is awake, napping or asleep for the night, and whether it is sick), the `Simulator` that moves it through time, the offline catch-up (`CatchUp`), the sleep rules (`SleepSchedule`, `Sleep`), the care actions (`Care`), the Bond rules (`Bond`) and care quality (`CareQuality`).
 
 ## Flows
 
@@ -11,6 +11,7 @@ The pure Dart rules of the pet, with no Flutter or Flame. It holds the pet's sta
 - Nap: `Sleep.startNap(pet, now)` puts an awake pet below 100 Energy to nap. It ends on the step that reaches Energy 100 or 60 minutes, or with `Sleep.wake`. A nap running into the night becomes night sleep.
 - Care: `Care.apply(pet, action, now)` gives a meal (+40 Fullness, −5 Hygiene), snack (+15 Fullness, +3 Mood), bath (Hygiene to 100) or cuddle (+5 Mood), and returns `CareDone` with the new pet or `CareRejected` with the reason.
 - Bond: a cuddle gives +1 Bond while cuddles have given less than 5 on `now`'s local day. Each simulator step marks a need that drops below 30 as low since that minute (`BondProgress.lowSince`), and a meal pushing Hygiene below 30 marks it at the meal. A care action raising a marked need, or a nap for marked Energy, within 30 minutes of the mark gives +2 Bond per need; raising it spends the mark either way.
+- Care quality: each simulator step counts its minute in `CareQualityProgress.minutes`, and in `wellMinutes` too if all four needs were above 25 when the minute started, awake or asleep. `CareQuality.percent` is the share from 0 to 100; `CareQuality.reset` empties the count for a new stage and returns the finished stage's percent (stage changes don't call it yet).
 - Catch-up: `CatchUp.run(state, lastSeen, now, schedule:)` simulates the gap up to `now`, at most its last 48 hours, and returns an `AwaySummary`: real and simulated time away, the pet before and after, and whether it slept (napped or night) or got sick. Text for the away note is built in `lib/ui/`.
 - Change: rules never edit a pet; they build a new state from the old one with the changed values.
 
@@ -21,6 +22,7 @@ The pure Dart rules of the pet, with no Flutter or Flame. It holds the pet's sta
 - The player can't wake the pet at night, and can't start a nap while asleep or at full Energy: those actions return the pet unchanged.
 - A napping or sleeping pet refuses every care action (`CareRejection.asleep`); the player can wake a nap first. Medicine, the one action allowed while asleep, doesn't exist yet.
 - A need answered once stays unmarked until it climbs back to 30 and drops again, so one drop pays once. A need back at 30 or above, even through sleep, loses its mark without paying. Time passing never gives Bond.
+- Care quality rounds down, so 59.9% stays below a 60% threshold. A stage with no minutes yet is at 100%. A need at exactly 25 is not above it.
 - Life stages run Egg, Hatchling, Fledgling, Juvenile, Adult. The name and the hatch time are empty while the pet is an egg and, once set, are never cleared.
 
 ## Why
@@ -33,6 +35,7 @@ The pure Dart rules of the pet, with no Flutter or Flame. It holds the pet's sta
 - Care returns a result instead of the unchanged pet so the UI can tell the player why nothing happened.
 - Low needs are marked with the time they dropped, not checked against the clock, because only the simulator sees the minute a need crosses 30; a care action happens later at its own `now`.
 - Energy can only be answered by a nap, so starting a nap counts as raising it.
+- Care quality reads the needs at the start of each minute, so a care action between steps counts for the whole next minute and a drop counts from the minute after it.
 - Steps count minute boundaries rather than whole elapsed minutes, so a caller advancing every few seconds still sees the pet decay.
 
 ## Related
