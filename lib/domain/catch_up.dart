@@ -55,6 +55,8 @@ abstract final class CatchUp {
     var time = now.subtract(simulated);
     var pet = state;
     var slept = false;
+    // One minute at a time, so the pet's rest in every minute can be seen;
+    // split advances give the same pet as one long one.
     while (time.isBefore(now)) {
       final boundary = DateTime.fromMillisecondsSinceEpoch(
         (time.millisecondsSinceEpoch ~/ Duration.millisecondsPerMinute + 1) *
