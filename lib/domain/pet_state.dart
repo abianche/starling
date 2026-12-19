@@ -122,6 +122,51 @@ class CareQualityProgress {
       'CareQualityProgress(minutes: $minutes, wellMinutes: $wellMinutes)';
 }
 
+/// What the sickness rules remember between minutes.
+///
+/// While well, [zeroMinutes] holds how long each need has been at 0 and
+/// [lowHygieneMinutes] how long Hygiene has been below the sickness mark, in
+/// unbroken minutes. While sick, [medicine] says whether medicine was given
+/// and [sleptMinutes] the minutes slept since then.
+class SicknessProgress {
+  const SicknessProgress({
+    this.zeroMinutes = const {},
+    this.lowHygieneMinutes = 0,
+    this.medicine = false,
+    this.sleptMinutes = 0,
+  });
+
+  final Map<Need, int> zeroMinutes;
+  final int lowHygieneMinutes;
+  final bool medicine;
+  final int sleptMinutes;
+
+  @override
+  bool operator ==(Object other) =>
+      other is SicknessProgress &&
+      other.lowHygieneMinutes == lowHygieneMinutes &&
+      other.medicine == medicine &&
+      other.sleptMinutes == sleptMinutes &&
+      other.zeroMinutes.length == zeroMinutes.length &&
+      zeroMinutes.entries.every((e) => other.zeroMinutes[e.key] == e.value);
+
+  @override
+  int get hashCode => Object.hash(
+    lowHygieneMinutes,
+    medicine,
+    sleptMinutes,
+    Object.hashAllUnordered(
+      zeroMinutes.entries.map((e) => Object.hash(e.key, e.value)),
+    ),
+  );
+
+  @override
+  String toString() =>
+      'SicknessProgress(zeroMinutes: $zeroMinutes, '
+      'lowHygieneMinutes: $lowHygieneMinutes, medicine: $medicine, '
+      'sleptMinutes: $sleptMinutes)';
+}
+
 /// An immutable snapshot of one pet.
 ///
 /// Needs (fullness, energy, mood, hygiene) drop over time; growth stats
@@ -147,6 +192,7 @@ class PetState {
     this.decay = const DecayProgress(),
     this.bondProgress = const BondProgress(),
     this.careQuality = const CareQualityProgress(),
+    this.sickness = const SicknessProgress(),
     int coins = 0,
   }) : coins = coins < 0 ? 0 : coins,
        fullness = _clamp(fullness),
@@ -213,6 +259,9 @@ class PetState {
   /// The minutes counted towards care quality in the current stage.
   final CareQualityProgress careQuality;
 
+  /// What the sickness rules remember: neglect so far, or the cure.
+  final SicknessProgress sickness;
+
   /// The coins the player has to spend; never below 0, with no upper limit.
   final int coins;
 
@@ -246,6 +295,7 @@ class PetState {
     DecayProgress? decay,
     BondProgress? bondProgress,
     CareQualityProgress? careQuality,
+    SicknessProgress? sickness,
     int? coins,
   }) => PetState(
     name: name ?? this.name,
@@ -265,6 +315,7 @@ class PetState {
     decay: decay ?? this.decay,
     bondProgress: bondProgress ?? this.bondProgress,
     careQuality: careQuality ?? this.careQuality,
+    sickness: sickness ?? this.sickness,
     coins: coins ?? this.coins,
   );
 
@@ -290,6 +341,7 @@ class PetState {
       other.decay == decay &&
       other.bondProgress == bondProgress &&
       other.careQuality == careQuality &&
+      other.sickness == sickness &&
       other.coins == coins;
 
   @override
@@ -311,6 +363,7 @@ class PetState {
     decay,
     bondProgress,
     careQuality,
+    sickness,
     coins,
   );
 

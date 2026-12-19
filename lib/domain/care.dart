@@ -1,13 +1,20 @@
 import 'bond.dart';
 import 'pet_state.dart';
+import 'sickness.dart';
 
 /// The care the player gives the pet by hand.
-enum CareAction { meal, snack, bath, cuddle }
+enum CareAction { meal, snack, bath, cuddle, medicine }
 
 /// Why a care action was refused.
 enum CareRejection {
   /// The pet is napping or asleep for the night; only medicine can be given.
   asleep,
+
+  /// Medicine was given to a pet that isn't sick.
+  notSick,
+
+  /// Medicine was already given for this sickness.
+  medicineGiven,
 }
 
 /// The outcome of a care action: the cared-for pet, or why it was refused.
@@ -47,29 +54,50 @@ const int cuddleMood = 5;
 /// The player's care actions.
 abstract final class Care {
   /// Gives [action] to [pet] at [now]. A napping or sleeping pet refuses
-  /// every care action; results are clamped to [statMax] by [PetState].
+  /// every care action but medicine; results are clamped to [statMax] by
+  /// [PetState]. Medicine is only for a sick pet, once per sickness
+  /// ([Sickness.giveMedicine]).
   ///
   /// Bond grows by the [Bond] rules: for each low need answered quickly, and
   /// for a cuddle within the daily cap.
-  static CareResult apply(PetState pet, CareAction action, DateTime now) {
-    if (pet.asleep) {
-      return const CareRejected(CareRejection.asleep);
+  static CareResult apply(PetState pet, CareAction action, DateTime now) =>
+      switch (action) {
+        CareAction.medicine => _medicine(pet),
+        _ when pet.asleep => const CareRejected(CareRejection.asleep),
+        CareAction.meal => _done(
+          pet,
+          pet.copyWith(
+            fullness: pet.fullness + mealFullness,
+            hygiene: pet.hygiene - mealHygieneCost,
+          ),
+          now,
+        ),
+        CareAction.snack => _done(
+          pet,
+          pet.copyWith(
+            fullness: pet.fullness + snackFullness,
+            mood: pet.mood + snackMood,
+          ),
+          now,
+        ),
+        CareAction.bath => _done(pet, pet.copyWith(hygiene: statMax), now),
+        CareAction.cuddle => CareDone(
+          Bond.cuddle(
+            Bond.reward(pet, pet.copyWith(mood: pet.mood + cuddleMood), now),
+            now,
+          ),
+        ),
+      };
+
+  /// [cared], the pet after the action, rewarded by the [Bond] rules.
+  static CareResult _done(PetState pet, PetState cared, DateTime now) =>
+      CareDone(Bond.reward(pet, cared, now));
+
+  static CareResult _medicine(PetState pet) {
+    if (!pet.sick) return const CareRejected(CareRejection.notSick);
+    if (pet.sickness.medicine) {
+      return const CareRejected(CareRejection.medicineGiven);
     }
-    final cared = switch (action) {
-      CareAction.meal => pet.copyWith(
-        fullness: pet.fullness + mealFullness,
-        hygiene: pet.hygiene - mealHygieneCost,
-      ),
-      CareAction.snack => pet.copyWith(
-        fullness: pet.fullness + snackFullness,
-        mood: pet.mood + snackMood,
-      ),
-      CareAction.bath => pet.copyWith(hygiene: statMax),
-      CareAction.cuddle => pet.copyWith(mood: pet.mood + cuddleMood),
-    };
-    final rewarded = Bond.reward(pet, cared, now);
-    return CareDone(
-      action == CareAction.cuddle ? Bond.cuddle(rewarded, now) : rewarded,
-    );
+    return CareDone(Sickness.giveMedicine(pet));
   }
 }
