@@ -36,9 +36,10 @@ class PetState {
        strength = _clamp(strength),
        bond = _clamp(bond);
 
-  /// A freshly laid egg: needs full, growth stats at zero, awake and well.
-  factory PetState.newEgg({required String name}) => PetState(
-    name: name,
+  /// A freshly laid egg: unnamed, needs full, growth stats at zero, awake and
+  /// well.
+  factory PetState.newEgg() => PetState(
+    name: null,
     fullness: statMax,
     energy: statMax,
     mood: statMax,
@@ -53,7 +54,8 @@ class PetState {
     sick: false,
   );
 
-  final String name;
+  /// The name the player gives on hatching; null while the pet is an egg.
+  final String? name;
 
   final int fullness;
   final int energy;
@@ -75,7 +77,8 @@ class PetState {
 
   /// A copy with the given fields replaced. Values are clamped again.
   ///
-  /// [hatchedAt] can only be set, not cleared: a pet never un-hatches.
+  /// [name] and [hatchedAt] can only be set, not cleared: a pet never loses
+  /// its name or un-hatches.
   PetState copyWith({
     String? name,
     int? fullness,

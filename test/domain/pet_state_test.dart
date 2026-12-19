@@ -61,7 +61,7 @@ void main() {
   });
 
   group('new egg', () {
-    final egg = PetState.newEgg(name: 'Pip');
+    final egg = PetState.newEgg();
 
     test('has needs at 100', () {
       expect([
@@ -76,8 +76,8 @@ void main() {
       expect([egg.agility, egg.smarts, egg.strength, egg.bond], [0, 0, 0, 0]);
     });
 
-    test('is an unhatched egg, awake and well, with its name', () {
-      expect(egg.name, 'Pip');
+    test('is an unnamed, unhatched egg, awake and well', () {
+      expect(egg.name, isNull);
       expect(egg.stage, LifeStage.egg);
       expect(egg.hatchedAt, isNull);
       expect(egg.asleep, isFalse);
@@ -88,7 +88,8 @@ void main() {
   group('copyWith', () {
     test('replaces only the given fields', () {
       final hatched = DateTime.utc(2026, 12, 19, 8);
-      final pet = PetState.newEgg(name: 'Pip').copyWith(
+      final pet = PetState.newEgg().copyWith(
+        name: 'Pip',
         stage: LifeStage.hatchling,
         hatchedAt: hatched,
         sick: true,
@@ -115,10 +116,10 @@ void main() {
     });
 
     test('leaves the original unchanged', () {
-      final egg = PetState.newEgg(name: 'Pip');
+      final egg = PetState.newEgg();
       egg.copyWith(fullness: 10, asleep: true);
 
-      expect(egg, PetState.newEgg(name: 'Pip'));
+      expect(egg, PetState.newEgg());
     });
   });
 
