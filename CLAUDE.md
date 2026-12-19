@@ -36,6 +36,10 @@ Areas of the code (e.g. `lib/domain/`) can have their own `CLAUDE.md` describing
 - New pub packages must be justified in the PR description.
 - Don't touch code unrelated to the current issue.
 
+## Tools
+
+- Run `gh` as a bare command (no `cd … &&` prefix): the shell already starts in the repo, and only a command starting with `gh` matches the sandbox exclusion.
+
 ## Keep it short
 
 Usage is limited. Write short issues, PR descriptions and review comments. No restating the diff, no filler.
