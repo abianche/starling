@@ -10,6 +10,9 @@ const int statMax = 100;
 /// Whether the pet is awake, napping or asleep for the night.
 enum Rest { awake, napping, night }
 
+/// The four needs, which drop over time.
+enum Need { fullness, energy, mood, hygiene }
+
 /// Progress a pet has made towards its next change in each need.
 ///
 /// The drop counters are in quarter minutes, so a sleeping pet can decay at a
@@ -49,6 +52,49 @@ class DecayProgress {
       'hygiene: $hygiene, energyGain: $energyGain)';
 }
 
+/// What the Bond rules remember between actions.
+///
+/// [lowSince] holds, for each need below the low mark, when it dropped there;
+/// a need leaves it once it is back up or has been answered. [cuddleBond] is
+/// the Bond cuddles have given on the local day [cuddleDay].
+class BondProgress {
+  const BondProgress({
+    this.lowSince = const {},
+    this.cuddleDay,
+    this.cuddleBond = 0,
+  });
+
+  final Map<Need, DateTime> lowSince;
+
+  /// Midnight of the day [cuddleBond] counts, in the time zone of the action
+  /// that set it; null before the first cuddle.
+  final DateTime? cuddleDay;
+
+  final int cuddleBond;
+
+  @override
+  bool operator ==(Object other) =>
+      other is BondProgress &&
+      other.cuddleDay == cuddleDay &&
+      other.cuddleBond == cuddleBond &&
+      other.lowSince.length == lowSince.length &&
+      lowSince.entries.every((e) => other.lowSince[e.key] == e.value);
+
+  @override
+  int get hashCode => Object.hash(
+    cuddleDay,
+    cuddleBond,
+    Object.hashAllUnordered(
+      lowSince.entries.map((e) => Object.hash(e.key, e.value)),
+    ),
+  );
+
+  @override
+  String toString() =>
+      'BondProgress(lowSince: $lowSince, cuddleDay: $cuddleDay, '
+      'cuddleBond: $cuddleBond)';
+}
+
 /// An immutable snapshot of one pet.
 ///
 /// Needs (fullness, energy, mood, hygiene) drop over time; growth stats
@@ -71,6 +117,7 @@ class PetState {
     required this.sick,
     this.napMinutes = 0,
     this.decay = const DecayProgress(),
+    this.bondProgress = const BondProgress(),
   }) : fullness = _clamp(fullness),
        energy = _clamp(energy),
        mood = _clamp(mood),
@@ -128,6 +175,17 @@ class PetState {
   /// Minutes carried towards the next drop in each need.
   final DecayProgress decay;
 
+  /// What the Bond rules remember: recent low needs and today's cuddles.
+  final BondProgress bondProgress;
+
+  /// The current value of [need].
+  int valueOf(Need need) => switch (need) {
+    Need.fullness => fullness,
+    Need.energy => energy,
+    Need.mood => mood,
+    Need.hygiene => hygiene,
+  };
+
   /// A copy with the given fields replaced. Values are clamped again.
   ///
   /// [name] and [hatchedAt] can only be set, not cleared: a pet never loses
@@ -148,6 +206,7 @@ class PetState {
     bool? sick,
     int? napMinutes,
     DecayProgress? decay,
+    BondProgress? bondProgress,
   }) => PetState(
     name: name ?? this.name,
     fullness: fullness ?? this.fullness,
@@ -164,6 +223,7 @@ class PetState {
     sick: sick ?? this.sick,
     napMinutes: napMinutes ?? this.napMinutes,
     decay: decay ?? this.decay,
+    bondProgress: bondProgress ?? this.bondProgress,
   );
 
   static int _clamp(int value) => value.clamp(statMin, statMax);
@@ -185,7 +245,8 @@ class PetState {
       other.rest == rest &&
       other.sick == sick &&
       other.napMinutes == napMinutes &&
-      other.decay == decay;
+      other.decay == decay &&
+      other.bondProgress == bondProgress;
 
   @override
   int get hashCode => Object.hash(
@@ -204,6 +265,7 @@ class PetState {
     sick,
     napMinutes,
     decay,
+    bondProgress,
   );
 
   @override
@@ -211,5 +273,6 @@ class PetState {
       'PetState($name, $stage, fullness: $fullness, energy: $energy, '
       'mood: $mood, hygiene: $hygiene, agility: $agility, smarts: $smarts, '
       'strength: $strength, bond: $bond, hatchedAt: $hatchedAt, '
-      'rest: $rest, napMinutes: $napMinutes, sick: $sick, $decay)';
+      'rest: $rest, napMinutes: $napMinutes, sick: $sick, $decay, '
+      '$bondProgress)';
 }

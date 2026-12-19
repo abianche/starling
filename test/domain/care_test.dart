@@ -3,6 +3,8 @@ import 'package:starling/domain/care.dart';
 import 'package:starling/domain/pet_state.dart';
 import 'package:starling/domain/simulator.dart';
 
+final _now = DateTime(2026, 12, 19, 10);
+
 PetState _pet({
   int fullness = 50,
   int mood = 50,
@@ -35,29 +37,36 @@ void main() {
 
     test('meal: +40 Fullness, -5 Hygiene', () {
       expect(
-        _done(Care.apply(start, CareAction.meal)),
+        _done(Care.apply(start, CareAction.meal, _now)),
         start.copyWith(fullness: 90, hygiene: 45),
       );
     });
 
     test('snack: +15 Fullness, +3 Mood', () {
       expect(
-        _done(Care.apply(start, CareAction.snack)),
+        _done(Care.apply(start, CareAction.snack, _now)),
         start.copyWith(fullness: 65, mood: 53),
       );
     });
 
     test('bath: Hygiene to 100', () {
       expect(
-        _done(Care.apply(start, CareAction.bath)),
+        _done(Care.apply(start, CareAction.bath, _now)),
         start.copyWith(hygiene: 100),
       );
     });
 
-    test('cuddle: +5 Mood', () {
+    test('cuddle: +5 Mood, +1 Bond', () {
       expect(
-        _done(Care.apply(start, CareAction.cuddle)),
-        start.copyWith(mood: 55),
+        _done(Care.apply(start, CareAction.cuddle, _now)),
+        start.copyWith(
+          mood: 55,
+          bond: 41,
+          bondProgress: BondProgress(
+            cuddleDay: DateTime.utc(2026, 12, 19),
+            cuddleBond: 1,
+          ),
+        ),
       );
     });
   });
@@ -65,21 +74,30 @@ void main() {
   group('clamping', () {
     test('a meal at Fullness 80 gives 100', () {
       expect(
-        _done(Care.apply(_pet(fullness: 80), CareAction.meal)).fullness,
+        _done(Care.apply(_pet(fullness: 80), CareAction.meal, _now)).fullness,
         100,
       );
     });
 
     test('a snack at Mood 99 gives 100', () {
-      expect(_done(Care.apply(_pet(mood: 99), CareAction.snack)).mood, 100);
+      expect(
+        _done(Care.apply(_pet(mood: 99), CareAction.snack, _now)).mood,
+        100,
+      );
     });
 
     test('a cuddle at Mood 98 gives 100', () {
-      expect(_done(Care.apply(_pet(mood: 98), CareAction.cuddle)).mood, 100);
+      expect(
+        _done(Care.apply(_pet(mood: 98), CareAction.cuddle, _now)).mood,
+        100,
+      );
     });
 
     test('a meal at Hygiene 3 gives 0', () {
-      expect(_done(Care.apply(_pet(hygiene: 3), CareAction.meal)).hygiene, 0);
+      expect(
+        _done(Care.apply(_pet(hygiene: 3), CareAction.meal, _now)).hygiene,
+        0,
+      );
     });
   });
 
@@ -94,7 +112,7 @@ void main() {
 
       for (final action in [CareAction.meal, CareAction.snack]) {
         expect(
-          Care.apply(pet, action),
+          Care.apply(pet, action, _now),
           isA<CareRejected>().having(
             (r) => r.reason,
             'reason',
@@ -108,7 +126,7 @@ void main() {
       final pet = _pet(rest: Rest.night);
 
       for (final action in [CareAction.bath, CareAction.cuddle]) {
-        expect(Care.apply(pet, action), isA<CareRejected>());
+        expect(Care.apply(pet, action, _now), isA<CareRejected>());
       }
     });
 
@@ -117,7 +135,7 @@ void main() {
 
       for (final action in CareAction.values) {
         expect(
-          Care.apply(pet, action),
+          Care.apply(pet, action, _now),
           isA<CareRejected>().having(
             (r) => r.reason,
             'reason',

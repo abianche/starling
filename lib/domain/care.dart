@@ -1,3 +1,4 @@
+import 'bond.dart';
 import 'pet_state.dart';
 
 /// The care the player gives the pet by hand.
@@ -45,13 +46,16 @@ const int cuddleMood = 5;
 
 /// The player's care actions.
 abstract final class Care {
-  /// Gives [action] to [pet]. A napping or sleeping pet refuses every care
-  /// action; results are clamped to [statMax] by [PetState].
-  static CareResult apply(PetState pet, CareAction action) {
+  /// Gives [action] to [pet] at [now]. A napping or sleeping pet refuses
+  /// every care action; results are clamped to [statMax] by [PetState].
+  ///
+  /// Bond grows by the [Bond] rules: for each low need answered quickly, and
+  /// for a cuddle within the daily cap.
+  static CareResult apply(PetState pet, CareAction action, DateTime now) {
     if (pet.asleep) {
       return const CareRejected(CareRejection.asleep);
     }
-    return CareDone(switch (action) {
+    final cared = switch (action) {
       CareAction.meal => pet.copyWith(
         fullness: pet.fullness + mealFullness,
         hygiene: pet.hygiene - mealHygieneCost,
@@ -62,6 +66,10 @@ abstract final class Care {
       ),
       CareAction.bath => pet.copyWith(hygiene: statMax),
       CareAction.cuddle => pet.copyWith(mood: pet.mood + cuddleMood),
-    });
+    };
+    final rewarded = Bond.reward(pet, cared, now);
+    return CareDone(
+      action == CareAction.cuddle ? Bond.cuddle(rewarded, now) : rewarded,
+    );
   }
 }

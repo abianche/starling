@@ -119,7 +119,7 @@ void main() {
 
   group('nap', () {
     test('starts while awake and below full Energy', () {
-      final pet = Sleep.startNap(_pet(energy: 50));
+      final pet = Sleep.startNap(_pet(energy: 50), _at(12));
 
       expect(pet.rest, Rest.napping);
       expect(pet.asleep, isTrue);
@@ -129,12 +129,12 @@ void main() {
       final full = _pet();
       final night = _pet(energy: 50, rest: Rest.night);
 
-      expect(Sleep.startNap(full), full);
-      expect(Sleep.startNap(night), night);
+      expect(Sleep.startNap(full, _at(12)), full);
+      expect(Sleep.startNap(night, _at(12)), night);
     });
 
     test('ends after 60 minutes', () {
-      final pet = Sleep.startNap(_pet(energy: 10));
+      final pet = Sleep.startNap(_pet(energy: 10), _at(12));
 
       final at59 = Simulator.advance(pet, _at(12), _at(12, 59));
       final at60 = Simulator.advance(pet, _at(12), _at(13));
@@ -146,7 +146,7 @@ void main() {
     });
 
     test('ends earlier at Energy 100', () {
-      final pet = Sleep.startNap(_pet(energy: 95));
+      final pet = Sleep.startNap(_pet(energy: 95), _at(12));
 
       final at14 = Simulator.advance(pet, _at(12), _at(12, 14));
       final at15 = Simulator.advance(pet, _at(12), _at(12, 15));
@@ -157,7 +157,7 @@ void main() {
     });
 
     test('needs drop at the sleeping rate during a nap', () {
-      final pet = Sleep.startNap(_pet(energy: 10));
+      final pet = Sleep.startNap(_pet(energy: 10), _at(12));
 
       final after = Simulator.advance(pet, _at(12), _at(12, 48));
 
@@ -166,7 +166,7 @@ void main() {
 
     test('ends when the player wakes it', () {
       final napping = Simulator.advance(
-        Sleep.startNap(_pet(energy: 10)),
+        Sleep.startNap(_pet(energy: 10), _at(12)),
         _at(12),
         _at(12, 10),
       );
@@ -178,7 +178,7 @@ void main() {
     });
 
     test('running into the night becomes night sleep', () {
-      final pet = Sleep.startNap(_pet(energy: 10));
+      final pet = Sleep.startNap(_pet(energy: 10), _at(12));
 
       final after = Simulator.advance(pet, _at(21, 30), _at(23));
 
