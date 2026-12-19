@@ -94,7 +94,7 @@ Each minigame lasts 30–90 seconds, uses some Energy, raises Mood and grows one
 
 The creature never dies from neglect. Neglect costs care quality and the well-cared-for adult form, never the save. This is a fixed rule, with no permadeath option.
 
-- **Sickness.** If a need stays at 0 for 3 hours, or Hygiene stays below 15 for 6 hours, the creature gets sick. It stops growing until you give it medicine (costs coins) and let it rest.
+- **Sickness.** If a need stays at 0 for 3 hours, or Hygiene stays below 15 for 6 hours, the creature gets sick. It stops growing until you give it medicine (costs coins, free if you can't afford it) and let it rest.
 - **Sulking.** After a long absence (over 24 hours) the creature sulks for a while: lower Mood and a few refusals before it's affectionate again. The absence is felt, without harsh punishment.
 - **Holiday mode.** In settings you can send the creature to grandma's for up to 7 days. Needs and growth pause and nothing is lost.
 - **Nights are safe.** Needs drop slowly during sleep, so nobody has to wake up for it.
