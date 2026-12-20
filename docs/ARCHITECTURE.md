@@ -23,7 +23,9 @@ lib/
   game/        # Flame: StarlingGame, PetComponent, one component per minigame
   ui/          # Flutter widgets shown as Flame overlays: need bars, care buttons, menus
   services/    # platform services such as local notifications
-test/          # mirrors lib/
+test/          # mirrors lib/; test/tool/ covers tool/
+tool/sprites/  # the sprite script: exports the PNGs in assets/images/ (see its README)
+assets/images/ # exported sprites, committed
 ```
 
 ## Areas
