@@ -4,8 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'game/starling_game.dart';
 import 'l10n/app_localizations.dart';
+import 'ui/care_buttons_overlay.dart';
 import 'ui/need_bars_overlay.dart';
-import 'ui/placeholder_overlay.dart';
 
 void main() {
   runApp(const ProviderScope(child: MainApp()));
@@ -35,9 +35,9 @@ class _MainAppState extends State<MainApp> {
         game: _game,
         overlayBuilderMap: {
           Overlays.needBars: (context, game) => const NeedBarsOverlay(),
-          Overlays.placeholder: (context, game) => const PlaceholderOverlay(),
+          Overlays.careButtons: (context, game) => const CareButtonsOverlay(),
         },
-        initialActiveOverlays: const [Overlays.needBars, Overlays.placeholder],
+        initialActiveOverlays: const [Overlays.needBars, Overlays.careButtons],
       ),
     );
   }

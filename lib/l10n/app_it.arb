@@ -1,11 +1,18 @@
 {
   "@@locale": "it",
   "appTitle": "Starling",
-  "placeholderFeed": "Dai da mangiare",
   "needFullness": "Sazietà",
   "needEnergy": "Energia",
   "needMood": "Umore",
   "needHygiene": "Igiene",
   "needBarSemantics": "{need}: {value} su 100",
-  "needBarLowSemantics": "{need}: {value} su 100, livello basso"
+  "needBarLowSemantics": "{need}: {value} su 100, livello basso",
+  "careMeal": "Pasto",
+  "careSnack": "Spuntino",
+  "careBath": "Bagno",
+  "careNap": "Pisolino",
+  "careWake": "Sveglia",
+  "careMedicinePrice": "Medicina · {price, plural, =1{1 moneta} other{{price} monete}}",
+  "careMedicineFree": "Medicina · gratis",
+  "coinBalanceSemantics": "{coins, plural, =1{1 moneta} other{{coins} monete}}"
 }

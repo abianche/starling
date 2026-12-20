@@ -4,10 +4,6 @@
   "@appTitle": {
     "description": "The name of the game, shown as the app title."
   },
-  "placeholderFeed": "Feed",
-  "@placeholderFeed": {
-    "description": "Placeholder button that gives the pet a meal."
-  },
   "needFullness": "Fullness",
   "@needFullness": {
     "description": "Label of the need bar for Fullness (how fed the pet is)."
@@ -46,6 +42,48 @@
         "example": "Fullness"
       },
       "value": {
+        "type": "int"
+      }
+    }
+  },
+  "careMeal": "Meal",
+  "@careMeal": {
+    "description": "Care button that gives the pet a meal."
+  },
+  "careSnack": "Snack",
+  "@careSnack": {
+    "description": "Care button that gives the pet a snack."
+  },
+  "careBath": "Bath",
+  "@careBath": {
+    "description": "Care button that gives the pet a bath."
+  },
+  "careNap": "Nap",
+  "@careNap": {
+    "description": "Care button that puts the pet down for a nap."
+  },
+  "careWake": "Wake up",
+  "@careWake": {
+    "description": "Care button that wakes the pet from a nap."
+  },
+  "careMedicinePrice": "Medicine · {price, plural, =1{1 coin} other{{price} coins}}",
+  "@careMedicinePrice": {
+    "description": "Care button that gives a sick pet medicine, with its price in coins.",
+    "placeholders": {
+      "price": {
+        "type": "int"
+      }
+    }
+  },
+  "careMedicineFree": "Medicine · free",
+  "@careMedicineFree": {
+    "description": "Care button that gives a sick pet medicine, free because the player can't afford it."
+  },
+  "coinBalanceSemantics": "{coins, plural, =1{1 coin} other{{coins} coins}}",
+  "@coinBalanceSemantics": {
+    "description": "Screen reader label of the coin balance.",
+    "placeholders": {
+      "coins": {
         "type": "int"
       }
     }
