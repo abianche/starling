@@ -151,7 +151,7 @@ class _BarPainter extends CustomPainter {
     if (fillWidth > 0) {
       canvas.drawRect(
         Rect.fromLTWH(1, 1, fillWidth, 1),
-        Paint()..color = const Color(0x40FFFFFF),
+        Paint()..color = PixelPalette.barShine,
       );
     }
   }

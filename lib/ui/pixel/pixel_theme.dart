@@ -21,6 +21,9 @@ abstract final class PixelPalette {
   static const barFill = Color(0xFF5FB36A);
   static const barLowFill = Color(0xFFF2A33A);
 
+  /// The one-pixel highlight along the top of a bar's fill.
+  static const barShine = Color(0x40FFFFFF);
+
   /// Text of something that needs attention, e.g. a low need's label.
   static const lowText = Color(0xFFB83A32);
 }

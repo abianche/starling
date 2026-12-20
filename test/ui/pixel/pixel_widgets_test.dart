@@ -39,6 +39,40 @@ void main() {
       );
     });
 
+    testWidgets('clears a status bar that covers the game', (tester) async {
+      // 1080×1920 at 3x: the game fills the screen, with no letterbox to hide
+      // a 24-logical-pixel status bar (12 game pixels).
+      tester.view
+        ..physicalSize = const Size(1080, 1920)
+        ..devicePixelRatio = 3
+        ..padding = const FakeViewPadding(top: 72);
+      addTearDown(tester.view.reset);
+      await pumpOnCanvas(tester, const SizedBox(width: 10, height: 5));
+
+      expect(
+        tester.getRect(find.byType(SizedBox).last),
+        const Rect.fromLTWH(0, 24, 20, 10),
+      );
+    });
+
+    testWidgets('adds no inset where the letterbox covers the bars', (
+      tester,
+    ) async {
+      // 1080×2400 at 2.625x: the game starts 240 physical pixels down, below
+      // a 63-physical-pixel status bar.
+      tester.view
+        ..physicalSize = const Size(1080, 2400)
+        ..devicePixelRatio = 2.625
+        ..padding = const FakeViewPadding(top: 63, bottom: 63);
+      addTearDown(tester.view.reset);
+      await pumpOnCanvas(tester, const SizedBox(width: 10, height: 5));
+
+      expect(
+        tester.getRect(find.byType(SizedBox).last).topLeft,
+        const Offset(0, 240 / 2.625),
+      );
+    });
+
     testWidgets('gives text the pixel font', (tester) async {
       await pumpOnCanvas(tester, const Text('Hello'));
 

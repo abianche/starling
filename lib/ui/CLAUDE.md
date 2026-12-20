@@ -14,7 +14,7 @@ The Flutter overlays shown over the Flame game: the need bars, the coin balance 
 - Colours come from the sprite script's palette, with the sprites' outline colour for frames and text. Text on panels and buttons is dark ink on a light fill for contrast.
 - Frames, bars and paddings are whole game pixels. Text-sized boxes (buttons, panels) round their size up to whole pixels with an even width, so a centred row still starts on a whole pixel.
 - Text is one line and never wraps. Each label must fit in English and Italian; tests check the longest ones with the real font, which the test setup loads for every test.
-- Overlays only cover the game area, not the letterbox, and don't add safe-area padding: on phones the letterbox sits under the notch and system bars.
+- Overlays only cover the game area, not the letterbox. Where a notch or system bar reaches into the game (e.g. a 16:9 phone with no letterbox), their content is inset by whole game pixels to clear it; usually the letterbox already sits under them and nothing moves.
 - Transparent parts of an overlay don't catch taps, so taps reach the pet.
 
 ## Why

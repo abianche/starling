@@ -8,6 +8,7 @@ import 'pixel_theme.dart';
 ///
 /// Every overlay builds on this: sizes, paddings and fonts inside are in game
 /// pixels, and whole numbers land on whole physical pixels like the sprites.
+/// Where a notch or system bar covers the game, [child] is inset to clear it.
 class PixelCanvas extends StatelessWidget {
   const PixelCanvas({super.key, required this.child});
 
@@ -20,11 +21,24 @@ class PixelCanvas extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dpr = MediaQuery.devicePixelRatioOf(context);
+    final safe = MediaQuery.paddingOf(context);
     return LayoutBuilder(
       builder: (context, constraints) {
         final grid = PixelGrid.fit(
           canvas: constraints.biggest,
           devicePixelRatio: dpr,
+        );
+        final size = constraints.biggest;
+        final game = grid.origin & (gameResolution * grid.pixel);
+        // The part of each edge under a notch or system bar, in whole game
+        // pixels. Usually the letterbox already covers it.
+        double inset(double covered) =>
+            (covered / grid.pixel - 1e-6).ceilToDouble().clamp(0, 1e9);
+        final insets = EdgeInsets.fromLTRB(
+          inset(safe.left - game.left),
+          inset(safe.top - game.top),
+          inset(safe.right - (size.width - game.right)),
+          inset(safe.bottom - (size.height - game.bottom)),
         );
         return Stack(
           children: [
@@ -43,7 +57,7 @@ class PixelCanvas extends StatelessWidget {
                       style: PixelText.body,
                       maxLines: 1,
                       softWrap: false,
-                      child: child,
+                      child: Padding(padding: insets, child: child),
                     ),
                   ),
                 ),
