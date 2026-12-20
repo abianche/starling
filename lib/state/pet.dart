@@ -2,11 +2,13 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../data/save.dart';
 import '../domain/care.dart';
 import '../domain/catch_up.dart';
 import '../domain/pet_state.dart';
 import '../domain/sleep.dart';
 import 'clock.dart';
+import 'save.dart';
 
 /// How often the pet is moved forward to the clock's time.
 const Duration petTickInterval = Duration(seconds: 1);
@@ -15,29 +17,41 @@ const Duration petTickInterval = Duration(seconds: 1);
 /// for the pet's state.
 final petProvider = NotifierProvider<Pet, PetState>(Pet.new);
 
-/// Catches the pet up to the clock's time ([CatchUp], at most
-/// [catchUpCap]) on every [petTickInterval] and
-/// before each player action, and applies the actions from the domain.
+/// Starts from the loaded save, or a new egg without one. Catches the pet up
+/// to the clock's time ([CatchUp], at most [catchUpCap]) at start, on every
+/// [petTickInterval] and before each player action, applies the actions from
+/// the domain and saves after each of them.
 class Pet extends Notifier<PetState> {
   /// The time [state] was last simulated to.
   late DateTime _simulatedTo;
 
   @override
   PetState build() {
-    _simulatedTo = _now();
+    final PetState start;
+    switch (ref.read(loadedSaveProvider)) {
+      case Loaded(:final save):
+        start = save.pet;
+        _simulatedTo = save.lastSeen;
+      case NoSave():
+        start = PetState.newEgg();
+        _simulatedTo = _now();
+      case Unreadable(:final error):
+        throw StateError('No pet to show: the save is unreadable ($error)');
+    }
     final timer = Timer.periodic(petTickInterval, (_) => tick());
     ref.onDispose(timer.cancel);
-    return PetState.newEgg();
+    return _catchUp(start);
   }
 
   /// Moves the pet forward to the clock's time, simulating at most the last
   /// [catchUpCap] of a long gap (a suspended app, a clock moved forward).
-  void tick() {
-    final now = _now();
-    state = CatchUp.run(state, _simulatedTo, now).after;
-    // Keeps the latest time, so a clock moved back and then forward again
-    // doesn't simulate the same minutes twice.
-    if (now.isAfter(_simulatedTo)) _simulatedTo = now;
+  void tick() => state = _catchUp(state);
+
+  /// Brings the pet up to the clock's time and saves it, e.g. when the app
+  /// goes to the background.
+  Future<void> save() {
+    tick();
+    return _write();
   }
 
   /// Gives [action] at the clock's time. Returns why it was refused, if it
@@ -46,6 +60,7 @@ class Pet extends Notifier<PetState> {
     tick();
     final result = Care.apply(state, action, _simulatedTo);
     if (result case CareDone(:final pet)) state = pet;
+    _saveInBackground();
     return result;
   }
 
@@ -53,13 +68,32 @@ class Pet extends Notifier<PetState> {
   void startNap() {
     tick();
     state = Sleep.startNap(state, _simulatedTo);
+    _saveInBackground();
   }
 
   /// Wakes the pet from a nap ([Sleep.wake]).
   void wake() {
     tick();
     state = Sleep.wake(state);
+    _saveInBackground();
   }
+
+  PetState _catchUp(PetState pet) {
+    final now = _now();
+    final after = CatchUp.run(pet, _simulatedTo, now).after;
+    // Keeps the latest time, so a clock moved back and then forward again
+    // doesn't simulate the same minutes twice.
+    if (now.isAfter(_simulatedTo)) _simulatedTo = now;
+    return after;
+  }
+
+  // A failed save isn't caught here: it reaches the zone's error handler, so
+  // it is reported rather than lost.
+  void _saveInBackground() => unawaited(_write());
+
+  Future<void> _write() => ref
+      .read(saveRepositoryProvider)
+      .save(Save(pet: state, lastSeen: _simulatedTo));
 
   DateTime _now() => ref.read(clockProvider)();
 }
