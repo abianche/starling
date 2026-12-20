@@ -118,6 +118,7 @@ Exact numbers for the rules above, so the domain can test them. They are tuned i
 - **Line ties on day 4:** Bond wins, then Smarts, then Agility, then Strength.
 - **Away note:** shown after an absence of 30 minutes or more.
 - **Looks:** the creature looks sick while sick, else asleep while it naps or sleeps at night, else happy at Mood 75 or more and sad below 25.
+- **Need bars:** each need shows as a bar with an icon and a label; a bar below 25 is highlighted.
 
 ## Architecture overview
 
