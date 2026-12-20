@@ -1,8 +1,10 @@
 import 'package:flame/components.dart';
+import 'package:flame/extensions.dart';
 import 'package:flame/game.dart';
 import 'package:flame_riverpod/flame_riverpod.dart';
 import 'package:flutter/widgets.dart' show WidgetsBinding;
 
+import 'pixel_grid.dart';
 import 'pixel_perfect_viewport.dart';
 import 'room/room_component.dart';
 
@@ -34,7 +36,7 @@ class StarlingGame extends FlameGame with RiverpodGameMixin {
       );
 
   /// The game's logical size in game pixels.
-  static final Vector2 resolution = Vector2(180, 320);
+  static final Vector2 resolution = gameResolution.toVector2();
 
   late final RouterComponent router;
 

@@ -8,7 +8,7 @@ The Flame side of Starling: draws the pet in its room and, later, runs each mini
 - App state: a component with `RiverpodComponentMixin` registers `ref.listen` through `addToGameWidgetBuild` before `super.onMount`, then reads the current value after it (`ref` works only once mounted). Today only the pet does this.
 - Pet look: the pet component listens to `PetLook.of` of the pet provider and shows the matching sprite: sick first, then asleep (nap or night), then happy at Mood 75 or more, sad below 25, idle otherwise.
 - Cuddle: a tap on the pet calls the pet provider's `care(CareAction.cuddle)`; a refusal (asleep) changes nothing on screen.
-- Resize (window, rotation on iPad, moving to a monitor with another pixel density): the viewport picks the largest whole scale that fits, in physical pixels, re-centres the game and zooms the camera to that scale.
+- Resize (window, rotation on iPad, moving to a monitor with another pixel density): the viewport picks the largest whole scale that fits, in physical pixels, re-centres the game and zooms the camera to that scale. The overlays compute the same grid, so they sit exactly over the game (see [lib/ui](../ui/CLAUDE.md)).
 
 ## Rules and edge cases
 

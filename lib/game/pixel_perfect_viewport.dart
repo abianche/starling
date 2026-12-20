@@ -1,22 +1,7 @@
-import 'dart:math';
-
 import 'package:flame/camera.dart';
 import 'package:flame/extensions.dart';
 
-/// Largest whole number of physical pixels per game pixel at which
-/// [resolution] fits in [canvasSize] (in logical pixels), never below 1.
-int pixelScale({
-  required Vector2 canvasSize,
-  required Vector2 resolution,
-  required double devicePixelRatio,
-}) {
-  final fit = min(
-    canvasSize.x * devicePixelRatio / resolution.x,
-    canvasSize.y * devicePixelRatio / resolution.y,
-  );
-  // The epsilon absorbs float error, e.g. 411.4285 * 2.625 / 180 = 5.99999.
-  return max(1, (fit + 1e-6).floor());
-}
+import 'pixel_grid.dart';
 
 /// Shows a fixed [resolution] scaled by a whole number of physical pixels,
 /// centred and letterboxed, so pixel art stays crisp.
@@ -50,32 +35,14 @@ class PixelPerfectViewport extends Viewport {
   }
 
   void _handleResize(Vector2 canvasSize) {
-    final dpr = devicePixelRatio();
-    final scale = pixelScale(
-      canvasSize: canvasSize,
-      resolution: resolution,
-      devicePixelRatio: dpr,
+    final grid = PixelGrid.fit(
+      canvas: canvasSize.toSize(),
+      devicePixelRatio: devicePixelRatio(),
+      resolution: resolution.toSize(),
     );
-    size = resolution * (scale / dpr);
-    // Centre on a whole physical pixel so game pixels line up with screen
-    // pixels. The canvas is a whole number of physical pixels; rounding
-    // removes the float error of converting it back from logical pixels.
-    position = Vector2(
-      _centredOffset(canvasSize.x, resolution.x, scale, dpr),
-      _centredOffset(canvasSize.y, resolution.y, scale, dpr),
-    );
-    camera.viewfinder.zoom = scale / dpr;
-  }
-
-  static double _centredOffset(
-    double canvas,
-    double resolution,
-    int scale,
-    double dpr,
-  ) {
-    final physicalCanvas = (canvas * dpr).round();
-    final physicalGame = resolution.round() * scale;
-    return ((physicalCanvas - physicalGame) ~/ 2) / dpr;
+    size = resolution * grid.pixel;
+    position = Vector2(grid.origin.dx, grid.origin.dy);
+    camera.viewfinder.zoom = grid.pixel;
   }
 
   @override
