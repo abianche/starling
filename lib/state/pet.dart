@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../domain/care.dart';
+import '../domain/catch_up.dart';
 import '../domain/pet_state.dart';
-import '../domain/simulator.dart';
 import '../domain/sleep.dart';
 import 'clock.dart';
 
@@ -15,7 +15,8 @@ const Duration petTickInterval = Duration(seconds: 1);
 /// for the pet's state.
 final petProvider = NotifierProvider<Pet, PetState>(Pet.new);
 
-/// Runs the [Simulator] to the clock's time on every [petTickInterval] and
+/// Catches the pet up to the clock's time ([CatchUp], at most
+/// [catchUpCap]) on every [petTickInterval] and
 /// before each player action, and applies the actions from the domain.
 class Pet extends Notifier<PetState> {
   /// The time [state] was last simulated to.
@@ -29,10 +30,11 @@ class Pet extends Notifier<PetState> {
     return PetState.newEgg();
   }
 
-  /// Moves the pet forward to the clock's time.
+  /// Moves the pet forward to the clock's time, simulating at most the last
+  /// [catchUpCap] of a long gap (a suspended app, a clock moved forward).
   void tick() {
     final now = _now();
-    state = Simulator.advance(state, _simulatedTo, now);
+    state = CatchUp.run(state, _simulatedTo, now).after;
     _simulatedTo = now;
   }
 

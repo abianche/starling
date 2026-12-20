@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:starling/domain/care.dart';
+import 'package:starling/domain/catch_up.dart';
 import 'package:starling/domain/pet_state.dart';
 import 'package:starling/domain/simulator.dart';
 import 'package:starling/state/clock.dart';
@@ -81,6 +82,21 @@ void main() {
 
     notifier().wake();
     expect(pet().rest, Rest.awake);
+  });
+
+  test('a long gap simulates only the last 48 hours', () {
+    pet();
+    fake.advance(const Duration(days: 5));
+    notifier().tick();
+
+    expect(
+      pet(),
+      Simulator.advance(
+        PetState.newEgg(),
+        fake.now.subtract(catchUpCap),
+        fake.now,
+      ),
+    );
   });
 
   test('a clock moved backwards adds no time', () {

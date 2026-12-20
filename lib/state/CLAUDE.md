@@ -5,7 +5,7 @@ The Riverpod providers shared by the Flame game and the overlays. Today they hol
 ## Flows
 
 - Start: the pet provider lays a new egg (`PetState.newEgg`) and remembers the clock's time as the last time it was simulated to. Saving and loading come with `SaveRepository`.
-- Time: every second the pet provider runs `Simulator.advance` from the last simulated time to the clock's time, with the default sleep hours.
+- Time: every second the pet provider runs `CatchUp.run` from the last simulated time to the clock's time, with the default sleep hours. A long gap (the app suspended, the clock moved forward) simulates at most its last 48 hours, like the offline catch-up.
 - Player action: a care action (meal, snack, bath, cuddle, medicine), starting a nap or waking from one first brings the pet up to the clock's time, then applies the domain rule at that time. A care action returns the domain's result, so the UI can say why one was refused.
 
 ## Rules and edge cases
