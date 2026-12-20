@@ -107,6 +107,16 @@ void main() {
     expect(pet(), PetState.newEgg());
   });
 
+  test('a clock moved back and forward again adds no time', () {
+    pet();
+    fake.advance(const Duration(minutes: -60));
+    notifier().tick();
+    fake.advance(const Duration(minutes: 60));
+    notifier().tick();
+
+    expect(pet(), PetState.newEgg());
+  });
+
   testWidgets('ticks on its own as the clock moves', (tester) async {
     // Inside testWidgets the periodic timer runs on the fake async clock.
     final fake = FakeClock(start);

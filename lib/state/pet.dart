@@ -35,7 +35,9 @@ class Pet extends Notifier<PetState> {
   void tick() {
     final now = _now();
     state = CatchUp.run(state, _simulatedTo, now).after;
-    _simulatedTo = now;
+    // Keeps the latest time, so a clock moved back and then forward again
+    // doesn't simulate the same minutes twice.
+    if (now.isAfter(_simulatedTo)) _simulatedTo = now;
   }
 
   /// Gives [action] at the clock's time. Returns why it was refused, if it

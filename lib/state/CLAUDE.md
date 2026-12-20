@@ -11,7 +11,7 @@ The Riverpod providers shared by the Flame game and the overlays. Today they hol
 ## Rules and edge cases
 
 - The pet provider is the single source of truth for the pet; widgets and components only read it and call its actions.
-- A clock moved backwards adds no time: the simulator ignores it, and the pet carries on from the new time.
+- A clock moved backwards adds no time: the pet waits until the clock passes the latest time it was simulated to, so no minute counts twice. Actions in the meantime happen at that latest time.
 - The clock provider is the only place that reads the device clock. Tests override it with a fake clock and move the pet with an explicit tick, or with the periodic timer inside `testWidgets`, where timers run on fake time.
 
 ## Why
