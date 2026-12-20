@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'game/starling_game.dart';
 import 'l10n/app_localizations.dart';
+import 'ui/need_bars_overlay.dart';
 import 'ui/placeholder_overlay.dart';
 
 void main() {
@@ -33,9 +34,10 @@ class _MainAppState extends State<MainApp> {
         key: _gameWidgetKey,
         game: _game,
         overlayBuilderMap: {
+          Overlays.needBars: (context, game) => const NeedBarsOverlay(),
           Overlays.placeholder: (context, game) => const PlaceholderOverlay(),
         },
-        initialActiveOverlays: const [Overlays.placeholder],
+        initialActiveOverlays: const [Overlays.needBars, Overlays.placeholder],
       ),
     );
   }

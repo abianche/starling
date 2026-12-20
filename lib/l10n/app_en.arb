@@ -8,10 +8,43 @@
   "@placeholderFeed": {
     "description": "Placeholder button that gives the pet a meal."
   },
-  "placeholderFullness": "Fullness {value}",
-  "@placeholderFullness": {
-    "description": "Placeholder text: the pet's Fullness, from 0 to 100.",
+  "needFullness": "Fullness",
+  "@needFullness": {
+    "description": "Label of the need bar for Fullness (how fed the pet is)."
+  },
+  "needEnergy": "Energy",
+  "@needEnergy": {
+    "description": "Label of the need bar for Energy."
+  },
+  "needMood": "Mood",
+  "@needMood": {
+    "description": "Label of the need bar for Mood."
+  },
+  "needHygiene": "Hygiene",
+  "@needHygiene": {
+    "description": "Label of the need bar for Hygiene (how clean the pet is)."
+  },
+  "needBarSemantics": "{need}: {value} out of 100",
+  "@needBarSemantics": {
+    "description": "Screen reader label of a need bar.",
     "placeholders": {
+      "need": {
+        "type": "String",
+        "example": "Fullness"
+      },
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "needBarLowSemantics": "{need}: {value} out of 100, low",
+  "@needBarLowSemantics": {
+    "description": "Screen reader label of a need bar below 25, which is highlighted.",
+    "placeholders": {
+      "need": {
+        "type": "String",
+        "example": "Fullness"
+      },
       "value": {
         "type": "int"
       }
