@@ -38,7 +38,7 @@ void main() {
     return game;
   }
 
-  testWidgets('loads into the empty room', (tester) async {
+  testWidgets('loads into the room', (tester) async {
     final game = await pumpGame(tester);
 
     expect(game.router.currentRoute.name, Routes.room);
