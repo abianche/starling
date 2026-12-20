@@ -1,0 +1,141 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:starling/ui/pixel/pixel_canvas.dart';
+import 'package:starling/ui/pixel/pixel_theme.dart';
+import 'package:starling/ui/pixel/pixel_widgets.dart';
+
+import 'fits.dart';
+
+void main() {
+  Future<void> pumpOnCanvas(WidgetTester tester, Widget child) =>
+      tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: PixelCanvas(
+            child: Align(alignment: Alignment.topLeft, child: child),
+          ),
+        ),
+      );
+
+  void phone(WidgetTester tester) {
+    // 1170×2532 at 3x: scale 6, so a game pixel is 2 logical pixels and the
+    // game starts at (15, 102).
+    tester.view
+      ..physicalSize = const Size(1170, 2532)
+      ..devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+  }
+
+  group('PixelCanvas', () {
+    testWidgets('lays children out in game pixels over the game', (
+      tester,
+    ) async {
+      phone(tester);
+      await pumpOnCanvas(tester, const SizedBox(width: 10, height: 5));
+
+      expect(
+        tester.getRect(find.byType(SizedBox).last),
+        const Rect.fromLTWH(15, 102, 20, 10),
+      );
+    });
+
+    testWidgets('gives text the pixel font', (tester) async {
+      await pumpOnCanvas(tester, const Text('Hello'));
+
+      final style = styleOf(tester, find.text('Hello'));
+      expect(style.fontFamily, PixelText.fontFamily);
+      expect(style.fontSize, PixelText.size);
+      expect(style.color, PixelPalette.ink);
+    });
+  });
+
+  group('PixelButton', () {
+    testWidgets('has whole-pixel, even-width sizes', (tester) async {
+      await pumpOnCanvas(tester, PixelButton(onPressed: () {}, label: 'Bath'));
+
+      final size = tester.getSize(find.byType(WholePixels));
+      expect(size.width % 2, 0);
+      expect(size.height, size.height.roundToDouble());
+      expect(fits(tester, find.text('Bath')), isTrue);
+    });
+
+    testWidgets('taps while enabled, sinks while held', (tester) async {
+      var taps = 0;
+      await pumpOnCanvas(
+        tester,
+        PixelButton(onPressed: () => taps++, label: 'Bath'),
+      );
+      PixelFramePainter painter() =>
+          tester
+                  .widget<CustomPaint>(
+                    find.descendant(
+                      of: find.byType(PixelButton),
+                      matching: find.byType(CustomPaint),
+                    ),
+                  )
+                  .painter!
+              as PixelFramePainter;
+      expect(painter().fill, PixelPalette.button);
+      expect(painter().shade, PixelPalette.buttonShade);
+
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.text('Bath')),
+      );
+      await tester.pump();
+      expect(painter().shade, isNull);
+
+      await gesture.up();
+      await tester.pump();
+      expect(taps, 1);
+      expect(painter().shade, PixelPalette.buttonShade);
+    });
+
+    testWidgets('looks and reads as disabled without onPressed', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await pumpOnCanvas(
+        tester,
+        const PixelButton(onPressed: null, label: 'Bath'),
+      );
+
+      final paint = tester.widget<CustomPaint>(
+        find.descendant(
+          of: find.byType(PixelButton),
+          matching: find.byType(CustomPaint),
+        ),
+      );
+      expect((paint.painter! as PixelFramePainter).fill, PixelPalette.disabled);
+      expect(
+        styleOf(tester, find.text('Bath')).color,
+        PixelPalette.disabledText,
+      );
+      expect(
+        tester.getSemantics(find.byType(PixelButton)),
+        isSemantics(
+          label: 'Bath',
+          isButton: true,
+          hasEnabledState: true,
+          isEnabled: false,
+        ),
+      );
+      semantics.dispose();
+    });
+  });
+
+  group('PixelBar', () {
+    test('fills in whole pixels inside its frame', () {
+      expect(const PixelBar(value: 1).fillWidth, 88);
+      expect(const PixelBar(value: 0.95).fillWidth, 84);
+      expect(const PixelBar(value: 0).fillWidth, 0);
+    });
+
+    test('uses the low colour when low', () {
+      expect(const PixelBar(value: 0.5).fillColor, PixelPalette.barFill);
+      expect(
+        const PixelBar(value: 0.2, low: true).fillColor,
+        PixelPalette.barLowFill,
+      );
+    });
+  });
+}

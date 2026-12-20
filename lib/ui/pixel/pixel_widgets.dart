@@ -1,0 +1,210 @@
+import 'package:flutter/rendering.dart';
+import 'package:flutter/widgets.dart';
+
+import 'pixel_theme.dart';
+
+/// A cream panel with a one-pixel ink frame, cut corners and a shaded bottom
+/// edge. Sized in game pixels, like everything inside a `PixelCanvas`.
+class PixelPanel extends StatelessWidget {
+  const PixelPanel({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.all(4),
+  });
+
+  final Widget child;
+  final EdgeInsets padding;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    painter: const PixelFramePainter(
+      fill: PixelPalette.panel,
+      shade: PixelPalette.panelShade,
+    ),
+    child: WholePixels(
+      child: Padding(padding: padding + const EdgeInsets.all(1), child: child),
+    ),
+  );
+}
+
+/// A framed button holding one line of text; disabled while [onPressed] is
+/// null. It sinks one pixel while held.
+class PixelButton extends StatefulWidget {
+  const PixelButton({super.key, required this.onPressed, required this.label});
+
+  final VoidCallback? onPressed;
+  final String label;
+
+  bool get enabled => onPressed != null;
+
+  @override
+  State<PixelButton> createState() => _PixelButtonState();
+}
+
+class _PixelButtonState extends State<PixelButton> {
+  bool _held = false;
+
+  void _hold(bool held) {
+    if (widget.enabled && held != _held) setState(() => _held = held);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = widget.enabled;
+    return Semantics(
+      button: true,
+      enabled: enabled,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapDown: (_) => _hold(true),
+        onTapUp: (_) => _hold(false),
+        onTapCancel: () => _hold(false),
+        onTap: widget.onPressed,
+        child: CustomPaint(
+          painter: PixelFramePainter(
+            fill: enabled ? PixelPalette.button : PixelPalette.disabled,
+            light: enabled && !_held ? PixelPalette.buttonLight : null,
+            shade: _held
+                ? null
+                : enabled
+                ? PixelPalette.buttonShade
+                : PixelPalette.disabledShade,
+          ),
+          child: WholePixels(
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(5, _held ? 3 : 2, 5, _held ? 2 : 3),
+              child: Text(
+                widget.label,
+                style: TextStyle(
+                  color: enabled ? PixelPalette.ink : PixelPalette.disabledText,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A framed bar filled to [value] (0 to 1), in whole pixels; [low] colours
+/// the fill as needing attention.
+class PixelBar extends StatelessWidget {
+  const PixelBar({
+    super.key,
+    required this.value,
+    this.low = false,
+    this.width = 90,
+    this.height = 8,
+  });
+
+  final double value;
+  final bool low;
+  final double width;
+  final double height;
+
+  Color get fillColor => low ? PixelPalette.barLowFill : PixelPalette.barFill;
+
+  /// The filled width inside the frame, in whole pixels.
+  double get fillWidth => ((width - 2) * value.clamp(0.0, 1.0)).roundToDouble();
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    size: Size(width, height),
+    painter: _BarPainter(fill: fillColor, fillWidth: fillWidth),
+  );
+}
+
+class _BarPainter extends CustomPainter {
+  const _BarPainter({required this.fill, required this.fillWidth});
+
+  final Color fill;
+  final double fillWidth;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    PixelFramePainter.paintFrame(canvas, size, PixelPalette.barTrack);
+    final inner = Rect.fromLTWH(1, 1, fillWidth, size.height - 2);
+    canvas.drawRect(inner, Paint()..color = fill);
+    // A one-pixel highlight along the top of the fill.
+    if (fillWidth > 0) {
+      canvas.drawRect(
+        Rect.fromLTWH(1, 1, fillWidth, 1),
+        Paint()..color = const Color(0x40FFFFFF),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_BarPainter old) =>
+      old.fill != fill || old.fillWidth != fillWidth;
+}
+
+/// Paints a one-pixel ink frame with cut corners around [fill], with an
+/// optional [light] top edge and [shade] bottom edge inside it.
+class PixelFramePainter extends CustomPainter {
+  const PixelFramePainter({required this.fill, this.light, this.shade});
+
+  final Color fill;
+  final Color? light;
+  final Color? shade;
+
+  /// Paints the ink frame and fills its inside with [fill].
+  static void paintFrame(Canvas canvas, Size size, Color fill) {
+    final w = size.width, h = size.height;
+    final ink = Paint()..color = PixelPalette.ink;
+    canvas
+      ..drawRect(Rect.fromLTWH(1, 0, w - 2, 1), ink)
+      ..drawRect(Rect.fromLTWH(1, h - 1, w - 2, 1), ink)
+      ..drawRect(Rect.fromLTWH(0, 1, 1, h - 2), ink)
+      ..drawRect(Rect.fromLTWH(w - 1, 1, 1, h - 2), ink)
+      ..drawRect(Rect.fromLTWH(1, 1, w - 2, h - 2), Paint()..color = fill);
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    paintFrame(canvas, size, fill);
+    final w = size.width, h = size.height;
+    if (light case final light?) {
+      canvas.drawRect(Rect.fromLTWH(1, 1, w - 2, 1), Paint()..color = light);
+    }
+    if (shade case final shade?) {
+      canvas.drawRect(
+        Rect.fromLTWH(1, h - 2, w - 2, 1),
+        Paint()..color = shade,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(PixelFramePainter old) =>
+      old.fill != fill || old.light != light || old.shade != shade;
+}
+
+/// Rounds its child's size up to whole pixels, with an even width so a
+/// centred row of these still starts on a whole pixel, and centres the child.
+class WholePixels extends SingleChildRenderObjectWidget {
+  const WholePixels({super.key, super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderWholePixels();
+}
+
+class _RenderWholePixels extends RenderShiftedBox {
+  _RenderWholePixels() : super(null);
+
+  // Absorbs float error, e.g. a 10 px font at height 1.2 is 12.000000002.
+  static double _up(double v) => (v - 1e-6).ceilToDouble();
+
+  @override
+  void performLayout() {
+    final child = this.child!;
+    child.layout(constraints, parentUsesSize: true);
+    var width = _up(child.size.width);
+    if (width.toInt().isOdd) width += 1;
+    size = constraints.constrain(Size(width, _up(child.size.height)));
+    (child.parentData! as BoxParentData).offset = Alignment.center.alongOffset(
+      size - child.size as Offset,
+    );
+  }
+}
