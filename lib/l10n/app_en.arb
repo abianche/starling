@@ -6,13 +6,13 @@
   },
   "placeholderFeed": "Feed",
   "@placeholderFeed": {
-    "description": "Placeholder button that feeds the pet."
+    "description": "Placeholder button that gives the pet a meal."
   },
-  "placeholderFedCount": "{count, plural, =0{Not fed yet} =1{Fed once} other{Fed {count} times}}",
-  "@placeholderFedCount": {
-    "description": "Placeholder text: how many times the pet was fed.",
+  "placeholderFullness": "Fullness {value}",
+  "@placeholderFullness": {
+    "description": "Placeholder text: the pet's Fullness, from 0 to 100.",
     "placeholders": {
-      "count": {
+      "value": {
         "type": "int"
       }
     }

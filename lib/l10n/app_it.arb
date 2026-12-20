@@ -2,5 +2,5 @@
   "@@locale": "it",
   "appTitle": "Starling",
   "placeholderFeed": "Dai da mangiare",
-  "placeholderFedCount": "{count, plural, =0{Non ancora nutrito} =1{Nutrito una volta} other{Nutrito {count} volte}}"
+  "placeholderFullness": "Sazietà {value}"
 }

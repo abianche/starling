@@ -1,18 +1,19 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../domain/care.dart';
 import '../l10n/app_localizations.dart';
-import '../state/feed_count.dart';
+import '../state/pet.dart';
 
-/// Placeholder overlay that shows and changes [feedCountProvider], to prove
-/// the wiring with the game. Replaced by the need bars and care buttons.
+/// Placeholder overlay that shows the pet's Fullness and gives it a meal, to
+/// prove the wiring with the game. Replaced by the need bars and care buttons.
 class PlaceholderOverlay extends ConsumerWidget {
   const PlaceholderOverlay({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final count = ref.watch(feedCountProvider);
+    final fullness = ref.watch(petProvider.select((pet) => pet.fullness));
     return Material(
       type: MaterialType.transparency,
       child: SafeArea(
@@ -25,11 +26,12 @@ class PlaceholderOverlay extends ConsumerWidget {
               spacing: 8,
               children: [
                 Text(
-                  l10n.placeholderFedCount(count),
+                  l10n.placeholderFullness(fullness),
                   style: const TextStyle(color: Colors.white),
                 ),
                 FilledButton(
-                  onPressed: ref.read(feedCountProvider.notifier).feed,
+                  onPressed: () =>
+                      ref.read(petProvider.notifier).care(CareAction.meal),
                   child: Text(l10n.placeholderFeed),
                 ),
               ],

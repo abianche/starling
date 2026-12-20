@@ -4,15 +4,27 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:starling/game/room/room_component.dart';
 import 'package:starling/game/starling_game.dart';
 import 'package:starling/main.dart';
-import 'package:starling/state/feed_count.dart';
+import 'package:starling/state/clock.dart';
+import 'package:starling/state/pet.dart';
 import 'package:starling/ui/placeholder_overlay.dart';
 
+import 'state/fake_clock.dart';
+
 void main() {
+  late FakeClock fake;
+
+  setUp(() => fake = FakeClock(DateTime(2026, 12, 20, 12)));
+
   Future<StarlingGame> pumpApp(WidgetTester tester) async {
     late StarlingGame game;
     // Flame loads on real async work, so run it outside the fake clock.
     await tester.runAsync(() async {
-      await tester.pumpWidget(const ProviderScope(child: MainApp()));
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [clockProvider.overrideWithValue(fake.clock)],
+          child: const MainApp(),
+        ),
+      );
       await tester.pump();
       game = tester
           .widget<RiverpodAwareGameWidget<StarlingGame>>(
@@ -36,23 +48,26 @@ void main() {
     expect(find.byType(PlaceholderOverlay), findsOneWidget);
   });
 
+  testWidgets('time passing reaches the overlay and the room', (tester) async {
+    final game = await pumpApp(tester);
+    expect(roomOf(game).fullness, 100);
+
+    fake.advance(const Duration(minutes: 60));
+    game.ref.read(petProvider.notifier).tick();
+    await tester.pump();
+
+    expect(find.text('Fullness 95'), findsOneWidget);
+    expect(roomOf(game).fullness, 95);
+  });
+
   testWidgets('a Feed tap in the overlay reaches the room', (tester) async {
     final game = await pumpApp(tester);
-    expect(roomOf(game).feedCount, 0);
+    fake.advance(const Duration(minutes: 60));
 
     await tester.tap(find.text('Feed'));
     await tester.pump();
 
-    expect(roomOf(game).feedCount, 1);
-  });
-
-  testWidgets('a change from the game reaches the overlay', (tester) async {
-    final game = await pumpApp(tester);
-
-    game.ref.read(feedCountProvider.notifier).feed();
-    await tester.pump();
-
-    expect(find.text('Fed once'), findsOneWidget);
-    expect(roomOf(game).feedCount, 1);
+    expect(roomOf(game).fullness, 100);
+    expect(find.text('Fullness 100'), findsOneWidget);
   });
 }
