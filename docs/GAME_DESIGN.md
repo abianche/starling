@@ -117,6 +117,7 @@ Exact numbers for the rules above, so the domain can test them. They are tuned i
 - **Egg:** hatches 10 minutes after it's laid; each tap takes 5 seconds off, at most 5 minutes in total.
 - **Line ties on day 4:** Bond wins, then Smarts, then Agility, then Strength.
 - **Away note:** shown after an absence of 30 minutes or more.
+- **Looks:** the creature looks sick while sick, else asleep while it naps or sleeps at night, else happy at Mood 75 or more and sad below 25.
 
 ## Architecture overview
 
