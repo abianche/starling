@@ -1,4 +1,6 @@
 import 'package:flame_riverpod/flame_riverpod.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -8,7 +10,15 @@ import 'ui/care_buttons_overlay.dart';
 import 'ui/need_bars_overlay.dart';
 
 void main() {
+  LicenseRegistry.addLicense(_fontLicense);
   runApp(const ProviderScope(child: MainApp()));
+}
+
+/// The pixel font's OFL, which must ship with the font.
+Stream<LicenseEntry> _fontLicense() async* {
+  yield LicenseEntryWithLineBreaks(const [
+    'Pixelify Sans',
+  ], await rootBundle.loadString('assets/fonts/OFL.txt'));
 }
 
 class MainApp extends StatefulWidget {
