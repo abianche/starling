@@ -1,13 +1,15 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart';
 
 import '../domain/care.dart';
 import '../domain/pet_state.dart';
 import '../domain/sickness.dart';
 import '../l10n/app_localizations.dart';
 import '../state/pet.dart';
+import 'pixel/pixel_canvas.dart';
+import 'pixel/pixel_widgets.dart';
 
-/// The coin balance and the care buttons at the bottom of the screen: meal,
+/// The coin balance and the care buttons at the bottom of the game: meal,
 /// snack, bath, nap or wake, and medicine while the pet is sick.
 ///
 /// A button is disabled when the pet's state rules its action out: care while
@@ -15,8 +17,6 @@ import '../state/pet.dart';
 /// medicine once given for this sickness.
 class CareButtonsOverlay extends ConsumerWidget {
   const CareButtonsOverlay({super.key});
-
-  static const double _coinSize = 24;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -27,87 +27,75 @@ class CareButtonsOverlay extends ConsumerWidget {
     VoidCallback? care(CareAction action) =>
         pet.asleep ? null : () => notifier.care(action);
 
-    return Material(
-      type: MaterialType.transparency,
-      child: SafeArea(
-        child: Align(
-          alignment: Alignment.bottomCenter,
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              spacing: 8,
-              children: [
-                Semantics(
-                  container: true,
-                  label: l10n.coinBalanceSemantics(pet.coins),
-                  child: ExcludeSemantics(
+    return PixelCanvas(
+      child: Align(
+        alignment: Alignment.bottomCenter,
+        child: Padding(
+          padding: const EdgeInsets.all(4),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 4,
+            children: [
+              Semantics(
+                container: true,
+                label: l10n.coinBalanceSemantics(pet.coins),
+                child: ExcludeSemantics(
+                  child: PixelPanel(
+                    padding: const EdgeInsets.fromLTRB(3, 2, 4, 2),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
-                      spacing: 6,
+                      spacing: 3,
                       children: [
                         Image.asset(
                           'assets/images/items/coin.png',
-                          width: _coinSize,
-                          height: _coinSize,
+                          width: 16,
+                          height: 16,
                           filterQuality: FilterQuality.none,
                         ),
-                        Text(
-                          '${pet.coins}',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
+                        Text('${pet.coins}'),
                       ],
                     ),
                   ),
                 ),
-                Wrap(
-                  alignment: WrapAlignment.center,
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    FilledButton(
-                      onPressed: care(CareAction.meal),
-                      child: Text(l10n.careMeal),
+              ),
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 4,
+                runSpacing: 4,
+                children: [
+                  PixelButton(
+                    onPressed: care(CareAction.meal),
+                    label: l10n.careMeal,
+                  ),
+                  PixelButton(
+                    onPressed: care(CareAction.snack),
+                    label: l10n.careSnack,
+                  ),
+                  PixelButton(
+                    onPressed: care(CareAction.bath),
+                    label: l10n.careBath,
+                  ),
+                  if (pet.rest == Rest.napping)
+                    PixelButton(onPressed: notifier.wake, label: l10n.careWake)
+                  else
+                    PixelButton(
+                      onPressed: pet.rest == Rest.awake && pet.energy < statMax
+                          ? notifier.startNap
+                          : null,
+                      label: l10n.careNap,
                     ),
-                    FilledButton(
-                      onPressed: care(CareAction.snack),
-                      child: Text(l10n.careSnack),
+                  if (pet.sick)
+                    PixelButton(
+                      onPressed: pet.sickness.medicine
+                          ? null
+                          : () => notifier.care(CareAction.medicine),
+                      label: pet.coins < medicinePrice
+                          ? l10n.careMedicineFree
+                          : l10n.careMedicinePrice(medicinePrice),
                     ),
-                    FilledButton(
-                      onPressed: care(CareAction.bath),
-                      child: Text(l10n.careBath),
-                    ),
-                    if (pet.rest == Rest.napping)
-                      FilledButton(
-                        onPressed: notifier.wake,
-                        child: Text(l10n.careWake),
-                      )
-                    else
-                      FilledButton(
-                        onPressed:
-                            pet.rest == Rest.awake && pet.energy < statMax
-                            ? notifier.startNap
-                            : null,
-                        child: Text(l10n.careNap),
-                      ),
-                    if (pet.sick)
-                      FilledButton(
-                        onPressed: pet.sickness.medicine
-                            ? null
-                            : () => notifier.care(CareAction.medicine),
-                        child: Text(
-                          pet.coins < medicinePrice
-                              ? l10n.careMedicineFree
-                              : l10n.careMedicinePrice(medicinePrice),
-                        ),
-                      ),
-                  ],
-                ),
-              ],
-            ),
+                ],
+              ),
+            ],
           ),
         ),
       ),

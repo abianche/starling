@@ -28,3 +28,8 @@ flutter:
   assets:
     - assets/images/creatures/
     - assets/images/items/
+    - assets/fonts/OFL.txt
+  fonts:
+    - family: PixelifySans
+      fonts:
+        - asset: assets/fonts/PixelifySans.ttf

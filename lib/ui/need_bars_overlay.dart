@@ -1,27 +1,29 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart';
 
 import '../domain/pet_state.dart';
 import '../domain/simulator.dart';
 import '../l10n/app_localizations.dart';
 import '../state/pet.dart';
+import 'pixel/pixel_canvas.dart';
+import 'pixel/pixel_theme.dart';
+import 'pixel/pixel_widgets.dart';
 
-/// Shows the pet's four needs as bars at the top of the screen.
+/// Shows the pet's four needs as bars on a panel at the top of the game.
 class NeedBarsOverlay extends ConsumerWidget {
   const NeedBarsOverlay({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return Material(
-      type: MaterialType.transparency,
-      child: SafeArea(
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: Padding(
-            padding: const EdgeInsets.all(16),
+    return PixelCanvas(
+      child: Align(
+        alignment: Alignment.topCenter,
+        child: Padding(
+          padding: const EdgeInsets.all(4),
+          child: PixelPanel(
             child: Column(
               mainAxisSize: MainAxisSize.min,
-              spacing: 6,
+              spacing: 2,
               children: [
                 for (final need in Need.values)
                   NeedBar(
@@ -39,7 +41,7 @@ class NeedBarsOverlay extends ConsumerWidget {
   }
 }
 
-/// One need's icon, label and bar; highlighted while [isLow].
+/// One need's 16×16 icon, label and bar; highlighted while [isLow].
 class NeedBar extends StatelessWidget {
   const NeedBar({super.key, required this.need, required this.value});
 
@@ -49,12 +51,8 @@ class NeedBar extends StatelessWidget {
   /// Below [lowNeedThreshold] the bar is highlighted.
   bool get isLow => value < lowNeedThreshold;
 
-  static const Color fillColor = Color(0xFF7FC97F);
-  static const Color lowFillColor = Color(0xFFF0803C);
-
-  static const double _iconSize = 32;
-  static const double _barWidth = 120;
-  static const double _barHeight = 10;
+  static const double iconSize = 16;
+  static const double labelWidth = 44;
 
   static String _iconAsset(Need need) =>
       'assets/images/items/${switch (need) {
@@ -83,41 +81,24 @@ class NeedBar extends StatelessWidget {
       child: ExcludeSemantics(
         child: Row(
           mainAxisSize: MainAxisSize.min,
-          spacing: 8,
+          spacing: 4,
           children: [
             Image.asset(
               _iconAsset(need),
-              width: _iconSize,
-              height: _iconSize,
+              width: iconSize,
+              height: iconSize,
               filterQuality: FilterQuality.none,
             ),
             SizedBox(
-              width: 80,
+              width: labelWidth,
               child: Text(
                 label,
                 style: TextStyle(
-                  color: isLow ? lowFillColor : Colors.white,
-                  fontWeight: isLow ? FontWeight.bold : FontWeight.normal,
+                  color: isLow ? PixelPalette.lowText : PixelPalette.ink,
                 ),
               ),
             ),
-            Container(
-              width: _barWidth,
-              height: _barHeight,
-              decoration: BoxDecoration(
-                color: Colors.black45,
-                border: Border.all(
-                  color: isLow ? lowFillColor : Colors.white,
-                  width: isLow ? 2 : 1,
-                ),
-              ),
-              alignment: Alignment.centerLeft,
-              child: FractionallySizedBox(
-                widthFactor: value / statMax,
-                heightFactor: 1,
-                child: ColoredBox(color: isLow ? lowFillColor : fillColor),
-              ),
-            ),
+            PixelBar(value: value / statMax, low: isLow),
           ],
         ),
       ),

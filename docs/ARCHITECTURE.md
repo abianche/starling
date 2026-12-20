@@ -26,6 +26,7 @@ lib/
 test/          # mirrors lib/; test/tool/ covers tool/
 tool/sprites/  # the sprite script: exports the PNGs in assets/images/ (see its README)
 assets/images/ # exported sprites, committed
+assets/fonts/  # the UI's pixel font and its license
 ```
 
 ## Areas
@@ -35,6 +36,7 @@ Each area with real logic gets a `CLAUDE.md` with its flows, rules and reasons, 
 - [lib/domain](../lib/domain/CLAUDE.md): the pure Dart pet state and game rules.
 - [lib/game](../lib/game/CLAUDE.md): the Flame game, its pixel-perfect camera and scene routes.
 - [lib/state](../lib/state/CLAUDE.md): the Riverpod providers for the pet and the clock.
+- [lib/ui](../lib/ui/CLAUDE.md): the overlays and their shared pixel-art theme.
 
 ## Code rules
 
@@ -64,7 +66,7 @@ Who owns what:
 
 ## Game shell
 
-`StarlingGame` is shown from `main.dart` through a `GameWidget`. The world is a fixed 180×320 portrait canvas scaled by a whole number of physical pixels, with no smoothing, and letterboxed. Android devices and iPhones are locked to portrait. Scenes are routes of one `RouterComponent`. Details are in [lib/game/CLAUDE.md](../lib/game/CLAUDE.md).
+`StarlingGame` is shown from `main.dart` through a `GameWidget`. The world is a fixed 180×320 portrait canvas scaled by a whole number of physical pixels, with no smoothing, and letterboxed. Android devices and iPhones are locked to portrait. The overlays are laid out on the same grid at the same scale, over the game area. Scenes are routes of one `RouterComponent`. Details are in [lib/game/CLAUDE.md](../lib/game/CLAUDE.md).
 
 ## Time and simulation
 
