@@ -14,7 +14,7 @@ abstract final class Routes {
 /// Overlay names for [StarlingGame.overlays].
 abstract final class Overlays {
   static const needBars = 'needBars';
-  static const placeholder = 'placeholder';
+  static const careButtons = 'careButtons';
 }
 
 /// The Flame game: a fixed 180×320 portrait world shown at whole-number

@@ -6,8 +6,8 @@ import 'package:starling/game/starling_game.dart';
 import 'package:starling/main.dart';
 import 'package:starling/state/clock.dart';
 import 'package:starling/state/pet.dart';
+import 'package:starling/ui/care_buttons_overlay.dart';
 import 'package:starling/ui/need_bars_overlay.dart';
-import 'package:starling/ui/placeholder_overlay.dart';
 
 import 'state/fake_clock.dart';
 
@@ -42,15 +42,15 @@ void main() {
   PetComponent petOf(StarlingGame game) =>
       game.descendants().whereType<PetComponent>().single;
 
-  testWidgets('shows the game with the need bars and placeholder overlays', (
+  testWidgets('shows the game with the need bars and care buttons overlays', (
     tester,
   ) async {
     final game = await pumpApp(tester);
 
     expect(game.overlays.isActive(Overlays.needBars), isTrue);
     expect(find.byType(NeedBarsOverlay), findsOneWidget);
-    expect(game.overlays.isActive(Overlays.placeholder), isTrue);
-    expect(find.byType(PlaceholderOverlay), findsOneWidget);
+    expect(game.overlays.isActive(Overlays.careButtons), isTrue);
+    expect(find.byType(CareButtonsOverlay), findsOneWidget);
   });
 
   testWidgets('time passing reaches the overlay and the pet', (tester) async {
@@ -71,11 +71,11 @@ void main() {
     expect(petOf(game).current, PetLook.asleep);
   });
 
-  testWidgets('a Feed tap in the overlay feeds the pet', (tester) async {
+  testWidgets('a Meal tap in the overlay feeds the pet', (tester) async {
     final game = await pumpApp(tester);
     fake.advance(const Duration(minutes: 60));
 
-    await tester.tap(find.text('Feed'));
+    await tester.tap(find.text('Meal'));
     await tester.pump();
 
     expect(game.ref.read(petProvider).fullness, 100);
