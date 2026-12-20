@@ -1,0 +1,30 @@
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:starling/data/save.dart';
+import 'package:starling/data/save_repository.dart';
+import 'package:starling/state/save.dart';
+
+/// Keeps saves in memory, newest last.
+class FakeSaveRepository implements SaveRepository {
+  FakeSaveRepository([this.loadResult = const NoSave()]);
+
+  final LoadResult loadResult;
+  final List<Save> saves = [];
+
+  @override
+  Future<LoadResult> load() async => loadResult;
+
+  @override
+  Future<void> save(Save save) async => saves.add(save);
+}
+
+/// Overrides for the save providers: [repository] (a new
+/// [FakeSaveRepository] by default) and what loading found at start.
+List<Override> saveOverrides({
+  SaveRepository? repository,
+  LoadResult loaded = const NoSave(),
+}) => [
+  saveRepositoryProvider.overrideWithValue(
+    repository ?? FakeSaveRepository(loaded),
+  ),
+  loadedSaveProvider.overrideWithValue(loaded),
+];
