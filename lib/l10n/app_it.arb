@@ -2,5 +2,10 @@
   "@@locale": "it",
   "appTitle": "Starling",
   "placeholderFeed": "Dai da mangiare",
-  "placeholderFullness": "Sazietà {value}"
+  "needFullness": "Sazietà",
+  "needEnergy": "Energia",
+  "needMood": "Umore",
+  "needHygiene": "Igiene",
+  "needBarSemantics": "{need}: {value} su 100",
+  "needBarLowSemantics": "{need}: {value} su 100, livello basso"
 }

@@ -6,6 +6,7 @@ import 'package:starling/game/starling_game.dart';
 import 'package:starling/main.dart';
 import 'package:starling/state/clock.dart';
 import 'package:starling/state/pet.dart';
+import 'package:starling/ui/need_bars_overlay.dart';
 import 'package:starling/ui/placeholder_overlay.dart';
 
 import 'state/fake_clock.dart';
@@ -41,9 +42,13 @@ void main() {
   PetComponent petOf(StarlingGame game) =>
       game.descendants().whereType<PetComponent>().single;
 
-  testWidgets('shows the game with the placeholder overlay', (tester) async {
+  testWidgets('shows the game with the need bars and placeholder overlays', (
+    tester,
+  ) async {
     final game = await pumpApp(tester);
 
+    expect(game.overlays.isActive(Overlays.needBars), isTrue);
+    expect(find.byType(NeedBarsOverlay), findsOneWidget);
     expect(game.overlays.isActive(Overlays.placeholder), isTrue);
     expect(find.byType(PlaceholderOverlay), findsOneWidget);
   });
@@ -56,7 +61,7 @@ void main() {
     game.ref.read(petProvider.notifier).tick();
     await tester.pump();
 
-    expect(find.text('Fullness 95'), findsOneWidget);
+    expect(find.bySemanticsLabel('Fullness: 95 out of 100'), findsOneWidget);
 
     // 22:00, bedtime.
     fake.advance(const Duration(hours: 9));
@@ -74,6 +79,6 @@ void main() {
     await tester.pump();
 
     expect(game.ref.read(petProvider).fullness, 100);
-    expect(find.text('Fullness 100'), findsOneWidget);
+    expect(find.bySemanticsLabel('Fullness: 100 out of 100'), findsOneWidget);
   });
 }

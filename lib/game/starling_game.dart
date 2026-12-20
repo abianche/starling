@@ -13,6 +13,7 @@ abstract final class Routes {
 
 /// Overlay names for [StarlingGame.overlays].
 abstract final class Overlays {
+  static const needBars = 'needBars';
   static const placeholder = 'placeholder';
 }
 
