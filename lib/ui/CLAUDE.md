@@ -1,0 +1,28 @@
+# UI
+
+The Flutter overlays shown over the Flame game: the need bars, the coin balance and the care buttons. They are the only code that produces text, read the pet from its provider and forward the player's actions to it. They share one pixel-art theme so they look like part of the game.
+
+## Flows
+
+- Layout: each overlay is laid out on the game's own 180×320 grid, placed over the letterboxed game with the same whole-number scale the game uses. One unit inside an overlay is one game pixel, so its frames, icons and text scale with the sprites.
+- Need bars: a panel at the top of the game with one row per need: its 16×16 icon, its label and a bar filled in whole pixels. A need below 25 is highlighted (orange bar, red label) and its screen-reader label says it's low.
+- Care buttons: the coin balance on a small panel, then the care buttons in rows that wrap. A button whose action can't happen is shown dimmed and reads as disabled to screen readers (see GAME_DESIGN › Care buttons for when). A held button sinks one pixel.
+
+## Rules and edge cases
+
+- Text uses the bundled Pixelify Sans font (OFL; its license ships with the app and is registered at start-up) at 10 game pixels, about one font pixel per game pixel. On a typical phone that's 18–24 logical pixels.
+- Colours come from the sprite script's palette, with the sprites' outline colour for frames and text. Text on panels and buttons is dark ink on a light fill for contrast.
+- Frames, bars and paddings are whole game pixels. Text-sized boxes (buttons, panels) round their size up to whole pixels with an even width, so a centred row still starts on a whole pixel.
+- Text is one line and never wraps. Each label must fit in English and Italian; tests check the longest ones with the real font, which the test setup loads for every test.
+- Overlays only cover the game area, not the letterbox, and don't add safe-area padding: on phones the letterbox sits under the notch and system bars.
+- Transparent parts of an overlay don't catch taps, so taps reach the pet.
+
+## Why
+
+- Laying out on the game grid (not a fixed logical-pixel size) keeps the overlays' pixels the same size as the sprites' on every screen. See the [decisions log](../../docs/DECISIONS.md).
+- Custom framed widgets instead of themed Material buttons: Material shapes, ripples and elevation don't make pixel frames.
+
+## Related
+
+- [lib/game](../game/CLAUDE.md): owns the pixel grid the overlays share.
+- [lib/state](../state/CLAUDE.md): the pet provider the overlays read and act on.
