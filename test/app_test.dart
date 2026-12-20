@@ -1,7 +1,7 @@
 import 'package:flame_riverpod/flame_riverpod.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:starling/game/room/room_component.dart';
+import 'package:starling/game/room/pet_component.dart';
 import 'package:starling/game/starling_game.dart';
 import 'package:starling/main.dart';
 import 'package:starling/state/clock.dart';
@@ -32,14 +32,14 @@ void main() {
           )
           .game!;
       await game.ready();
-      // Lets the room's provider subscription register.
+      // Lets the pet's provider subscription register.
       await tester.pump();
     });
     return game;
   }
 
-  RoomComponent roomOf(StarlingGame game) =>
-      game.router.currentRoute.children.whereType<RoomComponent>().single;
+  PetComponent petOf(StarlingGame game) =>
+      game.descendants().whereType<PetComponent>().single;
 
   testWidgets('shows the game with the placeholder overlay', (tester) async {
     final game = await pumpApp(tester);
@@ -48,26 +48,32 @@ void main() {
     expect(find.byType(PlaceholderOverlay), findsOneWidget);
   });
 
-  testWidgets('time passing reaches the overlay and the room', (tester) async {
+  testWidgets('time passing reaches the overlay and the pet', (tester) async {
     final game = await pumpApp(tester);
-    expect(roomOf(game).fullness, 100);
+    expect(petOf(game).current, PetLook.happy);
 
     fake.advance(const Duration(minutes: 60));
     game.ref.read(petProvider.notifier).tick();
     await tester.pump();
 
     expect(find.text('Fullness 95'), findsOneWidget);
-    expect(roomOf(game).fullness, 95);
+
+    // 22:00, bedtime.
+    fake.advance(const Duration(hours: 9));
+    game.ref.read(petProvider.notifier).tick();
+    await tester.pump();
+
+    expect(petOf(game).current, PetLook.asleep);
   });
 
-  testWidgets('a Feed tap in the overlay reaches the room', (tester) async {
+  testWidgets('a Feed tap in the overlay feeds the pet', (tester) async {
     final game = await pumpApp(tester);
     fake.advance(const Duration(minutes: 60));
 
     await tester.tap(find.text('Feed'));
     await tester.pump();
 
-    expect(roomOf(game).fullness, 100);
+    expect(game.ref.read(petProvider).fullness, 100);
     expect(find.text('Fullness 100'), findsOneWidget);
   });
 }
