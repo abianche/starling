@@ -6,8 +6,12 @@ import 'package:starling/l10n/app_localizations.dart';
 import 'package:starling/state/clock.dart';
 import 'package:starling/state/pet.dart';
 import 'package:starling/ui/care_buttons_overlay.dart';
+import 'package:starling/ui/pixel/pixel_canvas.dart';
+import 'package:starling/ui/pixel/pixel_theme.dart';
+import 'package:starling/ui/pixel/pixel_widgets.dart';
 
 import '../state/fake_clock.dart';
+import 'pixel/fits.dart';
 
 /// A pet that starts from [_initial] instead of a new egg and can be [set] by
 /// the test; it still ticks and takes actions like the real one.
@@ -54,12 +58,9 @@ void main() {
     );
   }
 
-  FilledButton button(WidgetTester tester, String label) =>
-      tester.widget<FilledButton>(
-        find.ancestor(
-          of: find.text(label),
-          matching: find.byType(FilledButton),
-        ),
+  PixelButton button(WidgetTester tester, String label) =>
+      tester.widget<PixelButton>(
+        find.ancestor(of: find.text(label), matching: find.byType(PixelButton)),
       );
 
   bool enabled(WidgetTester tester, String label) =>
@@ -219,5 +220,80 @@ void main() {
     await tester.pump();
     expect(find.text('Pisolino'), findsOneWidget);
     expect(find.text('Medicina · gratis'), findsOneWidget);
+  });
+
+  testWidgets('Italian labels fit on one line inside the game', (
+    tester,
+  ) async {
+    final container = await pumpOverlay(
+      tester,
+      pet: sick.copyWith(rest: Rest.napping),
+      locale: const Locale('it'),
+    );
+    final labels = [
+      'Pasto',
+      'Spuntino',
+      'Bagno',
+      'Sveglia',
+      'Medicina · 15 monete',
+    ];
+    final game = tester.getRect(
+      find.descendant(
+        of: find.byType(PixelCanvas),
+        matching: find.byType(FittedBox),
+      ),
+    );
+
+    void expectFits(Iterable<String> labels) {
+      for (final label in labels) {
+        expect(fits(tester, find.text(label)), isTrue, reason: label);
+        final rect = tester.getRect(
+          find.ancestor(
+            of: find.text(label),
+            matching: find.byType(PixelButton),
+          ),
+        );
+        expect(game.contains(rect.topLeft), isTrue, reason: label);
+        expect(
+          game.contains(rect.bottomRight - const Offset(1e-3, 1e-3)),
+          isTrue,
+          reason: label,
+        );
+      }
+    }
+
+    expectFits(labels);
+    (container.read(petProvider.notifier) as _StartedPet).set(
+      sick.copyWith(coins: 0),
+    );
+    await tester.pump();
+    expectFits(['Pisolino', 'Medicina · gratis']);
+  });
+
+  testWidgets('buttons and the coin balance use the pixel theme', (
+    tester,
+  ) async {
+    await pumpOverlay(tester);
+
+    expect(find.byType(PixelButton), findsNWidgets(4));
+    expect(styleOf(tester, find.text('Meal')).fontFamily, PixelText.fontFamily);
+    expect(styleOf(tester, find.text('30')).fontFamily, PixelText.fontFamily);
+    expect(
+      find.ancestor(of: find.text('30'), matching: find.byType(PixelPanel)),
+      findsOneWidget,
+    );
+    expect(
+      tester
+          .getSize(
+            find
+                .ancestor(
+                  of: find.text('30'),
+                  matching: find.byType(Row),
+                )
+                .first,
+          )
+          .height,
+      16,
+    );
   });
 }

@@ -81,4 +81,17 @@ void main() {
     expect(game.ref.read(petProvider).fullness, 100);
     expect(find.bySemanticsLabel('Fullness: 100 out of 100'), findsOneWidget);
   });
+
+  testWidgets('a tap on the pet reaches it through the overlays', (
+    tester,
+  ) async {
+    final game = await pumpApp(tester);
+    final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
+
+    await tester.tapAt(Offset(screen.width / 2, screen.height / 2));
+    // Lets Flame's tap recogniser finish its countdown.
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(game.ref.read(petProvider).bond, 1);
+  });
 }
