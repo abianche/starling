@@ -1,17 +1,35 @@
+import 'dart:async';
+
 import 'package:flame_riverpod/flame_riverpod.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'data/save.dart';
+import 'data/save_repository.dart';
 import 'game/starling_game.dart';
 import 'l10n/app_localizations.dart';
+import 'state/pet.dart';
+import 'state/save.dart';
 import 'ui/care_buttons_overlay.dart';
 import 'ui/need_bars_overlay.dart';
+import 'ui/unreadable_save_screen.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
   LicenseRegistry.addLicense(_fontLicense);
-  runApp(const ProviderScope(child: MainApp()));
+  final repository = await FileSaveRepository.open();
+  final loaded = await repository.load();
+  runApp(
+    ProviderScope(
+      overrides: [
+        saveRepositoryProvider.overrideWithValue(repository),
+        loadedSaveProvider.overrideWithValue(loaded),
+      ],
+      child: const MainApp(),
+    ),
+  );
 }
 
 /// The pixel font's OFL, which must ship with the font.
@@ -21,34 +39,65 @@ Stream<LicenseEntry> _fontLicense() async* {
   ], await rootBundle.loadString('assets/fonts/OFL.txt'));
 }
 
-class MainApp extends StatefulWidget {
+/// The app: the game, or the unreadable save screen when the save couldn't be
+/// read.
+class MainApp extends ConsumerWidget {
   const MainApp({super.key});
 
   @override
-  State<MainApp> createState() => _MainAppState();
-}
-
-class _MainAppState extends State<MainApp> {
-  // Kept in state so rebuilds don't restart the game.
-  final _game = StarlingGame();
-  final _gameWidgetKey =
-      GlobalKey<RiverpodAwareGameWidgetState<StarlingGame>>();
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return MaterialApp(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: RiverpodAwareGameWidget<StarlingGame>(
-        key: _gameWidgetKey,
-        game: _game,
-        overlayBuilderMap: {
-          Overlays.needBars: (context, game) => const NeedBarsOverlay(),
-          Overlays.careButtons: (context, game) => const CareButtonsOverlay(),
-        },
-        initialActiveOverlays: const [Overlays.needBars, Overlays.careButtons],
-      ),
+      home: switch (ref.read(loadedSaveProvider)) {
+        Unreadable() => const UnreadableSaveScreen(),
+        NoSave() || Loaded() => const _Game(),
+      },
+    );
+  }
+}
+
+/// The Flame game with its overlays. Saves the pet when the app goes to the
+/// background.
+class _Game extends ConsumerStatefulWidget {
+  const _Game();
+
+  @override
+  ConsumerState<_Game> createState() => _GameState();
+}
+
+class _GameState extends ConsumerState<_Game> {
+  // Kept in state so rebuilds don't restart the game.
+  final _game = StarlingGame();
+  final _gameWidgetKey =
+      GlobalKey<RiverpodAwareGameWidgetState<StarlingGame>>();
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(
+      onPause: () => unawaited(ref.read(petProvider.notifier).save()),
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return RiverpodAwareGameWidget<StarlingGame>(
+      key: _gameWidgetKey,
+      game: _game,
+      overlayBuilderMap: {
+        Overlays.needBars: (context, game) => const NeedBarsOverlay(),
+        Overlays.careButtons: (context, game) => const CareButtonsOverlay(),
+      },
+      initialActiveOverlays: const [Overlays.needBars, Overlays.careButtons],
     );
   }
 }

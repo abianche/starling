@@ -1,6 +1,10 @@
+import 'data/fake_save_repository.dart';
+
 import 'package:flame_riverpod/flame_riverpod.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/widgets.dart';
+import 'package:starling/data/save.dart';
 import 'package:starling/game/room/pet_component.dart';
 import 'package:starling/game/starling_game.dart';
 import 'package:starling/main.dart';
@@ -8,13 +12,18 @@ import 'package:starling/state/clock.dart';
 import 'package:starling/state/pet.dart';
 import 'package:starling/ui/care_buttons_overlay.dart';
 import 'package:starling/ui/need_bars_overlay.dart';
+import 'package:starling/ui/unreadable_save_screen.dart';
 
 import 'state/fake_clock.dart';
 
 void main() {
   late FakeClock fake;
+  late FakeSaveRepository repository;
 
-  setUp(() => fake = FakeClock(DateTime(2026, 12, 20, 12)));
+  setUp(() {
+    fake = FakeClock(DateTime(2026, 12, 20, 12));
+    repository = FakeSaveRepository();
+  });
 
   Future<StarlingGame> pumpApp(WidgetTester tester) async {
     late StarlingGame game;
@@ -22,7 +31,10 @@ void main() {
     await tester.runAsync(() async {
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [clockProvider.overrideWithValue(fake.clock)],
+          overrides: [
+            clockProvider.overrideWithValue(fake.clock),
+            ...saveOverrides(repository: repository),
+          ],
           child: const MainApp(),
         ),
       );
@@ -93,5 +105,50 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(game.ref.read(petProvider).bond, 1);
+  });
+
+  testWidgets('going to the background saves the pet', (tester) async {
+    final game = await pumpApp(tester);
+    fake.advance(const Duration(minutes: 5));
+
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+
+    expect(
+      repository.saves.single,
+      Save(pet: game.ref.read(petProvider), lastSeen: fake.now),
+    );
+  });
+
+  testWidgets('an unreadable save shows its screen instead of the game', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          clockProvider.overrideWithValue(fake.clock),
+          ...saveOverrides(
+            repository: repository,
+            loaded: const Unreadable(FormatException()),
+          ),
+        ],
+        child: const MainApp(),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.byType(UnreadableSaveScreen), findsOneWidget);
+    expect(find.text("Can't open the save"), findsOneWidget);
+    expect(find.byType(RiverpodAwareGameWidget<StarlingGame>), findsNothing);
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    expect(repository.saves, isEmpty);
   });
 }

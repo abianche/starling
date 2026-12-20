@@ -9,6 +9,8 @@ import 'package:starling/game/starling_game.dart';
 import 'package:starling/l10n/app_localizations.dart';
 import 'package:starling/main.dart';
 
+import '../data/fake_save_repository.dart';
+
 Map<String, dynamic> _readArb(String name) =>
     jsonDecode(File('lib/l10n/$name').readAsStringSync())
         as Map<String, dynamic>;
@@ -19,7 +21,9 @@ Iterable<String> _messageKeys(Map<String, dynamic> arb) =>
 Future<Locale> _pumpWithDeviceLocale(WidgetTester tester, Locale locale) async {
   tester.platformDispatcher.localesTestValue = [locale];
   addTearDown(tester.platformDispatcher.clearLocalesTestValue);
-  await tester.pumpWidget(const ProviderScope(child: MainApp()));
+  await tester.pumpWidget(
+    ProviderScope(overrides: saveOverrides(), child: const MainApp()),
+  );
   // The game loop never settles, so pump once instead of pumpAndSettle.
   await tester.pump();
   return Localizations.localeOf(

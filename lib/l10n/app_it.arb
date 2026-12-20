@@ -14,5 +14,7 @@
   "careWake": "Sveglia",
   "careMedicinePrice": "Medicina · {price, plural, =1{1 moneta} other{{price} monete}}",
   "careMedicineFree": "Medicina · gratis",
-  "coinBalanceSemantics": "{coins, plural, =1{1 moneta} other{{coins} monete}}"
+  "coinBalanceSemantics": "{coins, plural, =1{1 moneta} other{{coins} monete}}",
+  "unreadableSaveTitle": "Impossibile aprire il salvataggio",
+  "unreadableSaveBody": "Il salvataggio del tuo animaletto è al sicuro e non è stato modificato. Prova ad aggiornare il gioco."
 }
