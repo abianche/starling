@@ -2,6 +2,7 @@ import 'dart:ui' show Size;
 
 import 'package:flame/components.dart';
 import 'package:flame_riverpod/flame_riverpod.dart';
+import 'package:flame_test/flame_test.dart';
 import 'package:flutter/widgets.dart' show GlobalKey;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -67,35 +68,36 @@ void main() {
     late ProviderContainer container;
     late _TestPet notifier;
 
-    Future<PetComponent> pumpPet(WidgetTester tester) async {
-      tester.view
-        ..physicalSize = const Size(1080, 2400)
-        ..devicePixelRatio = dpr;
-      addTearDown(tester.view.reset);
+    final room = FlameTester<StarlingGame>(
+      StarlingGame.new,
+      createGameWidget: (game) => RiverpodAwareGameWidget(
+        key: GlobalKey<RiverpodAwareGameWidgetState<StarlingGame>>(),
+        game: game,
+      ),
+      pumpWidget: (gameWidget, tester) async {
+        tester.view
+          ..physicalSize = const Size(1080, 2400)
+          ..devicePixelRatio = dpr;
+        addTearDown(tester.view.reset);
 
-      container = ProviderContainer.test(
-        overrides: [
-          // Midday, so the pet stays awake.
-          clockProvider.overrideWithValue(
-            FakeClock(DateTime(2026, 12, 20, 12)).clock,
-          ),
-          petProvider.overrideWith(() => notifier = _TestPet(awake)),
-        ],
-      );
-      final game = StarlingGame();
-      await tester.runAsync(() async {
-        await tester.pumpWidget(
-          UncontrolledProviderScope(
-            container: container,
-            child: RiverpodAwareGameWidget(
-              key: GlobalKey<RiverpodAwareGameWidgetState<StarlingGame>>(),
-              game: game,
+        container = ProviderContainer.test(
+          overrides: [
+            // Midday, so the pet stays awake.
+            clockProvider.overrideWithValue(
+              FakeClock(DateTime(2026, 12, 20, 12)).clock,
             ),
-          ),
+            petProvider.overrideWith(() => notifier = _TestPet(awake)),
+          ],
         );
-        await tester.pump();
-        await game.ready();
-      });
+        await tester.pumpWidget(
+          UncontrolledProviderScope(container: container, child: gameWidget),
+        );
+      },
+    );
+
+    /// Waits for the room to load and returns the pet in it.
+    Future<PetComponent> petIn(StarlingGame game, WidgetTester tester) async {
+      await tester.runAsync(game.ready);
       // Builds the game widget again, which registers the pet's listener.
       await tester.pump();
       return game.descendants().whereType<PetComponent>().single;
@@ -106,48 +108,60 @@ void main() {
       await tester.pump();
     }
 
-    testWidgets('draws the pet in the middle of the room', (tester) async {
-      final pet = await pumpPet(tester);
+    room.testGameWidget(
+      'draws the pet in the middle of the room',
+      verify: (game, tester) async {
+        final pet = await petIn(game, tester);
 
-      expect(pet.size, Vector2.all(64));
-      expect(pet.absoluteCenter, StarlingGame.resolution / 2);
-      expect(pet.current, PetLook.idle);
-    });
+        expect(pet.size, Vector2.all(64));
+        expect(pet.absoluteCenter, StarlingGame.resolution / 2);
+        expect(pet.current, PetLook.idle);
+      },
+    );
 
-    testWidgets('switches its look as the pet changes', (tester) async {
-      final pet = await pumpPet(tester);
+    room.testGameWidget(
+      'switches its look as the pet changes',
+      verify: (game, tester) async {
+        final pet = await petIn(game, tester);
 
-      await show(tester, awake.copyWith(rest: Rest.night));
-      expect(pet.current, PetLook.asleep);
-      expect(pet.sprite, same(pet.sprites![PetLook.asleep]));
+        await show(tester, awake.copyWith(rest: Rest.night));
+        expect(pet.current, PetLook.asleep);
+        expect(pet.sprite, same(pet.sprites![PetLook.asleep]));
 
-      await show(tester, awake.copyWith(sick: true));
-      expect(pet.current, PetLook.sick);
+        await show(tester, awake.copyWith(sick: true));
+        expect(pet.current, PetLook.sick);
 
-      await show(tester, awake.copyWith(mood: 90));
-      expect(pet.current, PetLook.happy);
+        await show(tester, awake.copyWith(mood: 90));
+        expect(pet.current, PetLook.happy);
 
-      await show(tester, awake.copyWith(mood: 10));
-      expect(pet.current, PetLook.sad);
-    });
+        await show(tester, awake.copyWith(mood: 10));
+        expect(pet.current, PetLook.sad);
+      },
+    );
 
-    testWidgets('tapping the pet cuddles it', (tester) async {
-      await pumpPet(tester);
+    room.testGameWidget(
+      'tapping the pet cuddles it',
+      verify: (game, tester) async {
+        await petIn(game, tester);
 
-      await tester.tapAt(Offset(screen.width / 2, screen.height / 2));
-      // Lets Flame's tap recogniser finish its countdown.
-      await tester.pump(const Duration(milliseconds: 100));
+        await tester.tapAt(Offset(screen.width / 2, screen.height / 2));
+        // Lets Flame's tap recogniser finish its countdown.
+        await tester.pump(const Duration(milliseconds: 100));
 
-      expect(container.read(petProvider).mood, 55);
-    });
+        expect(container.read(petProvider).mood, 55);
+      },
+    );
 
-    testWidgets('tapping beside the pet does nothing', (tester) async {
-      await pumpPet(tester);
+    room.testGameWidget(
+      'tapping beside the pet does nothing',
+      verify: (game, tester) async {
+        await petIn(game, tester);
 
-      await tester.tapAt(Offset(screen.width / 2, screen.height / 4));
-      await tester.pump(const Duration(milliseconds: 100));
+        await tester.tapAt(Offset(screen.width / 2, screen.height / 4));
+        await tester.pump(const Duration(milliseconds: 100));
 
-      expect(container.read(petProvider).mood, 50);
-    });
+        expect(container.read(petProvider).mood, 50);
+      },
+    );
   });
 }
