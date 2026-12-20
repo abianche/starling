@@ -53,10 +53,56 @@ void main() {
     testWidgets('has whole-pixel, even-width sizes', (tester) async {
       await pumpOnCanvas(tester, PixelButton(onPressed: () {}, label: 'Bath'));
 
-      final size = tester.getSize(find.byType(WholePixels));
+      final size = tester.getSize(find.byType(WholePixels).last);
       expect(size.width % 2, 0);
       expect(size.height, size.height.roundToDouble());
       expect(fits(tester, find.text('Bath')), isTrue);
+    });
+
+    testWidgets('the tap area is at least 48 logical pixels around the frame', (
+      tester,
+    ) async {
+      // 1080×2400 at 2.625x: scale 6, a game pixel is 2.29 logical pixels,
+      // so the frame is under 48 logical pixels tall.
+      tester.view
+        ..physicalSize = const Size(1080, 2400)
+        ..devicePixelRatio = 2.625;
+      addTearDown(tester.view.reset);
+      var taps = 0;
+      await pumpOnCanvas(
+        tester,
+        PixelButton(onPressed: () => taps++, label: 'Bath'),
+      );
+      final frame = tester.getRect(
+        find.descendant(
+          of: find.byType(PixelButton),
+          matching: find.byType(CustomPaint),
+        ),
+      );
+      final tapArea = tester.getRect(find.byType(WholePixels).first);
+      expect(frame.height, lessThan(PixelButton.minTapSize));
+      expect(tapArea.height, greaterThanOrEqualTo(PixelButton.minTapSize));
+      expect(tapArea.contains(frame.center), isTrue);
+
+      // Just below the drawn frame still presses the button.
+      await tester.tapAt(frame.bottomCenter + const Offset(0, 3));
+      expect(taps, 1);
+    });
+
+    testWidgets('a frame already large enough gets no extra tap area', (
+      tester,
+    ) async {
+      // 2700×4800 at 1x: scale 15, a game pixel is 15 logical pixels.
+      tester.view
+        ..physicalSize = const Size(2700, 4800)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await pumpOnCanvas(tester, PixelButton(onPressed: () {}, label: 'Bath'));
+
+      expect(
+        tester.getSize(find.byType(WholePixels).first),
+        tester.getSize(find.byType(WholePixels).last),
+      );
     });
 
     testWidgets('taps while enabled, sinks while held', (tester) async {

@@ -13,6 +13,10 @@ class PixelCanvas extends StatelessWidget {
 
   final Widget child;
 
+  /// The grid of the nearest [PixelCanvas].
+  static PixelGrid gridOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_PixelScope>()!.grid;
+
   @override
   Widget build(BuildContext context) {
     final dpr = MediaQuery.devicePixelRatioOf(context);
@@ -33,11 +37,14 @@ class PixelCanvas extends StatelessWidget {
                 fit: BoxFit.fill,
                 child: SizedBox.fromSize(
                   size: gameResolution,
-                  child: DefaultTextStyle(
-                    style: PixelText.body,
-                    maxLines: 1,
-                    softWrap: false,
-                    child: child,
+                  child: _PixelScope(
+                    grid: grid,
+                    child: DefaultTextStyle(
+                      style: PixelText.body,
+                      maxLines: 1,
+                      softWrap: false,
+                      child: child,
+                    ),
                   ),
                 ),
               ),
@@ -47,4 +54,15 @@ class PixelCanvas extends StatelessWidget {
       },
     );
   }
+}
+
+class _PixelScope extends InheritedWidget {
+  const _PixelScope({required this.grid, required super.child});
+
+  final PixelGrid grid;
+
+  @override
+  bool updateShouldNotify(_PixelScope old) =>
+      old.grid.scale != grid.scale ||
+      old.grid.devicePixelRatio != grid.devicePixelRatio;
 }

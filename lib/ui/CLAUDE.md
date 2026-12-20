@@ -6,7 +6,7 @@ The Flutter overlays shown over the Flame game: the need bars, the coin balance 
 
 - Layout: each overlay is laid out on the game's own 180×320 grid, placed over the letterboxed game with the same whole-number scale the game uses. One unit inside an overlay is one game pixel, so its frames, icons and text scale with the sprites.
 - Need bars: a panel at the top of the game with one row per need: its 16×16 icon, its label and a bar filled in whole pixels. A need below 25 is highlighted (orange bar, red label) and its screen-reader label says it's low.
-- Care buttons: the coin balance on a small panel, then the care buttons in rows that wrap. A button whose action can't happen is shown dimmed and reads as disabled to screen readers (see GAME_DESIGN › Care buttons for when). A held button sinks one pixel.
+- Care buttons: the coin balance on a small panel, then the care buttons in rows that wrap. A button whose action can't happen is shown dimmed and reads as disabled to screen readers (see GAME_DESIGN › Care buttons for when). A held button sinks one pixel. Its tap area reaches at least 48 logical pixels each way around the frame, so rows of buttons sit further apart on lower-scale screens.
 
 ## Rules and edge cases
 

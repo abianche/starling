@@ -1,6 +1,9 @@
+import 'dart:math';
+
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
+import 'pixel_canvas.dart';
 import 'pixel_theme.dart';
 
 /// A cream panel with a one-pixel ink frame, cut corners and a shaded bottom
@@ -29,11 +32,17 @@ class PixelPanel extends StatelessWidget {
 
 /// A framed button holding one line of text; disabled while [onPressed] is
 /// null. It sinks one pixel while held.
+///
+/// Its tap area is at least [minTapSize] logical pixels each way, centred on
+/// the frame, so small frames stay easy to hit on low-scale screens.
 class PixelButton extends StatefulWidget {
   const PixelButton({super.key, required this.onPressed, required this.label});
 
   final VoidCallback? onPressed;
   final String label;
+
+  /// The smallest tap area, in logical pixels: the usual touch target.
+  static const double minTapSize = 48;
 
   bool get enabled => onPressed != null;
 
@@ -51,6 +60,8 @@ class _PixelButtonState extends State<PixelButton> {
   @override
   Widget build(BuildContext context) {
     final enabled = widget.enabled;
+    final tap = (PixelButton.minTapSize / PixelCanvas.gridOf(context).pixel)
+        .ceilToDouble();
     return Semantics(
       button: true,
       enabled: enabled,
@@ -60,23 +71,33 @@ class _PixelButtonState extends State<PixelButton> {
         onTapUp: (_) => _hold(false),
         onTapCancel: () => _hold(false),
         onTap: widget.onPressed,
-        child: CustomPaint(
-          painter: PixelFramePainter(
-            fill: enabled ? PixelPalette.button : PixelPalette.disabled,
-            light: enabled && !_held ? PixelPalette.buttonLight : null,
-            shade: _held
-                ? null
-                : enabled
-                ? PixelPalette.buttonShade
-                : PixelPalette.disabledShade,
-          ),
-          child: WholePixels(
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(5, _held ? 3 : 2, 5, _held ? 2 : 3),
-              child: Text(
-                widget.label,
-                style: TextStyle(
-                  color: enabled ? PixelPalette.ink : PixelPalette.disabledText,
+        child: WholePixels(
+          minSize: Size.square(tap),
+          child: CustomPaint(
+            painter: PixelFramePainter(
+              fill: enabled ? PixelPalette.button : PixelPalette.disabled,
+              light: enabled && !_held ? PixelPalette.buttonLight : null,
+              shade: _held
+                  ? null
+                  : enabled
+                  ? PixelPalette.buttonShade
+                  : PixelPalette.disabledShade,
+            ),
+            child: WholePixels(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  5,
+                  _held ? 3 : 2,
+                  5,
+                  _held ? 2 : 3,
+                ),
+                child: Text(
+                  widget.label,
+                  style: TextStyle(
+                    color: enabled
+                        ? PixelPalette.ink
+                        : PixelPalette.disabledText,
+                  ),
                 ),
               ),
             ),
@@ -181,17 +202,32 @@ class PixelFramePainter extends CustomPainter {
       old.fill != fill || old.light != light || old.shade != shade;
 }
 
-/// Rounds its child's size up to whole pixels, with an even width so a
-/// centred row of these still starts on a whole pixel, and centres the child.
+/// Rounds its child's size up to whole pixels and at least [minSize], with
+/// an even width so a centred row of these still starts on a whole pixel, and
+/// centres the child, rounding its offset down to a whole pixel.
 class WholePixels extends SingleChildRenderObjectWidget {
-  const WholePixels({super.key, super.child});
+  const WholePixels({super.key, this.minSize = Size.zero, super.child});
+
+  final Size minSize;
 
   @override
-  RenderObject createRenderObject(BuildContext context) => _RenderWholePixels();
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderWholePixels(minSize);
+
+  @override
+  void updateRenderObject(BuildContext context, RenderObject renderObject) =>
+      (renderObject as _RenderWholePixels).minSize = minSize;
 }
 
 class _RenderWholePixels extends RenderShiftedBox {
-  _RenderWholePixels() : super(null);
+  _RenderWholePixels(this._minSize) : super(null);
+
+  Size _minSize;
+  set minSize(Size value) {
+    if (value == _minSize) return;
+    _minSize = value;
+    markNeedsLayout();
+  }
 
   // Absorbs float error, e.g. a 10 px font at height 1.2 is 12.000000002.
   static double _up(double v) => (v - 1e-6).ceilToDouble();
@@ -199,12 +235,15 @@ class _RenderWholePixels extends RenderShiftedBox {
   @override
   void performLayout() {
     final child = this.child!;
-    child.layout(constraints, parentUsesSize: true);
-    var width = _up(child.size.width);
+    child.layout(constraints.loosen(), parentUsesSize: true);
+    var width = _up(max(child.size.width, _minSize.width));
     if (width.toInt().isOdd) width += 1;
-    size = constraints.constrain(Size(width, _up(child.size.height)));
-    (child.parentData! as BoxParentData).offset = Alignment.center.alongOffset(
-      size - child.size as Offset,
+    size = constraints.constrain(
+      Size(width, _up(max(child.size.height, _minSize.height))),
+    );
+    (child.parentData! as BoxParentData).offset = Offset(
+      ((size.width - child.size.width) / 2).floorToDouble(),
+      ((size.height - child.size.height) / 2).floorToDouble(),
     );
   }
 }
