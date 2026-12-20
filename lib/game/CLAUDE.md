@@ -5,7 +5,7 @@ The Flame side of Starling: draws the pet's room and, later, runs each minigame.
 ## Flows
 
 - Start: `main.dart` shows `StarlingGame` in a `RiverpodAwareGameWidget` inside the app's `ProviderScope`, with the placeholder overlay active → the game adds its router to the world → the router opens the room.
-- App state: a component with `RiverpodComponentMixin` registers `ref.listen` through `addToGameWidgetBuild` before `super.onMount`, then reads the current value. Today only the room does this, mirroring the placeholder feed count.
+- App state: a component with `RiverpodComponentMixin` registers `ref.listen` through `addToGameWidgetBuild` before `super.onMount`, then reads the current value. Today only the room does this, mirroring the pet's Fullness as a placeholder.
 - Resize (window, rotation on iPad, moving to a monitor with another pixel density): the viewport picks the largest whole scale that fits, in physical pixels, re-centres the game and zooms the camera to that scale.
 
 ## Rules and edge cases

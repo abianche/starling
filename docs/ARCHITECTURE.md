@@ -34,6 +34,7 @@ Each area with real logic gets a `CLAUDE.md` with its flows, rules and reasons, 
 
 - [lib/domain](../lib/domain/CLAUDE.md): the pure Dart pet state and game rules.
 - [lib/game](../lib/game/CLAUDE.md): the Flame game, its pixel-perfect camera and scene routes.
+- [lib/state](../lib/state/CLAUDE.md): the Riverpod providers for the pet and the clock.
 
 ## Code rules
 
@@ -58,7 +59,7 @@ Who owns what:
 
 - The whole app sits in one `ProviderScope`. `StarlingGame` uses `RiverpodGameMixin` and is shown with a `RiverpodAwareGameWidget`; components that read providers use `RiverpodComponentMixin`.
 - Components prefer `ref.listen` to `ref.watch`: a watch rebuilds the whole `GameWidget` on every change.
-- The pet's clock is not the Flame loop: the pet keeps ageing during minigames and off screen, so a provider drives the simulator with the current time.
+- The pet's clock is not the Flame loop: the pet keeps ageing during minigames and off screen, so the pet provider runs the simulator to the clock provider's time every second and before each player action.
 - A minigame never changes the pet. At the end of a run it reports its result to a provider, and the domain turns that into stat and mood changes.
 
 ## Game shell
