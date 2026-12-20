@@ -109,7 +109,7 @@ class _PixelButtonState extends State<PixelButton> {
 }
 
 /// A framed bar filled to [value] (0 to 1), in whole pixels; [low] colours
-/// the fill as needing attention.
+/// the fill as needing attention and adds a "!" at the bar's right end.
 class PixelBar extends StatelessWidget {
   const PixelBar({
     super.key,
@@ -132,15 +132,20 @@ class PixelBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) => CustomPaint(
     size: Size(width, height),
-    painter: _BarPainter(fill: fillColor, fillWidth: fillWidth),
+    painter: _BarPainter(fill: fillColor, fillWidth: fillWidth, mark: low),
   );
 }
 
 class _BarPainter extends CustomPainter {
-  const _BarPainter({required this.fill, required this.fillWidth});
+  const _BarPainter({
+    required this.fill,
+    required this.fillWidth,
+    required this.mark,
+  });
 
   final Color fill;
   final double fillWidth;
+  final bool mark;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -154,11 +159,20 @@ class _BarPainter extends CustomPainter {
         Paint()..color = PixelPalette.barShine,
       );
     }
+    // A "!" near the right end, so a low bar shows without relying on
+    // colour. A low fill never reaches it.
+    if (mark) {
+      final x = size.width - 5;
+      final paint = Paint()..color = PixelPalette.lowMark;
+      canvas
+        ..drawRect(Rect.fromLTWH(x, 1, 2, size.height - 4), paint)
+        ..drawRect(Rect.fromLTWH(x, size.height - 2, 2, 1), paint);
+    }
   }
 
   @override
   bool shouldRepaint(_BarPainter old) =>
-      old.fill != fill || old.fillWidth != fillWidth;
+      old.fill != fill || old.fillWidth != fillWidth || old.mark != mark;
 }
 
 /// Paints a one-pixel ink frame with cut corners around [fill], with an

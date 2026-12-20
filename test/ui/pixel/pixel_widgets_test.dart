@@ -217,5 +217,38 @@ void main() {
         PixelPalette.barLowFill,
       );
     });
+
+    testWidgets('marks a low bar with a "!" that does not rely on colour', (
+      tester,
+    ) async {
+      await pumpOnCanvas(tester, const PixelBar(value: 0.2, low: true));
+
+      // Skips the frame and fill, then expects the mark's bar and dot.
+      bool markRect(Symbol method, List<dynamic> args, Rect rect) =>
+          method == #drawRect &&
+          args[0] == rect &&
+          (args[1] as Paint).color == PixelPalette.lowMark;
+      expect(
+        find.byType(PixelBar),
+        paints
+          ..something(
+            (m, a) => markRect(m, a, const Rect.fromLTWH(85, 1, 2, 4)),
+          )
+          ..something(
+            (m, a) => markRect(m, a, const Rect.fromLTWH(85, 6, 2, 1)),
+          ),
+      );
+
+      await pumpOnCanvas(tester, const PixelBar(value: 0.2));
+      expect(
+        find.byType(PixelBar),
+        isNot(
+          paints..something(
+            (m, a) =>
+                m == #drawRect && (a[1] as Paint).color == PixelPalette.lowMark,
+          ),
+        ),
+      );
+    });
   });
 }
