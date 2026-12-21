@@ -1,12 +1,14 @@
 # State
 
-The Riverpod providers shared by the Flame game and the overlays. Today they hold the pet, kept moving with the clock and saved after each change the player makes, the clock itself, the save repository and what loading the save found at start. They call the rules in `lib/domain/` and decide none of their own.
+The Riverpod providers shared by the Flame game and the overlays. Today they hold the pet, kept moving with the clock and saved after each change the player makes, the away note waiting to be shown, the clock itself, the save repository and what loading the save found at start. They call the rules in `lib/domain/` and decide none of their own.
 
 ## Flows
 
 - Start: with a save, the pet provider starts from the saved pet and catches it up from `lastSeen` to the clock's time; without one it lays a new egg (`PetState.newEgg`) at the clock's time. With an unreadable save there is no pet: the app shows its screen instead of the game.
-- Time: every second the pet provider runs `CatchUp.run` from the last simulated time to the clock's time, with the default sleep hours. A long gap (the app suspended, the clock moved forward) simulates at most its last 48 hours, like the offline catch-up.
+- Time: while the app is shown, every second the pet provider runs `CatchUp.run` from the last simulated time to the clock's time, with the default sleep hours. A long gap (the app suspended, the clock moved forward) simulates at most its last 48 hours, like the offline catch-up.
 - Player action: a care action (meal, snack, bath, cuddle, medicine), starting a nap or waking from one first brings the pet up to the clock's time, then applies the domain rule at that time. A care action returns the domain's result, so the UI can say why one was refused. Every action then saves the pet, refused or not.
+- Hidden and shown again: ticking stops when the app is hidden. When it's shown again, just before `resumed`, the pet catches up the whole time away and ticking restarts.
+- Away note: a start from a save or a return after 30 minutes or more keeps the catch-up's summary for the note until the player dismisses it. A shorter absence leaves a note that is still open as it is; a longer one replaces it.
 - Background: when the app goes to `paused`, the pet is caught up to the clock's time and saved. Ticks alone don't save.
 
 ## Rules and edge cases
@@ -20,6 +22,7 @@ The Riverpod providers shared by the Flame game and the overlays. Today they hol
 ## Why
 
 - Ticking every second, rather than every minute, keeps the pet within a second of the minute boundary that changes it; a tick that crosses no boundary leaves the same state, so nothing rebuilds.
+- Ticks stop while hidden because the system may let a few run in the background, and each would use up time away that the note is meant to report.
 - Catching up before each action means the action lands on the pet as it is now, not as it was at the last tick.
 
 ## Related

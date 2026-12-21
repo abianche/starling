@@ -4,7 +4,7 @@ The Flame side of Starling: draws the pet in its room and, later, runs each mini
 
 ## Flows
 
-- Start: `main.dart` shows `StarlingGame` in a `RiverpodAwareGameWidget` inside the app's `ProviderScope`, with the need bars and care buttons overlays active → the game adds its router to the world → the router opens the room → the room adds the `PetComponent` in its centre.
+- Start: `main.dart` shows `StarlingGame` in a `RiverpodAwareGameWidget` inside the app's `ProviderScope`, with the need bars, care buttons and away note overlays active → the game adds its router to the world → the router opens the room → the room adds the `PetComponent` in its centre.
 - App state: a component with `RiverpodComponentMixin` registers `ref.listen` through `addToGameWidgetBuild` before `super.onMount`, then reads the current value after it (`ref` works only once mounted). Today only the pet does this.
 - Pet look: the pet component listens to `PetLook.of` of the pet provider and shows the matching sprite: sick first, then asleep (nap or night), then happy at Mood 75 or more, sad below 25, idle otherwise.
 - Cuddle: a tap on the pet calls the pet provider's `care(CareAction.cuddle)`; a refusal (asleep) changes nothing on screen.
