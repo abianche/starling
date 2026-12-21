@@ -6,6 +6,7 @@ import 'package:starling/domain/catch_up.dart';
 import 'package:starling/domain/pet_state.dart';
 import 'package:starling/l10n/app_localizations.dart';
 import 'package:starling/state/away_note.dart';
+import 'package:starling/state/pet.dart';
 import 'package:starling/ui/away_note_overlay.dart';
 import 'package:starling/ui/pixel/pixel_canvas.dart';
 import 'package:starling/ui/pixel/pixel_widgets.dart';
@@ -17,6 +18,17 @@ class _FixedNote extends AwayNote {
 
   @override
   AwaySummary? build() => _summary;
+}
+
+class _FixedPet extends Pet {
+  _FixedPet(this._initial);
+
+  final PetState _initial;
+
+  @override
+  PetState build() => _initial;
+
+  void set(PetState pet) => state = pet;
 }
 
 void main() {
@@ -35,6 +47,7 @@ void main() {
     ProviderScope(
       key: UniqueKey(),
       overrides: [
+        petProvider.overrideWith(() => _FixedPet(pet ?? well)),
         awayNoteProvider.overrideWith(
           () => _FixedNote(
             pet == null
@@ -165,6 +178,21 @@ void main() {
       'Ha fatto una bella dormita.',
       "Non si sente bene. Un po' di medicina aiuterà.",
     ]);
+  });
+
+  testWidgets('a note left open follows the pet', (tester) async {
+    await pumpNote(tester, pet: well.copyWith(rest: Rest.night));
+    expect(lines(tester), ["It's sleeping soundly."]);
+
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(AwayNoteOverlay)),
+    );
+    (container.read(petProvider.notifier) as _FixedPet).set(
+      well.copyWith(fullness: 20),
+    );
+    await tester.pump();
+
+    expect(lines(tester), ['It had a good sleep.', "It's getting hungry."]);
   });
 
   testWidgets('OK closes the note', (tester) async {

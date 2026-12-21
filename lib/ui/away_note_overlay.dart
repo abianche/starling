@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../domain/away_topic.dart';
 import '../domain/catch_up.dart';
+import '../domain/pet_state.dart';
 import '../l10n/app_localizations.dart';
 import '../state/away_note.dart';
+import '../state/pet.dart';
 import 'pixel/pixel_canvas.dart';
 import 'pixel/pixel_theme.dart';
 import 'pixel/pixel_widgets.dart';
@@ -18,6 +20,7 @@ class AwayNoteOverlay extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final summary = ref.watch(awayNoteProvider);
     if (summary == null) return const SizedBox.shrink();
+    final pet = ref.watch(petProvider);
     final l10n = AppLocalizations.of(context);
     return Stack(
       children: [
@@ -38,7 +41,7 @@ class AwayNoteOverlay extends ConsumerWidget {
                     spacing: 6,
                     children: [
                       Semantics(header: true, child: Text(l10n.awayNoteTitle)),
-                      for (final line in _lines(l10n, summary)) Text(line),
+                      for (final line in _lines(l10n, summary, pet)) Text(line),
                       PixelButton(
                         onPressed: ref.read(awayNoteProvider.notifier).dismiss,
                         label: l10n.awayNoteDismiss,
@@ -55,13 +58,16 @@ class AwayNoteOverlay extends ConsumerWidget {
   }
 
   /// How the pet slept, if it did, then the one thing that matters most now
-  /// ([AwayTopic]).
-  static List<String> _lines(AppLocalizations l10n, AwaySummary summary) {
-    final pet = summary.after;
+  /// ([AwayTopic]). Reads the live [pet], so a note left open stays true.
+  static List<String> _lines(
+    AppLocalizations l10n,
+    AwaySummary summary,
+    PetState pet,
+  ) {
     return [
       if (pet.asleep)
         l10n.awayNoteAsleep
-      else if (summary.slept)
+      else if (summary.slept || summary.after.asleep)
         l10n.awayNoteSlept,
       ?switch (AwayTopic.of(pet)) {
         AwayTopic.needsMedicine => l10n.awayNoteSick,
