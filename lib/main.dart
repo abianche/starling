@@ -10,8 +10,10 @@ import 'data/save.dart';
 import 'data/save_repository.dart';
 import 'game/starling_game.dart';
 import 'l10n/app_localizations.dart';
+import 'state/away_note.dart';
 import 'state/pet.dart';
 import 'state/save.dart';
+import 'ui/away_note_overlay.dart';
 import 'ui/care_buttons_overlay.dart';
 import 'ui/need_bars_overlay.dart';
 import 'ui/unreadable_save_screen.dart';
@@ -58,8 +60,9 @@ class MainApp extends ConsumerWidget {
   }
 }
 
-/// The Flame game with its overlays. Saves the pet when the app goes to the
-/// background.
+/// The Flame game with its overlays. Stops the pet's ticks while the app is
+/// hidden, saves it when the app goes to the background and catches it up when
+/// the app is shown again.
 class _Game extends ConsumerStatefulWidget {
   const _Game();
 
@@ -78,6 +81,10 @@ class _GameState extends ConsumerState<_Game> {
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(
+      onHide: () => ref.read(petProvider.notifier).pause(),
+      // Always comes before `resumed`; also covers a window shown again
+      // without focus.
+      onShow: () => ref.read(awayNoteProvider.notifier).resume(),
       onPause: () => unawaited(ref.read(petProvider.notifier).save()),
     );
   }
@@ -96,8 +103,13 @@ class _GameState extends ConsumerState<_Game> {
       overlayBuilderMap: {
         Overlays.needBars: (context, game) => const NeedBarsOverlay(),
         Overlays.careButtons: (context, game) => const CareButtonsOverlay(),
+        Overlays.awayNote: (context, game) => const AwayNoteOverlay(),
       },
-      initialActiveOverlays: const [Overlays.needBars, Overlays.careButtons],
+      initialActiveOverlays: const [
+        Overlays.needBars,
+        Overlays.careButtons,
+        Overlays.awayNote,
+      ],
     );
   }
 }

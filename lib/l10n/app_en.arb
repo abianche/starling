@@ -95,5 +95,49 @@
   },
   "@unreadableSaveBody": {
     "description": "Text of the screen shown when the save file can't be read: the file is kept untouched, and the player can try updating the game."
+  },
+  "awayNoteTitle": "Welcome back!",
+  "@awayNoteTitle": {
+    "description": "Title of the note shown when the player comes back after 30 minutes or more."
+  },
+  "awayNoteSlept": "It had a good sleep.",
+  "@awayNoteSlept": {
+    "description": "Away note: the pet slept while the player was away and is awake now."
+  },
+  "awayNoteAsleep": "It's sleeping soundly.",
+  "@awayNoteAsleep": {
+    "description": "Away note: the pet is asleep now."
+  },
+  "awayNoteSick": "It's feeling poorly. Some medicine will help.",
+  "@awayNoteSick": {
+    "description": "Away note: the pet is sick and needs medicine. Never blames the player."
+  },
+  "awayNoteResting": "The medicine is helping. Now it needs some rest.",
+  "@awayNoteResting": {
+    "description": "Away note: the pet is sick, has had its medicine and gets better by sleeping."
+  },
+  "awayNoteHungry": "It's getting hungry.",
+  "@awayNoteHungry": {
+    "description": "Away note: Fullness is the lowest need."
+  },
+  "awayNoteTired": "It could use a nap.",
+  "@awayNoteTired": {
+    "description": "Away note: Energy is the lowest need."
+  },
+  "awayNoteCuddle": "It would love a cuddle.",
+  "@awayNoteCuddle": {
+    "description": "Away note: Mood is the lowest need."
+  },
+  "awayNoteBath": "It's ready for a bath.",
+  "@awayNoteBath": {
+    "description": "Away note: Hygiene is the lowest need."
+  },
+  "awayNoteWell": "It's doing well.",
+  "@awayNoteWell": {
+    "description": "Away note: the pet is awake, not sick and no need is low."
+  },
+  "awayNoteDismiss": "OK",
+  "@awayNoteDismiss": {
+    "description": "Button that closes the away note."
   }
 }

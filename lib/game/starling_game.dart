@@ -17,6 +17,7 @@ abstract final class Routes {
 abstract final class Overlays {
   static const needBars = 'needBars';
   static const careButtons = 'careButtons';
+  static const awayNote = 'awayNote';
 }
 
 /// The Flame game: a fixed 180×320 portrait world shown at whole-number
