@@ -1,9 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../domain/away_topic.dart';
 import '../domain/catch_up.dart';
-import '../domain/pet_state.dart';
-import '../domain/simulator.dart';
 import '../l10n/app_localizations.dart';
 import '../state/away_note.dart';
 import 'pixel/pixel_canvas.dart';
@@ -55,11 +54,8 @@ class AwayNoteOverlay extends ConsumerWidget {
     );
   }
 
-  /// How the pet slept, if it did, then the one thing that matters most now:
-  /// sickness, else its lowest low need, else that it's well.
-  ///
-  /// A pet asleep now gets no line about needs: it can't be cared for until
-  /// it wakes, except with medicine.
+  /// How the pet slept, if it did, then the one thing that matters most now
+  /// ([AwayTopic]).
   static List<String> _lines(AppLocalizations l10n, AwaySummary summary) {
     final pet = summary.after;
     return [
@@ -67,29 +63,16 @@ class AwayNoteOverlay extends ConsumerWidget {
         l10n.awayNoteAsleep
       else if (summary.slept)
         l10n.awayNoteSlept,
-      if (pet.sick)
-        pet.sickness.medicine ? l10n.awayNoteResting : l10n.awayNoteSick
-      else if (!pet.asleep)
-        switch (_lowestLowNeed(pet)) {
-          Need.fullness => l10n.awayNoteHungry,
-          Need.energy => l10n.awayNoteTired,
-          Need.mood => l10n.awayNoteCuddle,
-          Need.hygiene => l10n.awayNoteBath,
-          null => l10n.awayNoteWell,
-        },
+      ?switch (AwayTopic.of(pet)) {
+        AwayTopic.needsMedicine => l10n.awayNoteSick,
+        AwayTopic.needsRest => l10n.awayNoteResting,
+        AwayTopic.lowFullness => l10n.awayNoteHungry,
+        AwayTopic.lowEnergy => l10n.awayNoteTired,
+        AwayTopic.lowMood => l10n.awayNoteCuddle,
+        AwayTopic.lowHygiene => l10n.awayNoteBath,
+        AwayTopic.well => l10n.awayNoteWell,
+        null => null,
+      },
     ];
-  }
-
-  /// The lowest need below [lowNeedThreshold], the first of equals, or null.
-  static Need? _lowestLowNeed(PetState pet) {
-    Need? lowest;
-    for (final need in Need.values) {
-      final value = pet.valueOf(need);
-      if (value < lowNeedThreshold &&
-          (lowest == null || value < pet.valueOf(lowest))) {
-        lowest = need;
-      }
-    }
-    return lowest;
   }
 }
