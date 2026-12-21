@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/widgets.dart';
 import 'package:starling/data/save.dart';
+import 'package:starling/domain/pet_state.dart';
 import 'package:starling/game/room/pet_component.dart';
 import 'package:starling/game/starling_game.dart';
 import 'package:starling/main.dart';
@@ -25,7 +26,10 @@ void main() {
     repository = FakeSaveRepository();
   });
 
-  Future<StarlingGame> pumpApp(WidgetTester tester) async {
+  Future<StarlingGame> pumpApp(
+    WidgetTester tester, {
+    LoadResult loaded = const NoSave(),
+  }) async {
     late StarlingGame game;
     // Flame loads on real async work, so run it outside the fake clock.
     await tester.runAsync(() async {
@@ -33,7 +37,7 @@ void main() {
         ProviderScope(
           overrides: [
             clockProvider.overrideWithValue(fake.clock),
-            ...saveOverrides(repository: repository),
+            ...saveOverrides(repository: repository, loaded: loaded),
           ],
           child: const MainApp(),
         ),
@@ -123,6 +127,78 @@ void main() {
       repository.saves.single,
       Save(pet: game.ref.read(petProvider), lastSeen: fake.now),
     );
+  });
+
+  group('away note', () {
+    void send(WidgetTester tester, List<AppLifecycleState> states) =>
+        states.forEach(tester.binding.handleAppLifecycleStateChanged);
+
+    Future<void> leaveFor(WidgetTester tester, Duration away) async {
+      send(tester, [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+      ]);
+      fake.advance(away);
+      // A background tick would use up the time away.
+      await tester.pump(petTickInterval);
+      send(tester, [
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]);
+      await tester.pump();
+    }
+
+    testWidgets('resuming after 10 minutes catches up without a note', (
+      tester,
+    ) async {
+      final game = await pumpApp(tester);
+
+      await leaveFor(tester, const Duration(minutes: 10));
+
+      expect(find.text('Welcome back!'), findsNothing);
+      expect(game.ref.read(petProvider).mood, 99);
+    });
+
+    testWidgets('resuming after 2 hours shows it over the room, and OK goes '
+        'back', (tester) async {
+      final game = await pumpApp(tester);
+
+      await leaveFor(tester, const Duration(hours: 2));
+      expect(find.text('Welcome back!'), findsOneWidget);
+
+      // The room takes no taps under the note.
+      final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
+      final fullness = game.ref.read(petProvider).fullness;
+      await tester.tap(find.text('Meal'), warnIfMissed: false);
+      await tester.tapAt(Offset(screen.width / 2, screen.height / 2));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(game.ref.read(petProvider).fullness, fullness);
+      expect(game.ref.read(petProvider).bond, 0);
+
+      await tester.tap(find.text('OK'));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.text('Welcome back!'), findsNothing);
+
+      await tester.tap(find.text('Meal'));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(game.ref.read(petProvider).fullness, 100);
+    });
+
+    testWidgets('starting from a save 2 hours old shows it', (tester) async {
+      await pumpApp(
+        tester,
+        loaded: Loaded(
+          Save(
+            pet: PetState.newEgg(),
+            lastSeen: fake.now.subtract(const Duration(hours: 2)),
+          ),
+        ),
+      );
+
+      expect(find.text('Welcome back!'), findsOneWidget);
+    });
   });
 
   testWidgets('an unreadable save shows its screen instead of the game', (

@@ -5,6 +5,9 @@ import 'sleep.dart';
 /// The longest absence the simulator plays out on resume.
 const Duration catchUpCap = Duration(hours: 48);
 
+/// The shortest absence the away note is shown for.
+const Duration awayNoteMinimum = Duration(minutes: 30);
+
 /// What happened while the player was away, as data for the away note.
 class AwaySummary {
   const AwaySummary({
@@ -33,6 +36,9 @@ class AwaySummary {
 
   /// Whether the pet fell sick during the simulated time.
   final bool gotSick;
+
+  /// Whether the player was away long enough for the away note.
+  bool get deservesNote => away >= awayNoteMinimum;
 }
 
 /// Plays out the time since the player's last visit.

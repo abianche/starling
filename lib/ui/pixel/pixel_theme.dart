@@ -6,6 +6,10 @@ abstract final class PixelPalette {
   /// Outlines and text: the sprites' outline colour.
   static const ink = Color(0xFF1E1633);
 
+  /// Laid over the room while a note waits for an answer. Black, so it doesn't
+  /// show on the letterbox.
+  static const dim = Color(0x80000000);
+
   static const panel = Color(0xFFFFF3CC);
   static const panelShade = Color(0xFFF2DDA0);
 

@@ -16,5 +16,17 @@
   "careMedicineFree": "Medicina · gratis",
   "coinBalanceSemantics": "{coins, plural, =1{1 moneta} other{{coins} monete}}",
   "unreadableSaveTitle": "Impossibile aprire il salvataggio",
-  "unreadableSaveBody": "Il salvataggio del tuo animaletto è al sicuro e non è stato modificato. Prova ad aggiornare il gioco."
+  "unreadableSaveBody": "Il salvataggio del tuo animaletto è al sicuro e non è stato modificato. Prova ad aggiornare il gioco.",
+  "awayNoteTitle": "Che bello rivederti!",
+  "awayNoteSlept": "Ha fatto una bella dormita.",
+  "awayNoteAsleep": "Sta dormendo beatamente.",
+  "awayNoteSick": "Non si sente bene. Un po' di medicina aiuterà.",
+  "awayNoteResting": "La medicina sta aiutando. Ora ci vuole un po' di riposo.",
+  "awayNoteHealing": "La medicina sta aiutando.",
+  "awayNoteHungry": "Ha un po' di fame.",
+  "awayNoteTired": "Ha voglia di un pisolino.",
+  "awayNoteCuddle": "Ha voglia di coccole.",
+  "awayNoteBath": "È ora di un bagnetto.",
+  "awayNoteWell": "Sta bene.",
+  "awayNoteDismiss": "OK"
 }

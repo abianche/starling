@@ -1,6 +1,6 @@
 # Domain
 
-The pure Dart rules of the pet, with no Flutter or Flame. It holds the pet's state (its name, the four needs, the four growth stats, its life stage, when it hatched, whether it is awake, napping or asleep for the night, whether it is sick, and its coins), the `Simulator` that moves it through time, the offline catch-up (`CatchUp`), the sleep rules (`SleepSchedule`, `Sleep`), the care actions (`Care`), the Bond rules (`Bond`), care quality (`CareQuality`), sickness (`Sickness`) and the coins wallet (`Wallet`).
+The pure Dart rules of the pet, with no Flutter or Flame. It holds the pet's state (its name, the four needs, the four growth stats, its life stage, when it hatched, whether it is awake, napping or asleep for the night, whether it is sick, and its coins), the `Simulator` that moves it through time, the offline catch-up (`CatchUp`), what the away note talks about (`AwayTopic`), the sleep rules (`SleepSchedule`, `Sleep`), the care actions (`Care`), the Bond rules (`Bond`), care quality (`CareQuality`), sickness (`Sickness`) and the coins wallet (`Wallet`).
 
 ## Flows
 
@@ -14,7 +14,8 @@ The pure Dart rules of the pet, with no Flutter or Flame. It holds the pet's sta
 - Care quality: each simulator step counts its minute in `CareQualityProgress.minutes`, and in `wellMinutes` too if all four needs were above 25 when the minute started, awake or asleep. `CareQuality.percent` is the share from 0 to 100; `CareQuality.reset` empties the count for a new stage and returns the finished stage's percent (stage changes don't call it yet).
 - Coins: `Wallet.earn(pet, amount)` adds coins; `Wallet.spend(pet, amount)` takes them away, or returns null and changes nothing when the pet has fewer than `amount`. Medicine spends; nothing earns yet.
 - Sickness: each simulator step counts, for a well pet, the unbroken minutes each need has been at 0 and Hygiene below 15 when the minute started (`SicknessProgress`). A need at 0 for 3 hours, or Hygiene below 15 for 6, makes it sick. Medicine (`Care.apply` with `CareAction.medicine`) costs 15 coins, or nothing with fewer than 15; after it, each minute that starts asleep (nap or night) counts, and 60 in total cure the pet and empty the counts.
-- Catch-up: `CatchUp.run(state, lastSeen, now, schedule:)` simulates the gap up to `now`, at most its last 48 hours, and returns an `AwaySummary`: real and simulated time away, the pet before and after, and whether it slept (napped or night) or got sick. Text for the away note is built in `lib/ui/`.
+- Catch-up: `CatchUp.run(state, lastSeen, now, schedule:)` simulates the gap up to `now`, at most its last 48 hours, and returns an `AwaySummary`: real and simulated time away, the pet before and after, and whether it slept (napped or night) or got sick. An absence of 30 minutes or more deserves the away note.
+- Away note: `AwayTopic.of(pet)` picks the one thing that matters most: sickness (medicine, or rest once given), else the lowest need below 25, else that the pet is well. A sleeping pet that isn't sick has no topic, because its needs can't be cared for until it wakes. The text is built in `lib/ui/`.
 - Change: rules never edit a pet; they build a new state from the old one with the changed values.
 
 ## Rules and edge cases

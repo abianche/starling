@@ -37,7 +37,7 @@ Each area with real logic gets a `CLAUDE.md` with its flows, rules and reasons, 
 - [lib/data](../lib/data/CLAUDE.md): the save file, its format versions and migrations.
 - [lib/domain](../lib/domain/CLAUDE.md): the pure Dart pet state and game rules.
 - [lib/game](../lib/game/CLAUDE.md): the Flame game, its pixel-perfect camera and scene routes.
-- [lib/state](../lib/state/CLAUDE.md): the Riverpod providers for the pet and the clock.
+- [lib/state](../lib/state/CLAUDE.md): the Riverpod providers for the pet, its save, the away note and the clock.
 - [lib/ui](../lib/ui/CLAUDE.md): the overlays and their shared pixel-art theme.
 
 ## Code rules
@@ -63,7 +63,7 @@ Who owns what:
 
 - The whole app sits in one `ProviderScope`. `StarlingGame` uses `RiverpodGameMixin` and is shown with a `RiverpodAwareGameWidget`; components that read providers use `RiverpodComponentMixin`.
 - Components prefer `ref.listen` to `ref.watch`: a watch rebuilds the whole `GameWidget` on every change.
-- The pet's clock is not the Flame loop: the pet keeps ageing during minigames and off screen, so the pet provider runs the simulator to the clock provider's time every second and before each player action.
+- The pet's clock is not the Flame loop: the pet keeps ageing during minigames and off screen, so the pet provider runs the simulator to the clock provider's time every second while the app is shown, when it's shown again, and before each player action.
 - A minigame never changes the pet. At the end of a run it reports its result to a provider, and the domain turns that into stat and mood changes.
 
 ## Game shell
@@ -72,7 +72,7 @@ Who owns what:
 
 ## Time and simulation
 
-- `Simulator.advance(state, from, to)` moves the pet forward one step per wall-clock minute boundary crossed, so seconds carry over between calls. The minutes each need has spent towards its next drop are part of the pet state, so short advances add up exactly like one long one. On resume `CatchUp.run(state, lastSeen, now)` simulates the time since `lastSeen`, capped at the last 48 hours before now, and returns an `AwaySummary` as data for the away note; a clock moved backwards adds no time.
+- `Simulator.advance(state, from, to)` moves the pet forward one step per wall-clock minute boundary crossed, so seconds carry over between calls. The minutes each need has spent towards its next drop are part of the pet state, so short advances add up exactly like one long one. On resume `CatchUp.run(state, lastSeen, now)` simulates the time since `lastSeen`, capped at the last 48 hours before now, and returns an `AwaySummary` as data for the away note; a clock moved backwards adds no time. The pet doesn't tick while the app is hidden, so the whole absence is caught up at once when it's shown again.
 - Sleep follows a `SleepSchedule` passed to `Simulator.advance` (22:00–07:00 by default, no settings yet), checked in the local time of each minute step, so the pet falls asleep and wakes at the right minute inside a long advance.
 - A hidden debug multiplier (×1, ×60, ×1440) speeds up time to test a whole life in minutes. It never ships enabled in production builds.
 

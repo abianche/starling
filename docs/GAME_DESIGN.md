@@ -116,7 +116,7 @@ Exact numbers for the rules above, so the domain can test them. They are tuned i
 - **Minigames:** each play costs 10 Energy and 5 Hygiene and gives +10 Mood. The creature refuses below 20 Energy, below 20 Mood or while sick. The daily play counter resets at local midnight.
 - **Egg:** hatches 10 minutes after it's laid; each tap takes 5 seconds off, at most 5 minutes in total.
 - **Line ties on day 4:** Bond wins, then Smarts, then Agility, then Strength.
-- **Away note:** shown after an absence of 30 minutes or more.
+- **Away note:** shown after an absence of 30 minutes or more, over the room until the player presses OK. It says whether the creature slept, then only the one thing that matters most: sickness (and that medicine helps), else its lowest need below 25, else that it's doing well. A creature still asleep gets no line about needs. Never a list of problems, never blame.
 - **Looks:** the creature looks sick while sick, else asleep while it naps or sleeps at night, else happy at Mood 75 or more and sad below 25.
 - **Need bars:** each need shows as a bar with an icon and a label; a bar below 25 is highlighted.
 - **Care buttons:** meal, snack, bath and nap (wake while napping) sit under the coin balance; medicine shows only while sick, with its price or "free". A button is disabled when its action can't happen: care while napping or asleep at night, a nap at night or at full Energy, medicine once given.
