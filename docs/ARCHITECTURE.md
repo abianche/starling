@@ -82,7 +82,7 @@ Who owns what:
 - The save is one file, `save.json`, in the app support directory (`getApplicationSupportDirectory()` from `path_provider`). Each flavor has its own app identity on every platform (app ID, bundle ID, GTK application ID, Windows product name), so development and production never share a save.
 - Saving is atomic: write `save.json.tmp`, flush it to disk, then rename it over `save.json`. A crash at any point leaves either the old save or the new one, never half a file.
 - The save is loaded before the app runs. A save that can't be read (damaged, or from a newer format version) is kept untouched: the game doesn't start and a screen says the save is safe, so nothing ever writes over it.
-- The save is kept out of OS cloud backups (Android Auto Backup, iCloud) for now; whether to allow them is [#74](https://github.com/abianche/starling/issues/74).
+- The save is not excluded from OS cloud backups (Android Auto Backup and device transfer, iCloud) yet; whether to allow or exclude them is [#74](https://github.com/abianche/starling/issues/74).
 - Every save goes through this one interface, so an optional online feature such as cloud backup can be added later without touching game logic.
 - **Save format changes are migrations.** The save is the only copy of the player's pet, so every format change bumps the format version by one and adds a migration step; a released version is never edited. Each migration has a test that loads a save of every older version and checks the pet survives with its name, stage and stats. This is the only exception to the no-fallbacks rule.
 
