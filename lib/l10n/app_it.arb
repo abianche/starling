@@ -28,5 +28,22 @@
   "awayNoteCuddle": "Ha voglia di coccole.",
   "awayNoteBath": "È ora di un bagnetto.",
   "awayNoteWell": "Sta bene.",
-  "awayNoteDismiss": "OK"
+  "awayNoteDismiss": "OK",
+  "debugTitle": "Debug",
+  "debugClose": "Chiudi",
+  "debugJump": "Salta nel tempo",
+  "debugJumpMinutes": "+{minutes} min",
+  "debugJumpHours": "+{hours} h",
+  "debugJumpBedtime": "Ora della nanna",
+  "debugJumpWakeUp": "Risveglio",
+  "debugCoins": "Monete: {coins}",
+  "debugRest": "Riposo",
+  "debugAwake": "È sveglio",
+  "debugNapping": "Fa un pisolino",
+  "debugHealth": "Salute",
+  "debugWell": "Sta bene",
+  "debugSick": "Sta male",
+  "debugMedicated": "Medicina data",
+  "debugStartOver": "Ricomincia",
+  "debugNewEgg": "Nuovo uovo"
 }

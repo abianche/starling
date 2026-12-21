@@ -143,5 +143,88 @@
   "awayNoteDismiss": "OK",
   "@awayNoteDismiss": {
     "description": "Button that closes the away note."
+  },
+  "debugTitle": "Debug",
+  "@debugTitle": {
+    "description": "Title of the debug panel, in development builds only."
+  },
+  "debugClose": "Close",
+  "@debugClose": {
+    "description": "Button that closes the debug panel."
+  },
+  "debugJump": "Jump in time",
+  "@debugJump": {
+    "description": "Debug panel: title of the buttons that move the clock ahead."
+  },
+  "debugJumpMinutes": "+{minutes} min",
+  "@debugJumpMinutes": {
+    "description": "Debug panel: button that moves the clock ahead by some minutes.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "debugJumpHours": "+{hours} h",
+  "@debugJumpHours": {
+    "description": "Debug panel: button that moves the clock ahead by some hours.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "debugJumpBedtime": "Bedtime",
+  "@debugJumpBedtime": {
+    "description": "Debug panel: button that jumps to when the pet next falls asleep for the night."
+  },
+  "debugJumpWakeUp": "Wake-up",
+  "@debugJumpWakeUp": {
+    "description": "Debug panel: button that jumps to when the pet next wakes from the night."
+  },
+  "debugCoins": "Coins: {coins}",
+  "@debugCoins": {
+    "description": "Debug panel: the coin balance, over the buttons that change it.",
+    "placeholders": {
+      "coins": {
+        "type": "int"
+      }
+    }
+  },
+  "debugRest": "Rest",
+  "@debugRest": {
+    "description": "Debug panel: title of the buttons that set the pet awake or napping."
+  },
+  "debugAwake": "Awake",
+  "@debugAwake": {
+    "description": "Debug panel: button that sets the pet awake."
+  },
+  "debugNapping": "Napping",
+  "@debugNapping": {
+    "description": "Debug panel: button that sets the pet napping."
+  },
+  "debugHealth": "Health",
+  "@debugHealth": {
+    "description": "Debug panel: title of the buttons that set the pet well or sick."
+  },
+  "debugWell": "Well",
+  "@debugWell": {
+    "description": "Debug panel: button that sets the pet well."
+  },
+  "debugSick": "Sick",
+  "@debugSick": {
+    "description": "Debug panel: button that sets the pet sick, without medicine."
+  },
+  "debugMedicated": "Medicine given",
+  "@debugMedicated": {
+    "description": "Debug panel: button that sets the pet sick with medicine already given."
+  },
+  "debugStartOver": "Start over",
+  "@debugStartOver": {
+    "description": "Debug panel: title of the button that replaces the pet with a new egg."
+  },
+  "debugNewEgg": "New egg",
+  "@debugNewEgg": {
+    "description": "Debug panel: button that replaces the pet with a new egg."
   }
 }

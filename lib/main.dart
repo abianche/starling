@@ -11,10 +11,12 @@ import 'data/save_repository.dart';
 import 'game/starling_game.dart';
 import 'l10n/app_localizations.dart';
 import 'state/away_note.dart';
+import 'state/flavor.dart';
 import 'state/pet.dart';
 import 'state/save.dart';
 import 'ui/away_note_overlay.dart';
 import 'ui/care_buttons_overlay.dart';
+import 'ui/debug_panel_overlay.dart';
 import 'ui/need_bars_overlay.dart';
 import 'ui/unreadable_save_screen.dart';
 
@@ -97,17 +99,22 @@ class _GameState extends ConsumerState<_Game> {
 
   @override
   Widget build(BuildContext context) {
+    final debugTools = ref.watch(debugToolsEnabledProvider);
     return RiverpodAwareGameWidget<StarlingGame>(
       key: _gameWidgetKey,
       game: _game,
       overlayBuilderMap: {
         Overlays.needBars: (context, game) => const NeedBarsOverlay(),
         Overlays.careButtons: (context, game) => const CareButtonsOverlay(),
+        if (debugTools)
+          Overlays.debugPanel: (context, game) => const DebugPanelOverlay(),
         Overlays.awayNote: (context, game) => const AwayNoteOverlay(),
       },
-      initialActiveOverlays: const [
+      initialActiveOverlays: [
         Overlays.needBars,
         Overlays.careButtons,
+        if (debugTools) Overlays.debugPanel,
+        // Last, so it shows over the debug panel after a jump.
         Overlays.awayNote,
       ],
     );

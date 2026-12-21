@@ -100,6 +100,22 @@ class Pet extends Notifier<PetState> {
     _saveInBackground();
   }
 
+  /// Changes the pet directly, for the debug tools: [change] gets the pet and
+  /// the clock's time.
+  void edit(PetState Function(PetState pet, DateTime now) change) {
+    tick();
+    state = change(state, _simulatedTo);
+    _saveInBackground();
+  }
+
+  /// Replaces the pet with a new egg laid at the clock's time, which may be
+  /// earlier than the old pet's. For the debug tools.
+  void startOver() {
+    _simulatedTo = _now();
+    state = PetState.newEgg();
+    _saveInBackground();
+  }
+
   void _startTicking() {
     _stopTicking();
     _timer = Timer.periodic(petTickInterval, (_) => tick());

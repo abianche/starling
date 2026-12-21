@@ -17,6 +17,7 @@ abstract final class Routes {
 abstract final class Overlays {
   static const needBars = 'needBars';
   static const careButtons = 'careButtons';
+  static const debugPanel = 'debugPanel';
   static const awayNote = 'awayNote';
 }
 

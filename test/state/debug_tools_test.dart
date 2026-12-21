@@ -1,0 +1,170 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:starling/data/save.dart';
+import 'package:starling/domain/debug_edit.dart';
+import 'package:starling/domain/pet_state.dart';
+import 'package:starling/domain/simulator.dart';
+import 'package:starling/state/away_note.dart';
+import 'package:starling/state/clock.dart';
+import 'package:starling/state/debug_tools.dart';
+import 'package:starling/state/flavor.dart';
+import 'package:starling/state/pet.dart';
+
+import '../data/fake_save_repository.dart';
+import 'fake_clock.dart';
+
+void main() {
+  final noon = DateTime(2026, 12, 20, 12);
+  late FakeClock device;
+  late FakeSaveRepository repository;
+
+  setUp(() {
+    device = FakeClock(noon);
+    repository = FakeSaveRepository();
+  });
+
+  ProviderContainer start({
+    LoadResult loaded = const NoSave(),
+    String flavor = 'development',
+  }) {
+    final container = ProviderContainer.test(
+      overrides: [
+        flavorProvider.overrideWithValue(flavor),
+        deviceClockProvider.overrideWithValue(device.clock),
+        ...saveOverrides(repository: repository, loaded: loaded),
+      ],
+    );
+    container.read(petProvider);
+    return container;
+  }
+
+  PetState pet(ProviderContainer container) => container.read(petProvider);
+  DateTime now(ProviderContainer container) => container.read(clockProvider)();
+  DebugTools tools(ProviderContainer container) =>
+      container.read(debugToolsProvider);
+
+  test('jumping 2 hours advances the pet 2 hours, with the away note', () {
+    final container = start();
+    tools(container).jump(const Duration(hours: 2));
+
+    final later = noon.add(const Duration(hours: 2));
+    final expected = Simulator.advance(PetState.newEgg(), noon, later);
+    expect(now(container), later);
+    expect(pet(container), expected);
+    expect(container.read(awayNoteProvider)?.away, const Duration(hours: 2));
+    expect(repository.saves.last, Save(pet: expected, lastSeen: later));
+  });
+
+  test('jumping 10 minutes shows no note', () {
+    final container = start();
+    tools(container).jump(const Duration(minutes: 10));
+
+    expect(pet(container).mood, 99);
+    expect(container.read(awayNoteProvider), isNull);
+  });
+
+  test('time since the last tick isn\'t part of the jump', () {
+    final container = start();
+    device.advance(const Duration(minutes: 25));
+    tools(container).jump(const Duration(minutes: 10));
+
+    expect(container.read(awayNoteProvider), isNull);
+    expect(now(container), noon.add(const Duration(minutes: 35)));
+  });
+
+  test('jumping to bedtime puts the pet to sleep', () {
+    final container = start();
+    tools(container).jumpToBedtime();
+
+    expect(now(container), DateTime(2026, 12, 20, 22));
+    expect(pet(container).rest, Rest.night);
+  });
+
+  test('jumping to the wake-up at 23:00 leaves the pet awake', () {
+    device.now = DateTime(2026, 12, 20, 23, 0, 12, 345);
+    final container = start();
+    container.read(petProvider.notifier).tick();
+    tools(container).jumpToWakeUp();
+
+    expect(now(container), DateTime(2026, 12, 21, 7));
+    expect(pet(container).rest, Rest.awake);
+  });
+
+  test('setting the state changes the pet and saves it', () {
+    final container = start();
+    tools(container)
+      ..setNeed(Need.hygiene, 12)
+      ..setCoins(7)
+      ..setNapping(true)
+      ..setHealth(DebugHealth.medicated);
+
+    expect(pet(container).hygiene, 12);
+    expect(pet(container).coins, 7);
+    expect(pet(container).rest, Rest.napping);
+    expect(DebugHealth.of(pet(container)), DebugHealth.medicated);
+    expect(repository.saves, hasLength(4));
+    expect(repository.saves.last, Save(pet: pet(container), lastSeen: noon));
+
+    tools(container)
+      ..setNapping(false)
+      ..setHealth(DebugHealth.well);
+    expect(pet(container).rest, Rest.awake);
+    expect(pet(container).sick, isFalse);
+  });
+
+  test('a reset lays a new egg at the device\'s time, which keeps ageing', () {
+    final container = start();
+    tools(container)
+      ..setCoins(500)
+      ..jump(const Duration(hours: 12))
+      ..reset();
+
+    expect(now(container), noon);
+    expect(pet(container), PetState.newEgg());
+    expect(container.read(awayNoteProvider), isNull);
+    expect(
+      repository.saves.last,
+      Save(pet: PetState.newEgg(), lastSeen: noon),
+    );
+
+    device.advance(const Duration(minutes: 12));
+    container.read(petProvider.notifier).tick();
+    expect(pet(container).fullness, 99);
+  });
+
+  group('a restart', () {
+    late Save saved;
+
+    setUp(() {
+      final container = start();
+      tools(container).jump(const Duration(hours: 2));
+      saved = repository.saves.last;
+      container.dispose();
+      device.advance(const Duration(minutes: 5));
+    });
+
+    test('after a jump keeps the pet ageing', () {
+      final container = start(loaded: Loaded(saved));
+      expect(now(container), saved.lastSeen);
+      expect(pet(container), saved.pet);
+
+      device.advance(const Duration(minutes: 12));
+      container.read(petProvider.notifier).tick();
+
+      expect(pet(container).fullness, saved.pet.fullness - 1);
+    });
+
+    test('once the device has passed the jump follows its clock', () {
+      device.advance(const Duration(hours: 5));
+      final container = start(loaded: Loaded(saved));
+
+      expect(now(container), device.now);
+    });
+
+    test('in the production flavor never moves the clock', () {
+      final container = start(loaded: Loaded(saved), flavor: 'production');
+
+      expect(now(container), device.now);
+    });
+  });
+}
