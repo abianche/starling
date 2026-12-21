@@ -1,3 +1,5 @@
+import '../data/fake_save_repository.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -36,7 +38,11 @@ void main() {
   }) async {
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [clockProvider.overrideWithValue(fake.clock), ...overrides],
+        overrides: [
+          clockProvider.overrideWithValue(fake.clock),
+          ...saveOverrides(),
+          ...overrides,
+        ],
         child: MaterialApp(
           locale: locale,
           localizationsDelegates: AppLocalizations.localizationsDelegates,

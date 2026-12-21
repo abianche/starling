@@ -1,3 +1,5 @@
+import '../data/fake_save_repository.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -43,6 +45,7 @@ void main() {
       ProviderScope(
         overrides: [
           clockProvider.overrideWithValue(fake.clock),
+          ...saveOverrides(),
           if (pet != null) petProvider.overrideWith(() => _StartedPet(pet)),
         ],
         child: MaterialApp(

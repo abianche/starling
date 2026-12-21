@@ -87,5 +87,13 @@
         "type": "int"
       }
     }
+  },
+  "unreadableSaveTitle": "Can't open the save",
+  "unreadableSaveBody": "Your pet's save is kept safe and hasn't been changed. Try updating the game.",
+  "@unreadableSaveTitle": {
+    "description": "Title of the screen shown instead of the game when the save file can't be read."
+  },
+  "@unreadableSaveBody": {
+    "description": "Text of the screen shown when the save file can't be read: the file is kept untouched, and the player can try updating the game."
   }
 }

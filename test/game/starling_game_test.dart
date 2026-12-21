@@ -9,6 +9,8 @@ import 'package:starling/game/pixel_perfect_viewport.dart';
 import 'package:starling/game/room/room_component.dart';
 import 'package:starling/game/starling_game.dart';
 
+import '../data/fake_save_repository.dart';
+
 void main() {
   // A 1080×2400 phone at 2.625x, so 411.43×914.29 logical pixels.
   const dpr = 2.625;
@@ -26,6 +28,7 @@ void main() {
     await tester.runAsync(() async {
       await tester.pumpWidget(
         ProviderScope(
+          overrides: saveOverrides(),
           child: RiverpodAwareGameWidget(
             key: GlobalKey<RiverpodAwareGameWidgetState<StarlingGame>>(),
             game: game,

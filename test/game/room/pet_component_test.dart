@@ -12,6 +12,7 @@ import 'package:starling/game/starling_game.dart';
 import 'package:starling/state/clock.dart';
 import 'package:starling/state/pet.dart';
 
+import '../../data/fake_save_repository.dart';
 import '../../state/fake_clock.dart';
 
 /// The real pet provider, starting from [initial], whose state a test can
@@ -86,6 +87,7 @@ void main() {
             clockProvider.overrideWithValue(
               FakeClock(DateTime(2026, 12, 20, 12)).clock,
             ),
+            ...saveOverrides(),
             petProvider.overrideWith(() => notifier = _TestPet(awake)),
           ],
         );

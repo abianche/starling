@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderException;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:starling/data/save.dart';
 import 'package:starling/domain/care.dart';
 import 'package:starling/domain/catch_up.dart';
 import 'package:starling/domain/pet_state.dart';
@@ -7,18 +9,24 @@ import 'package:starling/domain/simulator.dart';
 import 'package:starling/state/clock.dart';
 import 'package:starling/state/pet.dart';
 
+import '../data/fake_save_repository.dart';
 import 'fake_clock.dart';
 
 void main() {
   // Midday, so the pet is awake.
   final start = DateTime(2026, 12, 20, 12);
   late FakeClock fake;
+  late FakeSaveRepository repository;
   late ProviderContainer container;
 
   setUp(() {
     fake = FakeClock(start);
+    repository = FakeSaveRepository();
     container = ProviderContainer.test(
-      overrides: [clockProvider.overrideWithValue(fake.clock)],
+      overrides: [
+        clockProvider.overrideWithValue(fake.clock),
+        ...saveOverrides(repository: repository),
+      ],
     );
   });
 
@@ -117,11 +125,112 @@ void main() {
     expect(pet(), PetState.newEgg());
   });
 
+  group('saving', () {
+    test('every action saves the pet at the clock\'s time', () {
+      pet();
+      fake.advance(const Duration(minutes: 60));
+
+      notifier().care(CareAction.meal);
+      expect(repository.saves.last, Save(pet: pet(), lastSeen: fake.now));
+
+      notifier().startNap();
+      expect(repository.saves.last.pet.rest, Rest.napping);
+
+      notifier().wake();
+      expect(repository.saves.last.pet.rest, Rest.awake);
+
+      notifier().care(CareAction.medicine);
+      expect(repository.saves, hasLength(4));
+    });
+
+    test('ticks alone don\'t save', () {
+      pet();
+      fake.advance(const Duration(minutes: 60));
+      notifier().tick();
+
+      expect(repository.saves, isEmpty);
+    });
+
+    test('save catches up to now, then saves', () async {
+      pet();
+      fake.advance(const Duration(minutes: 60));
+
+      await notifier().save();
+
+      expect(
+        repository.saves.single,
+        Save(
+          pet: Simulator.advance(PetState.newEgg(), start, fake.now),
+          lastSeen: fake.now,
+        ),
+      );
+    });
+  });
+
+  group('starting', () {
+    ProviderContainer startWith(LoadResult loaded) => ProviderContainer.test(
+      overrides: [
+        clockProvider.overrideWithValue(fake.clock),
+        ...saveOverrides(loaded: loaded),
+      ],
+    );
+
+    test('from a save catches up the time since lastSeen', () {
+      final saved = PetState.newEgg().copyWith(name: 'Pip', coins: 12);
+      final lastSeen = start.subtract(const Duration(hours: 2));
+
+      final container = startWith(
+        Loaded(Save(pet: saved, lastSeen: lastSeen)),
+      );
+
+      expect(
+        container.read(petProvider),
+        Simulator.advance(saved, lastSeen, start),
+      );
+      expect(container.read(petProvider).name, 'Pip');
+    });
+
+    test('from a save seen in the future waits for the clock', () {
+      final saved = PetState.newEgg().copyWith(name: 'Pip');
+      final lastSeen = start.add(const Duration(minutes: 30));
+      final container = startWith(
+        Loaded(Save(pet: saved, lastSeen: lastSeen)),
+      );
+      expect(container.read(petProvider), saved);
+
+      fake.advance(const Duration(minutes: 40));
+      container.read(petProvider.notifier).tick();
+
+      expect(
+        container.read(petProvider),
+        Simulator.advance(saved, lastSeen, fake.now),
+      );
+    });
+
+    test('from an unreadable save has no pet', () {
+      final container = startWith(const Unreadable(FormatException()));
+
+      expect(
+        () => container.read(petProvider),
+        throwsA(
+          isA<ProviderException>().having(
+            (e) => e.exception,
+            'exception',
+            isA<StateError>(),
+          ),
+        ),
+      );
+    });
+  });
+
   testWidgets('ticks on its own as the clock moves', (tester) async {
     // Inside testWidgets the periodic timer runs on the fake async clock.
     final fake = FakeClock(start);
     final container = ProviderContainer.test(
-      overrides: [clockProvider.overrideWithValue(fake.clock)],
+      overrides: [
+        clockProvider.overrideWithValue(fake.clock),
+        ...saveOverrides(),
+      ],
     );
     container.read(petProvider);
 
