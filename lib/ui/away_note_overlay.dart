@@ -71,7 +71,8 @@ class AwayNoteOverlay extends ConsumerWidget {
         l10n.awayNoteSlept,
       ?switch (AwayTopic.of(pet)) {
         AwayTopic.needsMedicine => l10n.awayNoteSick,
-        AwayTopic.needsRest => l10n.awayNoteResting,
+        AwayTopic.needsRest =>
+          pet.asleep ? l10n.awayNoteHealing : l10n.awayNoteResting,
         AwayTopic.lowFullness => l10n.awayNoteHungry,
         AwayTopic.lowEnergy => l10n.awayNoteTired,
         AwayTopic.lowMood => l10n.awayNoteCuddle,

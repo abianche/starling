@@ -123,6 +123,12 @@ void main() {
       ['The medicine is helping. Now it needs some rest.'],
     ),
     (
+      'a sick pet given medicine, already asleep',
+      medicated.copyWith(rest: Rest.night),
+      true,
+      ["It's sleeping soundly.", 'The medicine is helping.'],
+    ),
+    (
       'low Fullness',
       well.copyWith(fullness: 24),
       false,

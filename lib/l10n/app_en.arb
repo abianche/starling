@@ -114,7 +114,11 @@
   },
   "awayNoteResting": "The medicine is helping. Now it needs some rest.",
   "@awayNoteResting": {
-    "description": "Away note: the pet is sick, has had its medicine and gets better by sleeping."
+    "description": "Away note: the pet is sick, has had its medicine and is awake; it gets better by sleeping."
+  },
+  "awayNoteHealing": "The medicine is helping.",
+  "@awayNoteHealing": {
+    "description": "Away note: the pet is sick, has had its medicine and is already asleep, which cures it."
   },
   "awayNoteHungry": "It's getting hungry.",
   "@awayNoteHungry": {
