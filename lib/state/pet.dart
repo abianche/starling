@@ -18,17 +18,24 @@ const Duration petTickInterval = Duration(seconds: 1);
 final petProvider = NotifierProvider<Pet, PetState>(Pet.new);
 
 /// Starts from the loaded save, or a new egg without one. Catches the pet up
-/// to the clock's time ([CatchUp], at most [catchUpCap]) at start, on every
-/// [petTickInterval] and before each player action, applies the actions from
-/// the domain and saves after each of them.
+/// to the clock's time ([CatchUp], at most [catchUpCap]) at start, on resume,
+/// on every [petTickInterval] and before each player action, applies the
+/// actions from the domain and saves after each of them.
 class Pet extends Notifier<PetState> {
   /// The time [state] was last simulated to.
   late DateTime _simulatedTo;
 
+  Timer? _timer;
+
+  /// What happened between the save and this start; null for a new egg.
+  AwaySummary? get awayAtStart => _awayAtStart;
+  AwaySummary? _awayAtStart;
+
   @override
   PetState build() {
     final PetState start;
-    switch (ref.read(loadedSaveProvider)) {
+    final loaded = ref.read(loadedSaveProvider);
+    switch (loaded) {
       case Loaded(:final save):
         start = save.pet;
         _simulatedTo = save.lastSeen;
@@ -38,14 +45,29 @@ class Pet extends Notifier<PetState> {
       case Unreadable(:final error):
         throw StateError('No pet to show: the save is unreadable ($error)');
     }
-    final timer = Timer.periodic(petTickInterval, (_) => tick());
-    ref.onDispose(timer.cancel);
-    return _catchUp(start);
+    _startTicking();
+    ref.onDispose(_stopTicking);
+    final summary = _catchUp(start);
+    _awayAtStart = loaded is Loaded ? summary : null;
+    return summary.after;
   }
 
   /// Moves the pet forward to the clock's time, simulating at most the last
   /// [catchUpCap] of a long gap (a suspended app, a clock moved forward).
-  void tick() => state = _catchUp(state);
+  void tick() => state = _catchUp(state).after;
+
+  /// Stops ticking while the app is hidden, so a tick in the background can't
+  /// use up the time away before [resume] reports it.
+  void pause() => _stopTicking();
+
+  /// Catches up the time since the pet was last simulated, starts ticking
+  /// again and returns what happened.
+  AwaySummary resume() {
+    final summary = _catchUp(state);
+    state = summary.after;
+    _startTicking();
+    return summary;
+  }
 
   /// Brings the pet up to the clock's time and saves it, e.g. when the app
   /// goes to the background.
@@ -78,13 +100,20 @@ class Pet extends Notifier<PetState> {
     _saveInBackground();
   }
 
-  PetState _catchUp(PetState pet) {
+  void _startTicking() {
+    _stopTicking();
+    _timer = Timer.periodic(petTickInterval, (_) => tick());
+  }
+
+  void _stopTicking() => _timer?.cancel();
+
+  AwaySummary _catchUp(PetState pet) {
     final now = _now();
-    final after = CatchUp.run(pet, _simulatedTo, now).after;
+    final summary = CatchUp.run(pet, _simulatedTo, now);
     // Keeps the latest time, so a clock moved back and then forward again
     // doesn't simulate the same minutes twice.
     if (now.isAfter(_simulatedTo)) _simulatedTo = now;
-    return after;
+    return summary;
   }
 
   // A failed save isn't caught here: it reaches the zone's error handler, so
