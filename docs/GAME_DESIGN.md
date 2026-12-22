@@ -127,6 +127,8 @@ Creature rules are pure Dart, with no Flutter imports, so they can be unit teste
 
 **Debug time speed.** The simulator has a hidden multiplier (×1, ×60, ×1440), so a whole four-week life can be tested in minutes.
 
+**Debug panel.** Development builds have a hidden panel, opened with a long press on the need bars. It jumps ahead in time (the pet lives through the jump as time away), sets the needs, coins, rest and health, and lays a new egg. Production builds don't have it.
+
 ## MVP scope and milestones
 
 The first playable version has one creature with a full life from egg to adult, three minigames (Catch, Memory Song and Tug of War) and the full evolution tree: all four lines and all nine adult forms. Bond grows from cuddles and answering needs quickly, so the Gentle line needs no minigame.

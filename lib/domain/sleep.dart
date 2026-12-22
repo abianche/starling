@@ -31,6 +31,26 @@ class SleepSchedule {
     }
     return minute >= fallAsleep || minute < wakeUp;
   }
+
+  /// The first time after [now] the pet falls asleep, in [now]'s time zone.
+  DateTime nextBedtime(DateTime now) => _next(now, fallAsleep);
+
+  /// The first time after [now] the pet wakes up, in [now]'s time zone.
+  DateTime nextWakeUp(DateTime now) => _next(now, wakeUp);
+
+  /// The first time after [now] that is [minute] minutes past midnight.
+  static DateTime _next(DateTime now, int minute) {
+    DateTime on(int day) => now.copyWith(
+      day: day,
+      hour: minute ~/ Duration.minutesPerHour,
+      minute: minute % Duration.minutesPerHour,
+      second: 0,
+      millisecond: 0,
+      microsecond: 0,
+    );
+    final today = on(now.day);
+    return today.isAfter(now) ? today : on(now.day + 1);
+  }
 }
 
 /// The player's sleep actions.

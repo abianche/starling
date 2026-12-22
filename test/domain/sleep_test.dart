@@ -186,4 +186,32 @@ void main() {
       expect(Sleep.wake(after), after);
     });
   });
+
+  group('next bedtime and wake-up', () {
+    const schedule = SleepSchedule.standard;
+
+    test('are later today, or tomorrow once passed', () {
+      final evening = DateTime(2026, 12, 31, 21, 59, 30, 5);
+      expect(schedule.nextBedtime(evening), DateTime(2026, 12, 31, 22));
+      expect(schedule.nextWakeUp(evening), DateTime(2027, 1, 1, 7));
+      expect(
+        schedule.nextWakeUp(DateTime(2026, 12, 31, 3)),
+        DateTime(2026, 12, 31, 7),
+      );
+    });
+
+    test('are a day later at the very time', () {
+      expect(
+        schedule.nextBedtime(DateTime(2026, 12, 20, 22)),
+        DateTime(2026, 12, 21, 22),
+      );
+    });
+
+    test('keep UTC', () {
+      expect(
+        schedule.nextWakeUp(DateTime.utc(2026, 12, 20, 12)),
+        DateTime.utc(2026, 12, 21, 7),
+      );
+    });
+  });
 }

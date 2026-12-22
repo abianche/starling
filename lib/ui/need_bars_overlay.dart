@@ -62,7 +62,8 @@ class NeedBar extends StatelessWidget {
         Need.hygiene => 'drop',
       }}.png';
 
-  static String _label(AppLocalizations l10n, Need need) => switch (need) {
+  /// The name of [need].
+  static String labelOf(AppLocalizations l10n, Need need) => switch (need) {
     Need.fullness => l10n.needFullness,
     Need.energy => l10n.needEnergy,
     Need.mood => l10n.needMood,
@@ -72,7 +73,7 @@ class NeedBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final label = _label(l10n, need);
+    final label = labelOf(l10n, need);
     return Semantics(
       container: true,
       label: isLow

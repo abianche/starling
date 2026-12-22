@@ -1,6 +1,6 @@
 # UI
 
-The Flutter overlays shown over the Flame game (the need bars, the coin balance, the care buttons and the away note), and the screen shown instead of the game when the save can't be read. They are the only code that produces text, read the pet from its provider and forward the player's actions to it. They share one pixel-art theme so they look like part of the game.
+The Flutter overlays shown over the Flame game (the need bars, the coin balance, the care buttons, the away note and the development-only debug panel), and the screen shown instead of the game when the save can't be read. They are the only code that produces text, read the pet from its provider and forward the player's actions to it. They share one pixel-art theme so they look like part of the game.
 
 ## Flows
 
@@ -9,6 +9,7 @@ The Flutter overlays shown over the Flame game (the need bars, the coin balance,
 - Unreadable save: a panel on the game grid says the save can't be opened, is kept untouched, and suggests updating the game. Its text wraps, being a message rather than a label.
 - Away note: after 30 minutes or more away, a centred panel over the dimmed room welcomes the player back, says if the pet slept, and names the one thing that matters most: sickness, else the lowest low need, else that it's well. A pet still asleep gets no line about needs, because it can only be given medicine then. The text follows the pet as it is now, so a note left open stays true. The room takes no taps until OK closes the note.
 - Care buttons: the coin balance on a small panel, then the care buttons in rows that wrap. A button whose action can't happen is shown dimmed and reads as disabled to screen readers (see GAME_DESIGN › Care buttons for when). A held button sinks one pixel. Its tap area reaches at least 48 logical pixels each way around the frame, so rows of buttons sit further apart on lower-scale screens.
+- Debug panel: in the development flavor only, a long press on the need bars opens a scrolling panel over the dimmed room, with time jumps, a draggable bar per need, coins, rest, health and a new egg. The button of the current rest or health is dimmed. The away note shows over it after a jump.
 
 ## Rules and edge cases
 

@@ -1,6 +1,6 @@
 # State
 
-The Riverpod providers shared by the Flame game and the overlays. Today they hold the pet, kept moving with the clock and saved after each change the player makes, the away note waiting to be shown, the clock itself, the save repository and what loading the save found at start. They call the rules in `lib/domain/` and decide none of their own.
+The Riverpod providers shared by the Flame game and the overlays. Today they hold the pet, kept moving with the clock and saved after each change the player makes, the away note waiting to be shown, the clock itself, the debug tools, the build's flavor, the save repository and what loading the save found at start. They call the rules in `lib/domain/` and decide none of their own.
 
 ## Flows
 
@@ -10,6 +10,7 @@ The Riverpod providers shared by the Flame game and the overlays. Today they hol
 - Hidden and shown again: ticking stops when the app is hidden. When it's shown again, just before `resumed`, the pet catches up the whole time away and ticking restarts.
 - Away note: a start from a save or a return after 30 minutes or more keeps the catch-up's summary for the note until the player dismisses it. A shorter absence leaves a note that is still open as it is; a longer one replaces it.
 - Background: when the app goes to `paused`, the pet is caught up to the clock's time and saved. Ticks alone don't save.
+- Debug tools (development flavor only): a time jump ticks the pet, moves the clock's offset ahead and then acts like a return to the app, so the pet catches up, the away note shows from 30 minutes, and the pet is saved. Setting the state brings the pet up to date, edits it through `DebugEdit` and saves. A new egg clears the offset and any note, and starts at the device's time.
 
 ## Rules and edge cases
 
@@ -17,7 +18,8 @@ The Riverpod providers shared by the Flame game and the overlays. Today they hol
 - A clock moved backwards adds no time: the pet waits until the clock passes the latest time it was simulated to, so no minute counts twice. Actions in the meantime happen at that latest time.
 - The save repository and the load result have no default: `main` provides them, and tests override them with a fake repository, so no code path can start a new pet by accident.
 - A failed save isn't swallowed: it reaches the app's error handler.
-- The clock provider is the only place that reads the device clock. Tests override it with a fake clock and move the pet with an explicit tick, or with the periodic timer inside `testWidgets`, where timers run on fake time.
+- The clock provider gives the device clock plus the debug offset, which is always zero outside the development flavor. Only `clock.dart` reads the device clock. In the development flavor, a save with `lastSeen` in the future starts the offset there, so the pet keeps ageing after a jump and a restart; real time spent closed is then absorbed until the device passes `lastSeen`.
+- Tests override the clock provider (or the device clock, to test the offset) with a fake clock and move the pet with an explicit tick, or with the periodic timer inside `testWidgets`, where timers run on fake time.
 
 ## Why
 
