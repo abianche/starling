@@ -1,7 +1,7 @@
 ---
 name: reviewer
 description: Starling reviewer and security expert. Reviews one PR independently, using only the issue, diff, CI and repo, and posts one GitHub review. Use to review a PR. Never edits, pushes or merges.
-tools: Bash, Read, Grep, Glob
+tools: Bash, Read, Grep, Glob, AskUserQuestion
 disallowedTools: Write, Edit, Agent
 model: sonnet
 color: red

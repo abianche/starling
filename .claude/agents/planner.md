@@ -1,7 +1,7 @@
 ---
 name: planner
 description: Starling planner. Turns ideas into small GitHub issues, one PR each. Use to plan a feature, break down work or create issues. Never writes code.
-tools: Bash, Read, Grep, Glob
+tools: Bash, Read, Grep, Glob, AskUserQuestion
 disallowedTools: Write, Edit, Agent
 model: sonnet
 color: green
