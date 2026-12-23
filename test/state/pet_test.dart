@@ -131,7 +131,14 @@ void main() {
       fake.advance(const Duration(minutes: 60));
 
       notifier().care(CareAction.meal);
-      expect(repository.saves.last, Save(pet: pet(), lastSeen: fake.now));
+      expect(
+        repository.saves.last,
+        Save(
+          pet: pet(),
+          lastSeen: fake.now,
+          reminders: ReminderChoice.notAsked,
+        ),
+      );
 
       notifier().startNap();
       expect(repository.saves.last.pet.rest, Rest.napping);
@@ -162,6 +169,7 @@ void main() {
         Save(
           pet: Simulator.advance(PetState.newEgg(), start, fake.now),
           lastSeen: fake.now,
+          reminders: ReminderChoice.notAsked,
         ),
       );
     });
@@ -180,7 +188,13 @@ void main() {
       final lastSeen = start.subtract(const Duration(hours: 2));
 
       final container = startWith(
-        Loaded(Save(pet: saved, lastSeen: lastSeen)),
+        Loaded(
+          Save(
+            pet: saved,
+            lastSeen: lastSeen,
+            reminders: ReminderChoice.notAsked,
+          ),
+        ),
       );
 
       expect(
@@ -194,7 +208,13 @@ void main() {
       final saved = PetState.newEgg().copyWith(name: 'Pip');
       final lastSeen = start.add(const Duration(minutes: 30));
       final container = startWith(
-        Loaded(Save(pet: saved, lastSeen: lastSeen)),
+        Loaded(
+          Save(
+            pet: saved,
+            lastSeen: lastSeen,
+            reminders: ReminderChoice.notAsked,
+          ),
+        ),
       );
       expect(container.read(petProvider), saved);
 

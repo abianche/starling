@@ -1,0 +1,216 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:starling/data/save.dart';
+import 'package:starling/domain/care.dart';
+import 'package:starling/domain/pet_state.dart';
+import 'package:starling/state/away_note.dart';
+import 'package:starling/state/clock.dart';
+import 'package:starling/state/debug_tools.dart';
+import 'package:starling/state/flavor.dart';
+import 'package:starling/state/pet.dart';
+import 'package:starling/state/reminder_offer.dart';
+
+import '../data/fake_save_repository.dart';
+import '../services/fake_notifications.dart';
+import 'fake_clock.dart';
+
+void main() {
+  final noon = DateTime(2026, 12, 20, 12);
+  late FakeClock device;
+  late FakeSaveRepository repository;
+  late FakeNotifications notifications;
+
+  setUp(() {
+    device = FakeClock(noon);
+    repository = FakeSaveRepository();
+    notifications = FakeNotifications();
+  });
+
+  /// Starts from a save made [ago] with [choice], or a new game without one.
+  ProviderContainer start({
+    ReminderChoice? choice,
+    PetState? pet,
+    Duration ago = Duration.zero,
+    String flavor = 'production',
+  }) {
+    final container = ProviderContainer.test(
+      overrides: [
+        flavorProvider.overrideWithValue(flavor),
+        deviceClockProvider.overrideWithValue(device.clock),
+        ...reminderOverrides(notifications),
+        ...saveOverrides(
+          repository: repository,
+          loaded: choice == null
+              ? const NoSave()
+              : Loaded(
+                  Save(
+                    pet: pet ?? PetState.newEgg(),
+                    lastSeen: noon.subtract(ago),
+                    reminders: choice,
+                  ),
+                ),
+        ),
+      ],
+    );
+    container.listen(petProvider, (_, _) {});
+    container.listen(reminderOfferProvider, (_, _) {});
+    return container;
+  }
+
+  Pet pet(ProviderContainer container) => container.read(petProvider.notifier);
+
+  group('scheduling', () {
+    final hungry = PetState.newEgg().copyWith(fullness: 21);
+
+    test('a save schedules the next need', () async {
+      final container = start(choice: ReminderChoice.accepted, pet: hungry);
+
+      await pet(container).save();
+      await pumpEventQueue();
+
+      expect(notifications.scheduled, [
+        (
+          message: 'Your pet is getting hungry.',
+          at: noon.add(const Duration(minutes: 24)),
+        ),
+      ]);
+    });
+
+    test('two saves at once leave one, for the pet as it is now', () async {
+      final container = start(choice: ReminderChoice.accepted, pet: hungry);
+
+      pet(container).care(CareAction.snack);
+      pet(container).care(CareAction.snack);
+      await pumpEventQueue();
+
+      expect(repository.saves, hasLength(2));
+      expect(notifications.cancels, 2);
+      // 51 to 19 is 32 drops of 12 minutes.
+      expect(notifications.scheduled, [
+        (
+          message: 'Your pet is getting hungry.',
+          at: noon.add(const Duration(minutes: 32 * 12)),
+        ),
+      ]);
+    });
+
+    for (final choice in [ReminderChoice.notAsked, ReminderChoice.declined]) {
+      test('nothing is scheduled when ${choice.name}', () async {
+        final container = start(choice: choice, pet: hungry);
+
+        await pet(container).save();
+        await pumpEventQueue();
+
+        expect(notifications.scheduled, isEmpty);
+        expect(repository.saves.single.reminders, choice);
+      });
+    }
+
+    test('after a debug jump it comes at the device\'s time', () async {
+      final container = start(
+        choice: ReminderChoice.accepted,
+        pet: hungry,
+        flavor: 'development',
+      );
+
+      container.read(debugToolsProvider).jump(const Duration(minutes: 10));
+      await pumpEventQueue();
+
+      expect(
+        notifications.scheduled.single.at,
+        noon.add(const Duration(minutes: 14)),
+      );
+    });
+  });
+
+  group('the offer', () {
+    bool offered(ProviderContainer container) =>
+        container.read(reminderOfferProvider);
+
+    void comeBack(ProviderContainer container, Duration away) {
+      pet(container).pause();
+      device.advance(away);
+      container.read(awayNoteProvider.notifier).resume();
+    }
+
+    test('isn\'t made on first launch or after a short absence', () {
+      final container = start();
+      expect(offered(container), isFalse);
+
+      comeBack(container, const Duration(minutes: 10));
+      expect(offered(container), isFalse);
+      expect(notifications.permissionRequests, 0);
+    });
+
+    test('is made once the first away note is closed', () {
+      final container = start();
+      comeBack(container, const Duration(hours: 2));
+      expect(offered(container), isFalse);
+
+      container.read(awayNoteProvider.notifier).dismiss();
+
+      expect(offered(container), isTrue);
+      expect(notifications.permissionRequests, 0);
+    });
+
+    test('is made after a start from an older save', () {
+      final container = start(
+        choice: ReminderChoice.notAsked,
+        ago: const Duration(hours: 2),
+      );
+      container.read(awayNoteProvider.notifier).dismiss();
+
+      expect(offered(container), isTrue);
+    });
+
+    test('a yes asks for permission, is saved and schedules', () async {
+      final container = start();
+      comeBack(container, const Duration(hours: 2));
+      container.read(awayNoteProvider.notifier).dismiss();
+
+      await container.read(reminderOfferProvider.notifier).accept();
+      await pumpEventQueue();
+
+      expect(offered(container), isFalse);
+      expect(notifications.permissionRequests, 1);
+      expect(repository.saves.last.reminders, ReminderChoice.accepted);
+      expect(notifications.scheduled, hasLength(1));
+    });
+
+    test('a no is saved, asks for nothing and isn\'t repeated', () async {
+      final container = start();
+      comeBack(container, const Duration(hours: 2));
+      container.read(awayNoteProvider.notifier).dismiss();
+
+      await container.read(reminderOfferProvider.notifier).decline();
+      expect(offered(container), isFalse);
+      expect(repository.saves.last.reminders, ReminderChoice.declined);
+
+      comeBack(container, const Duration(hours: 2));
+      container.read(awayNoteProvider.notifier).dismiss();
+      expect(offered(container), isFalse);
+      expect(notifications.permissionRequests, 0);
+      expect(notifications.scheduled, isEmpty);
+    });
+
+    test('isn\'t made where notifications can\'t be scheduled', () {
+      notifications = FakeNotifications(supported: false);
+      final container = start();
+      comeBack(container, const Duration(hours: 2));
+      container.read(awayNoteProvider.notifier).dismiss();
+
+      expect(offered(container), isFalse);
+    });
+
+    test('a new egg keeps the answer', () async {
+      final container = start(
+        choice: ReminderChoice.declined,
+        flavor: 'development',
+      );
+
+      container.read(debugToolsProvider).reset();
+
+      expect(repository.saves.last.reminders, ReminderChoice.declined);
+    });
+  });
+}

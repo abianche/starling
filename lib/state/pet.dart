@@ -8,6 +8,7 @@ import '../domain/catch_up.dart';
 import '../domain/pet_state.dart';
 import '../domain/sleep.dart';
 import 'clock.dart';
+import 'reminders.dart';
 import 'save.dart';
 
 /// How often the pet is moved forward to the clock's time.
@@ -20,7 +21,8 @@ final petProvider = NotifierProvider<Pet, PetState>(Pet.new);
 /// Starts from the loaded save, or a new egg without one. Catches the pet up
 /// to the clock's time ([CatchUp], at most [catchUpCap]) at start, on resume,
 /// on every [petTickInterval] and before each player action, applies the
-/// actions from the domain and saves after each of them.
+/// actions from the domain and saves after each of them. Every save also
+/// reschedules the reminder ([ReminderScheduler]).
 class Pet extends Notifier<PetState> {
   /// The time [state] was last simulated to.
   late DateTime _simulatedTo;
@@ -136,9 +138,19 @@ class Pet extends Notifier<PetState> {
   // it is reported rather than lost.
   void _saveInBackground() => unawaited(_write());
 
-  Future<void> _write() => ref
-      .read(saveRepositoryProvider)
-      .save(Save(pet: state, lastSeen: _simulatedTo));
+  Future<void> _write() {
+    // On its own, so a reminder that can't be set never looks like a lost save.
+    unawaited(ref.read(reminderSchedulerProvider).update(state, _simulatedTo));
+    return ref
+        .read(saveRepositoryProvider)
+        .save(
+          Save(
+            pet: state,
+            lastSeen: _simulatedTo,
+            reminders: ref.read(reminderChoiceProvider),
+          ),
+        );
+  }
 
   DateTime _now() => ref.read(clockProvider)();
 }

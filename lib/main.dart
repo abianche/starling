@@ -10,14 +10,18 @@ import 'data/save.dart';
 import 'data/save_repository.dart';
 import 'game/starling_game.dart';
 import 'l10n/app_localizations.dart';
+import 'services/local_notifications.dart';
 import 'state/away_note.dart';
 import 'state/flavor.dart';
 import 'state/pet.dart';
+import 'state/reminders.dart';
 import 'state/save.dart';
 import 'ui/away_note_overlay.dart';
 import 'ui/care_buttons_overlay.dart';
 import 'ui/debug_panel_overlay.dart';
 import 'ui/need_bars_overlay.dart';
+import 'ui/reminder_offer_overlay.dart';
+import 'ui/reminder_text.dart';
 import 'ui/unreadable_save_screen.dart';
 
 Future<void> main() async {
@@ -30,6 +34,12 @@ Future<void> main() async {
       overrides: [
         saveRepositoryProvider.overrideWithValue(repository),
         loadedSaveProvider.overrideWithValue(loaded),
+        notificationsProvider.overrideWith(
+          (ref) => LocalNotifications(
+            development: ref.watch(flavorProvider) == 'development',
+          ),
+        ),
+        reminderTextProvider.overrideWithValue(reminderText),
       ],
       child: const MainApp(),
     ),
@@ -108,12 +118,14 @@ class _GameState extends ConsumerState<_Game> {
         Overlays.careButtons: (context, game) => const CareButtonsOverlay(),
         if (debugTools)
           Overlays.debugPanel: (context, game) => const DebugPanelOverlay(),
+        Overlays.reminderOffer: (context, game) => const ReminderOfferOverlay(),
         Overlays.awayNote: (context, game) => const AwayNoteOverlay(),
       },
       initialActiveOverlays: [
         Overlays.needBars,
         Overlays.careButtons,
         if (debugTools) Overlays.debugPanel,
+        Overlays.reminderOffer,
         // Last, so it shows over the debug panel after a jump.
         Overlays.awayNote,
       ],

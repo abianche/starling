@@ -17,11 +17,13 @@ import 'package:starling/ui/debug_panel_overlay.dart';
 import 'package:starling/ui/need_bars_overlay.dart';
 import 'package:starling/ui/unreadable_save_screen.dart';
 
+import 'services/fake_notifications.dart';
 import 'state/fake_clock.dart';
 
 void main() {
   late FakeClock fake;
   late FakeSaveRepository repository;
+  late FakeNotifications notifications;
 
   setUp(() {
     fake = FakeClock(DateTime(2026, 12, 20, 12));
@@ -32,7 +34,9 @@ void main() {
     WidgetTester tester, {
     LoadResult loaded = const NoSave(),
     String flavor = 'production',
+    bool reminders = false,
   }) async {
+    notifications = FakeNotifications(supported: reminders);
     late StarlingGame game;
     // Flame loads on real async work, so run it outside the fake clock.
     await tester.runAsync(() async {
@@ -42,6 +46,7 @@ void main() {
             flavorProvider.overrideWithValue(flavor),
             deviceClockProvider.overrideWithValue(fake.clock),
             ...saveOverrides(repository: repository, loaded: loaded),
+            ...reminderOverrides(notifications),
           ],
           child: const MainApp(),
         ),
@@ -129,7 +134,11 @@ void main() {
 
     expect(
       repository.saves.single,
-      Save(pet: game.ref.read(petProvider), lastSeen: fake.now),
+      Save(
+        pet: game.ref.read(petProvider),
+        lastSeen: fake.now,
+        reminders: ReminderChoice.notAsked,
+      ),
     );
   });
 
@@ -190,6 +199,34 @@ void main() {
       expect(game.ref.read(petProvider).fullness, 100);
     });
 
+    for (final (answer, choice, requests) in [
+      ('Yes, please', ReminderChoice.accepted, 1),
+      ('No, thanks', ReminderChoice.declined, 0),
+    ]) {
+      testWidgets('closing the first one offers reminders; "$answer" is '
+          'remembered', (tester) async {
+        await pumpApp(tester, reminders: true);
+        await leaveFor(tester, const Duration(hours: 2));
+        expect(find.text(answer), findsNothing);
+
+        await tester.tap(find.text('OK'));
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(notifications.permissionRequests, 0);
+        await tester.tap(find.text(answer));
+        await tester.pump(const Duration(milliseconds: 100));
+
+        expect(find.text(answer), findsNothing);
+        expect(notifications.permissionRequests, requests);
+        expect(notifications.scheduled, hasLength(requests));
+        expect(repository.saves.last.reminders, choice);
+
+        await leaveFor(tester, const Duration(hours: 2));
+        await tester.tap(find.text('OK'));
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(find.text(answer), findsNothing);
+      });
+    }
+
     testWidgets('starting from a save 2 hours old shows it', (tester) async {
       await pumpApp(
         tester,
@@ -197,6 +234,7 @@ void main() {
           Save(
             pet: PetState.newEgg(),
             lastSeen: fake.now.subtract(const Duration(hours: 2)),
+            reminders: ReminderChoice.notAsked,
           ),
         ),
       );
