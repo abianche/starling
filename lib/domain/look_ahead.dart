@@ -33,6 +33,8 @@ abstract final class LookAhead {
   /// [reminderMark]; the first in [Need] order if two do in the same minute.
   ///
   /// A need already below the mark is skipped: the player has just seen it.
+  /// So is Energy dropping as the pet falls asleep for the night, which fills
+  /// it up again before the player could help.
   /// Null if nothing drops below it within [catchUpCap], the longest absence
   /// the game plays out.
   static UpcomingNeed? nextNeed(
@@ -50,12 +52,14 @@ abstract final class LookAhead {
         isUtc: now.isUtc,
       );
       final after = Simulator.advance(before, time, minute, schedule: schedule);
+      final night = schedule.isNight(minute);
       for (final need in Need.values) {
+        if (night && need == Need.energy) continue;
         if (before.valueOf(need) >= reminderMark &&
             after.valueOf(need) < reminderMark) {
           return UpcomingNeed(
             need: need,
-            at: schedule.isNight(minute) ? schedule.nextWakeUp(minute) : minute,
+            at: night ? schedule.nextWakeUp(minute) : minute,
           );
         }
       }

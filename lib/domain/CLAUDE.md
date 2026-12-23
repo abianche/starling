@@ -30,7 +30,7 @@ The pure Dart rules of the pet, with no Flutter or Flame. It holds the pet's sta
 - A need answered once stays unmarked until it climbs back to 30 and drops again, so one drop pays once. A need back at 30 or above, even through sleep, loses its mark without paying. Time passing never gives Bond.
 - Coins are a whole number of 0 or more with no upper limit; a negative balance is clamped to 0 when a state is built. A negative earn or spend amount is a bug and throws.
 - Care quality rounds down, so 59.9% stays below a 60% threshold. A stage with no minutes yet is at 100%. A need at exactly 25 is not above it.
-- The look-ahead skips a need already below 20 and finds nothing when no other need gets there, since Energy fills up again at night. Two needs dropping in the same minute give the first in the usual order.
+- The look-ahead skips a need already below 20, and Energy dropping below it at bedtime, because sleep fills it up before 07:00. It finds nothing when no other need gets there, since Energy fills up again at night. Two needs dropping in the same minute give the first in the usual order.
 - Life stages run Egg, Hatchling, Fledgling, Juvenile, Adult. The name and the hatch time are empty while the pet is an egg and, once set, are never cleared.
 
 ## Why

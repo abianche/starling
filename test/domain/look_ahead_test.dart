@@ -81,6 +81,24 @@ void main() {
     );
   });
 
+  test('Energy crossing 20 at bedtime is skipped for the next need', () {
+    final before = DateTime(2026, 12, 20, 21, 59);
+    final pet = well.copyWith(
+      energy: 20,
+      fullness: 20,
+      decay: const DecayProgress(energy: 14 * 4),
+    );
+    expect(
+      Simulator.advance(pet, before, DateTime(2026, 12, 20, 22)).energy,
+      19,
+    );
+
+    expect(
+      LookAhead.nextNeed(pet, before),
+      UpcomingNeed(need: Need.fullness, at: DateTime(2026, 12, 21, 7)),
+    );
+  });
+
   test('a need crossing 20 before midnight waits for the next morning', () {
     final evening = DateTime(2026, 12, 20, 22, 30);
     final pet = well.copyWith(fullness: 20, rest: Rest.night);
