@@ -1,6 +1,6 @@
 # State
 
-The Riverpod providers shared by the Flame game and the overlays. Today they hold the pet, kept moving with the clock and saved after each change the player makes, the away note waiting to be shown, the clock itself, the debug tools, the build's flavor, the save repository and what loading the save found at start. They call the rules in `lib/domain/` and decide none of their own.
+The Riverpod providers shared by the Flame game and the overlays. Today they hold the pet, kept moving with the clock and saved after each change the player makes, the away note waiting to be shown, the player's answer about reminders and the scheduled reminder, the clock itself, the debug tools, the build's flavor, the save repository and what loading the save found at start. They call the rules in `lib/domain/` and decide none of their own.
 
 ## Flows
 
@@ -10,6 +10,8 @@ The Riverpod providers shared by the Flame game and the overlays. Today they hol
 - Hidden and shown again: ticking stops when the app is hidden. When it's shown again, just before `resumed`, the pet catches up the whole time away and ticking restarts.
 - Away note: a start from a save or a return after 30 minutes or more keeps the catch-up's summary for the note until the player dismisses it. A shorter absence leaves a note that is still open as it is; a longer one replaces it.
 - Background: when the app goes to `paused`, the pet is caught up to the clock's time and saved. Ticks alone don't save.
+- Reminder: when the player has said yes, every save looks ahead for the next need to drop below 20 and replaces the one scheduled notification with it. With no such need, the old one is just cancelled.
+- Reminder offer: closing the first away note offers reminders, once. The answer is saved; a yes then opens the system's permission prompt and schedules. Closing the app without answering asks again after the next away note.
 - Debug tools (development flavor only): a time jump ticks the pet, moves the clock's offset ahead and then acts like a return to the app, so the pet catches up, the away note shows from 30 minutes, and the pet is saved. Setting the state brings the pet up to date, edits it through `DebugEdit` and saves. A new egg clears the offset and any note, and starts at the device's time.
 
 ## Rules and edge cases
@@ -17,6 +19,9 @@ The Riverpod providers shared by the Flame game and the overlays. Today they hol
 - The pet provider is the single source of truth for the pet; widgets and components only read it and call its actions.
 - A clock moved backwards adds no time: the pet waits until the clock passes the latest time it was simulated to, so no minute counts twice. Actions in the meantime happen at that latest time.
 - The save repository and the load result have no default: `main` provides them, and tests override them with a fake repository, so no code path can start a new pet by accident.
+- Reminder updates run one at a time, so two quick saves leave one notification. A failed update doesn't fail the save; it reaches the app's error handler.
+- The reminder's time is given in the device's time, without the debug offset. Its text comes from `lib/ui/`, provided by `main`.
+- The reminders answer belongs to the player, not the pet: a new egg keeps it. Reminders aren't offered where the platform can't schedule them.
 - A failed save isn't swallowed: it reaches the app's error handler.
 - The clock provider gives the device clock plus the debug offset, which is always zero outside the development flavor. Only `clock.dart` reads the device clock. In the development flavor, a save with `lastSeen` in the future starts the offset there, so the pet keeps ageing after a jump and a restart; real time spent closed is then absorbed until the device passes `lastSeen`.
 - Tests override the clock provider (or the device clock, to test the offset) with a fake clock and move the pet with an explicit tick, or with the periodic timer inside `testWidgets`, where timers run on fake time.
@@ -25,9 +30,11 @@ The Riverpod providers shared by the Flame game and the overlays. Today they hol
 
 - Ticking every second, rather than every minute, keeps the pet within a second of the minute boundary that changes it; a tick that crosses no boundary leaves the same state, so nothing rebuilds.
 - Ticks stop while hidden because the system may let a few run in the background, and each would use up time away that the note is meant to report.
+- The answer is saved before the permission prompt, so it's kept if the app closes there, and the pet is saved again after it, because Apple platforms drop a notification scheduled without permission.
 - Catching up before each action means the action lands on the pet as it is now, not as it was at the last tick.
 
 ## Related
 
 - [Domain](../domain/CLAUDE.md): the rules these providers run.
+- [Services](../services/CLAUDE.md): the notifications the reminder is scheduled with.
 - [Game](../game/CLAUDE.md): reads the providers from Flame components.

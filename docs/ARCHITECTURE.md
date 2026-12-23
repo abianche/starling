@@ -10,6 +10,7 @@ Starling is offline first: the pet lives on the device, with no accounts, server
 - **Game engine:** Flame for the pet's room, sprite animations and minigames
 - **State management:** Riverpod (`flutter_riverpod`), hand-written providers without code generation; `flame_riverpod` lets Flame components read them
 - **Save storage:** one JSON file in the app support directory from `path_provider` (see Saving)
+- **Notifications:** `flutter_local_notifications`, with `timezone` for its scheduling API (see Notifications)
 - **Not decided yet:** audio, chosen in its own issue and logged in [DECISIONS.md](DECISIONS.md).
 
 ## Folder structure
@@ -37,7 +38,8 @@ Each area with real logic gets a `CLAUDE.md` with its flows, rules and reasons, 
 - [lib/data](../lib/data/CLAUDE.md): the save file, its format versions and migrations.
 - [lib/domain](../lib/domain/CLAUDE.md): the pure Dart pet state and game rules.
 - [lib/game](../lib/game/CLAUDE.md): the Flame game, its pixel-perfect camera and scene routes.
-- [lib/state](../lib/state/CLAUDE.md): the Riverpod providers for the pet, its save, the away note and the clock.
+- [lib/services](../lib/services/CLAUDE.md): the local notifications.
+- [lib/state](../lib/state/CLAUDE.md): the Riverpod providers for the pet, its save, the away note, the reminder and the clock.
 - [lib/ui](../lib/ui/CLAUDE.md): the overlays and their shared pixel-art theme.
 
 ## Code rules
@@ -79,7 +81,7 @@ Who owns what:
 
 ## Saving
 
-- `SaveRepository` stores the pet state as versioned JSON together with `lastSeen`. It saves after every action and when the app goes to the background (`AppLifecycleState.paused`).
+- `SaveRepository` stores the pet state as versioned JSON together with `lastSeen` and the player's answer about reminders. It saves after every action and when the app goes to the background (`AppLifecycleState.paused`).
 - The save is one file, `save.json`, in the app support directory (`getApplicationSupportDirectory()` from `path_provider`). Each flavor has its own app identity on every platform (app ID, bundle ID, GTK application ID, Windows product name), so development and production never share a save.
 - Saving is atomic: write `save.json.tmp`, flush it to disk, then rename it over `save.json`. A crash at any point leaves either the old save or the new one, never half a file.
 - The save is loaded before the app runs. A save that can't be read (damaged, or from a newer format version) is kept untouched: the game doesn't start and a screen says the save is safe, so nothing ever writes over it.
@@ -95,8 +97,18 @@ Who owns what:
 
 ## Notifications
 
-- After each save, the simulator runs ahead to find when a need will drop below 20, and one local notification is scheduled for that moment.
+- After each save, if the player wants reminders, the simulator runs ahead to find when a need will next drop below 20, and one local notification is scheduled for that moment, replacing the previous one. A moment in the night moves to wake-up time.
+- An in-game panel offers reminders once, when the player closes their first away note, never on first launch. Only a yes opens the system's permission prompt. The answer is kept in the save, and a no is final until there is a settings screen.
+- The text uses the pet's name, or "Your pet" while it has none.
 - Notifications are gentle and never guilt-trip ("Starling is getting hungry", not "Starling is suffering").
+
+| Platform | Reminders | Permission prompt | While the game is open |
+|---|---|---|---|
+| Android | Yes, possibly some minutes late (inexact alarms); kept across a reboot | Android 13 and later | Shown |
+| iOS | Yes | Yes | Not shown |
+| macOS | Yes | Yes | Not shown |
+| Windows | Yes | None | Shown |
+| Linux | No: it can't schedule notifications, so the game never offers them | – | – |
 
 ## Privacy
 

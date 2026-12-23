@@ -1,6 +1,6 @@
 # Domain
 
-The pure Dart rules of the pet, with no Flutter or Flame. It holds the pet's state (its name, the four needs, the four growth stats, its life stage, when it hatched, whether it is awake, napping or asleep for the night, whether it is sick, and its coins), the `Simulator` that moves it through time, the offline catch-up (`CatchUp`), what the away note talks about (`AwayTopic`), the sleep rules (`SleepSchedule`, `Sleep`), the care actions (`Care`), the Bond rules (`Bond`), care quality (`CareQuality`), sickness (`Sickness`), the coins wallet (`Wallet`) and the debug panel's edits (`DebugEdit`).
+The pure Dart rules of the pet, with no Flutter or Flame. It holds the pet's state (its name, the four needs, the four growth stats, its life stage, when it hatched, whether it is awake, napping or asleep for the night, whether it is sick, and its coins), the `Simulator` that moves it through time, the offline catch-up (`CatchUp`), what the away note talks about (`AwayTopic`), when a need will next want the player (`LookAhead`), the sleep rules (`SleepSchedule`, `Sleep`), the care actions (`Care`), the Bond rules (`Bond`), care quality (`CareQuality`), sickness (`Sickness`), the coins wallet (`Wallet`) and the debug panel's edits (`DebugEdit`).
 
 ## Flows
 
@@ -16,6 +16,7 @@ The pure Dart rules of the pet, with no Flutter or Flame. It holds the pet's sta
 - Sickness: each simulator step counts, for a well pet, the unbroken minutes each need has been at 0 and Hygiene below 15 when the minute started (`SicknessProgress`). A need at 0 for 3 hours, or Hygiene below 15 for 6, makes it sick. Medicine (`Care.apply` with `CareAction.medicine`) costs 15 coins, or nothing with fewer than 15; after it, each minute that starts asleep (nap or night) counts, and 60 in total cure the pet and empty the counts.
 - Catch-up: `CatchUp.run(state, lastSeen, now, schedule:)` simulates the gap up to `now`, at most its last 48 hours, and returns an `AwaySummary`: real and simulated time away, the pet before and after, and whether it slept (napped or night) or got sick. An absence of 30 minutes or more deserves the away note.
 - Away note: `AwayTopic.of(pet)` picks the one thing that matters most: sickness (medicine, or rest once given), else the lowest need below 25, else that the pet is well. A sleeping pet that isn't sick has no topic, because its needs can't be cared for until it wakes. The text is built in `lib/ui/`.
+- Look-ahead: `LookAhead.nextNeed(pet, now, schedule:)` simulates up to 48 hours ahead to the first minute a need drops below 20, and returns the need and when to remind the player: that minute, or 07:00 if the pet is asleep for the night then.
 - Debug: `DebugEdit` sets a need, the rest or the health directly, keeping the low-need marks and sickness counts in step and giving no Bond. `SleepSchedule.nextBedtime` and `nextWakeUp` give the times the debug panel jumps to.
 - Change: rules never edit a pet; they build a new state from the old one with the changed values.
 
@@ -29,6 +30,7 @@ The pure Dart rules of the pet, with no Flutter or Flame. It holds the pet's sta
 - A need answered once stays unmarked until it climbs back to 30 and drops again, so one drop pays once. A need back at 30 or above, even through sleep, loses its mark without paying. Time passing never gives Bond.
 - Coins are a whole number of 0 or more with no upper limit; a negative balance is clamped to 0 when a state is built. A negative earn or spend amount is a bug and throws.
 - Care quality rounds down, so 59.9% stays below a 60% threshold. A stage with no minutes yet is at 100%. A need at exactly 25 is not above it.
+- The look-ahead skips a need already below 20 and finds nothing when no other need gets there, since Energy fills up again at night. Two needs dropping in the same minute give the first in the usual order.
 - Life stages run Egg, Hatchling, Fledgling, Juvenile, Adult. The name and the hatch time are empty while the pet is an egg and, once set, are never cleared.
 
 ## Why
