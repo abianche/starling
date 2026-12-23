@@ -60,6 +60,7 @@ abstract final class SaveCodec {
       'minutes': pet.careQuality.minutes,
       'wellMinutes': pet.careQuality.wellMinutes,
     },
+    'juvenileCareQuality': pet.juvenileCareQuality,
     'sickness': {
       'zeroMinutes': {
         for (final MapEntry(:key, :value) in pet.sickness.zeroMinutes.entries)
@@ -111,6 +112,7 @@ abstract final class SaveCodec {
         minutes: care['minutes'] as int,
         wellMinutes: care['wellMinutes'] as int,
       ),
+      juvenileCareQuality: json['juvenileCareQuality'] as int?,
       sickness: SicknessProgress(
         zeroMinutes: {
           for (final MapEntry(:key, :value) in _map(
