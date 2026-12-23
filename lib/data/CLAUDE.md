@@ -10,7 +10,7 @@ The only code that touches storage. `SaveRepository` keeps the player's one pet 
 
 ## Rules and edge cases
 
-- The format version is 2. Version 1 had no answer about reminders; its saves load as not asked yet. Each format change bumps it by one and adds a migration step to the ordered list; a released version is never edited. The tests load one fixture per version, each checked to come back with its name, stage and stats.
+- The format version is 3. Version 1 had no answer about reminders; its saves load as not asked yet. Version 2 had no Juvenile care quality; its saves load with none, as no pet could be an Adult yet. Each format change bumps it by one and adds a migration step to the ordered list; a released version is never edited. The tests load one fixture per version, each checked to come back with its name, stage and stats.
 - A save is unreadable when its file can't be read, its JSON is damaged, a field is missing or has the wrong type, or its format version is missing or newer than this build. The file is kept as it is, and every later save attempt fails, so nothing overwrites it.
 - Times are stored as UTC instants and read back in local time, so a change of time zone doesn't change how long the pet was away.
 - A crash during a save leaves either the old file or the new one; a leftover temporary file is replaced by the next save.

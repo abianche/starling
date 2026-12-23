@@ -22,7 +22,7 @@ PetState _pet({
   strength: 30,
   bond: 40,
   stage: LifeStage.juvenile,
-  hatchedAt: DateTime.utc(2026, 12, 1),
+  hatchedAt: DateTime.utc(2026, 12, 13),
   rest: Rest.awake,
   sick: sick,
   coins: coins,

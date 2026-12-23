@@ -192,6 +192,7 @@ class PetState {
     this.decay = const DecayProgress(),
     this.bondProgress = const BondProgress(),
     this.careQuality = const CareQualityProgress(),
+    this.juvenileCareQuality,
     this.sickness = const SicknessProgress(),
     int coins = 0,
   }) : coins = coins < 0 ? 0 : coins,
@@ -259,6 +260,10 @@ class PetState {
   /// The minutes counted towards care quality in the current stage.
   final CareQualityProgress careQuality;
 
+  /// The care quality the pet finished its Juvenile stage with, from 0 to 100;
+  /// null until it becomes an Adult.
+  final int? juvenileCareQuality;
+
   /// What the sickness rules remember: neglect so far, or the cure.
   final SicknessProgress sickness;
 
@@ -275,8 +280,8 @@ class PetState {
 
   /// A copy with the given fields replaced. Values are clamped again.
   ///
-  /// [name] and [hatchedAt] can only be set, not cleared: a pet never loses
-  /// its name or un-hatches.
+  /// [name], [hatchedAt] and [juvenileCareQuality] can only be set, not
+  /// cleared: a pet never loses its name, un-hatches or grows younger.
   PetState copyWith({
     String? name,
     int? fullness,
@@ -295,6 +300,7 @@ class PetState {
     DecayProgress? decay,
     BondProgress? bondProgress,
     CareQualityProgress? careQuality,
+    int? juvenileCareQuality,
     SicknessProgress? sickness,
     int? coins,
   }) => PetState(
@@ -315,6 +321,7 @@ class PetState {
     decay: decay ?? this.decay,
     bondProgress: bondProgress ?? this.bondProgress,
     careQuality: careQuality ?? this.careQuality,
+    juvenileCareQuality: juvenileCareQuality ?? this.juvenileCareQuality,
     sickness: sickness ?? this.sickness,
     coins: coins ?? this.coins,
   );
@@ -341,6 +348,7 @@ class PetState {
       other.decay == decay &&
       other.bondProgress == bondProgress &&
       other.careQuality == careQuality &&
+      other.juvenileCareQuality == juvenileCareQuality &&
       other.sickness == sickness &&
       other.coins == coins;
 
@@ -363,6 +371,7 @@ class PetState {
     decay,
     bondProgress,
     careQuality,
+    juvenileCareQuality,
     sickness,
     coins,
   );
@@ -373,5 +382,6 @@ class PetState {
       'mood: $mood, hygiene: $hygiene, agility: $agility, smarts: $smarts, '
       'strength: $strength, bond: $bond, hatchedAt: $hatchedAt, '
       'rest: $rest, napMinutes: $napMinutes, sick: $sick, coins: $coins, '
-      '$decay, $bondProgress, $careQuality)';
+      '$decay, $bondProgress, $careQuality, '
+      'juvenileCareQuality: $juvenileCareQuality)';
 }

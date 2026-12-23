@@ -57,6 +57,8 @@ A creature lives about four weeks of real time. It branches twice: on day 4 its 
 | Adult (Adulto) | Day 11–25 | The final form is decided by care quality; all minigames available |
 | Elder (Anziano) | Day 25–28 | Slower, sleeps more, then lays an egg and retires |
 
+Days are counted in real time from the moment the egg hatches. Only holiday mode pauses them: sickness doesn't, and neither does an absence longer than the 48-hour catch-up. A stage the player missed entirely counts as 100% care quality.
+
 Evolution tree: play picks the line, care picks the outcome.
 
 | Juvenile line (day 4) | Picked by | Well cared for (day 11) | Scruffy (day 11) |
@@ -94,7 +96,7 @@ Each minigame lasts 30–90 seconds, uses some Energy, raises Mood and grows one
 
 The creature never dies from neglect. Neglect costs care quality and the well-cared-for adult form, never the save. This is a fixed rule, with no permadeath option.
 
-- **Sickness.** If a need stays at 0 for 3 hours, or Hygiene stays below 15 for 6 hours, the creature gets sick. It stops growing until you give it medicine (costs coins, free if you can't afford it) and let it rest.
+- **Sickness.** If a need stays at 0 for 3 hours, or Hygiene stays below 15 for 6 hours, the creature gets sick. Its growth stats stop until you give it medicine (costs coins, free if you can't afford it) and let it rest.
 - **Sulking.** After a long absence (over 24 hours) the creature sulks for a while: lower Mood and a few refusals before it's affectionate again. The absence is felt, without harsh punishment.
 - **Holiday mode.** In settings you can send the creature to grandma's for up to 7 days. Needs and growth pause and nothing is lost.
 - **Nights are safe.** Needs drop slowly during sleep, so nobody has to wake up for it.
@@ -107,7 +109,7 @@ Exact numbers for the rules above, so the domain can test them. They are tuned i
 - **Sleep:** while asleep, needs drop at a quarter of the awake rate and Energy rises by 1 every 3 minutes.
 - **Naps:** last until Energy is 100, 60 minutes pass or the player wakes the creature.
 - **Mood:** drops twice as fast while any other need is below 25.
-- **Hatchling:** needs drop twice as fast.
+- **Hatchling:** needs drop twice as fast, on top of the other rates: asleep too, and Mood four times as fast while another need is below 25.
 - **Care actions:** meal +40 Fullness and −5 Hygiene; snack +15 Fullness and +3 Mood; bath sets Hygiene to 100; cuddle +5 Mood. While the creature naps or sleeps at night, only medicine is available.
 - **Bond:** cuddle +1, at most +5 a day from cuddles (local midnight resets the count). Raising a need within 30 minutes of it dropping below 30 gives +2 for each need raised, once per drop; starting a nap counts as raising Energy.
 - **Sickness:** each need counts its own unbroken time at 0. While sick, no growth stat changes, Bond included.

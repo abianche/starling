@@ -49,6 +49,7 @@ void main() {
       cuddleBond: 3,
     ),
     careQuality: const CareQualityProgress(minutes: 900, wellMinutes: 610),
+    juvenileCareQuality: 73,
     sickness: const SicknessProgress(
       zeroMinutes: {Need.fullness: 4},
       medicine: true,
@@ -90,7 +91,7 @@ void main() {
 
     final json = jsonDecode(await repository.file.readAsString()) as Map;
     expect(json['formatVersion'], saveFormatVersion);
-    expect(saveFormatVersion, 2);
+    expect(saveFormatVersion, 3);
   });
 
   test('saves in order and leaves no temporary file', () async {
@@ -156,6 +157,8 @@ void main() {
         expect(pet.coins, 42);
         expect(pet.sick, isTrue);
         expect(pet.rest, Rest.napping);
+        expect(pet.careQuality.minutes, 900);
+        expect(pet.juvenileCareQuality, isNull);
         expect(
           loaded.reminders,
           version == 1 ? ReminderChoice.notAsked : ReminderChoice.accepted,
