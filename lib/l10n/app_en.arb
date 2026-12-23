@@ -144,6 +144,66 @@
   "@awayNoteDismiss": {
     "description": "Button that closes the away note."
   },
+  "reminderOfferBody": "Would you like a gentle reminder when your pet needs you?",
+  "@reminderOfferBody": {
+    "description": "Asks, after the player's first time away, whether they want notifications. The system's own permission prompt follows a yes."
+  },
+  "reminderOfferAccept": "Yes, please",
+  "@reminderOfferAccept": {
+    "description": "Button that turns reminders on."
+  },
+  "reminderOfferDecline": "No, thanks",
+  "@reminderOfferDecline": {
+    "description": "Button that leaves reminders off; the game doesn't ask again."
+  },
+  "reminderChannel": "Reminders",
+  "@reminderChannel": {
+    "description": "Name of the notification category in Android's settings."
+  },
+  "reminderUnnamed": "Your pet",
+  "@reminderUnnamed": {
+    "description": "Used at the start of a reminder in place of the pet's name while it has none."
+  },
+  "reminderHungry": "{name} is getting hungry.",
+  "@reminderHungry": {
+    "description": "Notification: Fullness is running low. Gentle, never blames the player.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Pip"
+      }
+    }
+  },
+  "reminderTired": "{name} could use a nap.",
+  "@reminderTired": {
+    "description": "Notification: Energy is running low. Gentle, never blames the player.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Pip"
+      }
+    }
+  },
+  "reminderCuddle": "{name} would love a cuddle.",
+  "@reminderCuddle": {
+    "description": "Notification: Mood is running low. Gentle, never blames the player.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Pip"
+      }
+    }
+  },
+  "reminderBath": "{name} is ready for a bath.",
+  "@reminderBath": {
+    "description": "Notification: Hygiene is running low. Gentle, never blames the player.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Pip"
+      }
+    }
+  },
   "debugTitle": "Debug",
   "@debugTitle": {
     "description": "Title of the debug panel, in development builds only."

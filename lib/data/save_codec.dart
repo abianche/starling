@@ -10,6 +10,7 @@ abstract final class SaveCodec {
   static Map<String, Object?> encode(Save save) => {
     'formatVersion': saveFormatVersion,
     'lastSeen': _time(save.lastSeen),
+    'reminders': save.reminders.name,
     'pet': _pet(save.pet),
   };
 
@@ -19,6 +20,7 @@ abstract final class SaveCodec {
     final current = migrate(_map(json));
     return Save(
       lastSeen: _readTime(current['lastSeen']),
+      reminders: ReminderChoice.values.byName(current['reminders'] as String),
       pet: _readPet(_map(current['pet'])),
     );
   }

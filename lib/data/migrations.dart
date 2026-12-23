@@ -1,5 +1,5 @@
 /// The save format version this build writes.
-const int saveFormatVersion = 1;
+const int saveFormatVersion = 2;
 
 /// A step that turns a save of one format version into the next.
 typedef Migration = Map<String, Object?> Function(Map<String, Object?> json);
@@ -7,7 +7,14 @@ typedef Migration = Map<String, Object?> Function(Map<String, Object?> json);
 /// The migration steps, in order: `migrations[i]` turns version `i + 1` into
 /// `i + 2`. A released version is never edited; a format change bumps
 /// [saveFormatVersion] and adds its step here.
-const List<Migration> migrations = [];
+const List<Migration> migrations = [_addReminders];
+
+/// Version 2 remembers the player's answer about reminders.
+Map<String, Object?> _addReminders(Map<String, Object?> json) => {
+  ...json,
+  'formatVersion': 2,
+  'reminders': 'notAsked',
+};
 
 /// [json] brought up to [saveFormatVersion] by running each step from its
 /// own version on. Throws a [FormatException] for a version this build can't

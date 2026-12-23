@@ -52,7 +52,14 @@ void main() {
     expect(now(container), later);
     expect(pet(container), expected);
     expect(container.read(awayNoteProvider)?.away, const Duration(hours: 2));
-    expect(repository.saves.last, Save(pet: expected, lastSeen: later));
+    expect(
+      repository.saves.last,
+      Save(
+        pet: expected,
+        lastSeen: later,
+        reminders: ReminderChoice.notAsked,
+      ),
+    );
   });
 
   test('jumping 10 minutes shows no note', () {
@@ -103,7 +110,14 @@ void main() {
     expect(pet(container).rest, Rest.napping);
     expect(DebugHealth.of(pet(container)), DebugHealth.medicated);
     expect(repository.saves, hasLength(4));
-    expect(repository.saves.last, Save(pet: pet(container), lastSeen: noon));
+    expect(
+      repository.saves.last,
+      Save(
+        pet: pet(container),
+        lastSeen: noon,
+        reminders: ReminderChoice.notAsked,
+      ),
+    );
 
     tools(container)
       ..setNapping(false)
@@ -124,7 +138,11 @@ void main() {
     expect(container.read(awayNoteProvider), isNull);
     expect(
       repository.saves.last,
-      Save(pet: PetState.newEgg(), lastSeen: noon),
+      Save(
+        pet: PetState.newEgg(),
+        lastSeen: noon,
+        reminders: ReminderChoice.notAsked,
+      ),
     );
 
     device.advance(const Duration(minutes: 12));

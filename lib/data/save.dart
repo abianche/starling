@@ -1,8 +1,16 @@
 import '../domain/pet_state.dart';
 
-/// What a save holds: the pet and the time it was last simulated to.
+/// The player's answer to whether they want reminders.
+enum ReminderChoice { notAsked, accepted, declined }
+
+/// What a save holds: the pet, the time it was last simulated to and the
+/// player's answer about reminders.
 class Save {
-  const Save({required this.pet, required this.lastSeen});
+  const Save({
+    required this.pet,
+    required this.lastSeen,
+    required this.reminders,
+  });
 
   final PetState pet;
 
@@ -10,15 +18,20 @@ class Save {
   /// from here.
   final DateTime lastSeen;
 
+  final ReminderChoice reminders;
+
   @override
   bool operator ==(Object other) =>
-      other is Save && other.pet == pet && other.lastSeen == lastSeen;
+      other is Save &&
+      other.pet == pet &&
+      other.lastSeen == lastSeen &&
+      other.reminders == reminders;
 
   @override
-  int get hashCode => Object.hash(pet, lastSeen);
+  int get hashCode => Object.hash(pet, lastSeen, reminders);
 
   @override
-  String toString() => 'Save($pet, lastSeen: $lastSeen)';
+  String toString() => 'Save($pet, lastSeen: $lastSeen, reminders: $reminders)';
 }
 
 /// What loading the save found.

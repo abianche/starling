@@ -55,7 +55,11 @@ void main() {
       sleptMinutes: 14,
     ),
   );
-  final save = Save(pet: pet, lastSeen: DateTime(2026, 12, 20, 12));
+  final save = Save(
+    pet: pet,
+    lastSeen: DateTime(2026, 12, 20, 12),
+    reminders: ReminderChoice.accepted,
+  );
 
   test('with no file there is no save', () async {
     expect(await repository.load(), isA<NoSave>());
@@ -71,7 +75,11 @@ void main() {
   });
 
   test('a new egg round trips', () async {
-    final egg = Save(pet: PetState.newEgg(), lastSeen: save.lastSeen);
+    final egg = Save(
+      pet: PetState.newEgg(),
+      lastSeen: save.lastSeen,
+      reminders: ReminderChoice.accepted,
+    );
     await repository.save(egg);
 
     expect((await repository.load() as Loaded).save, egg);
@@ -82,13 +90,14 @@ void main() {
 
     final json = jsonDecode(await repository.file.readAsString()) as Map;
     expect(json['formatVersion'], saveFormatVersion);
-    expect(saveFormatVersion, 1);
+    expect(saveFormatVersion, 2);
   });
 
   test('saves in order and leaves no temporary file', () async {
     final later = Save(
       pet: pet.copyWith(coins: 50),
       lastSeen: save.lastSeen.add(const Duration(minutes: 1)),
+      reminders: ReminderChoice.accepted,
     );
     await Future.wait([repository.save(save), repository.save(later)]);
 
@@ -147,12 +156,16 @@ void main() {
         expect(pet.coins, 42);
         expect(pet.sick, isTrue);
         expect(pet.rest, Rest.napping);
+        expect(
+          loaded.reminders,
+          version == 1 ? ReminderChoice.notAsked : ReminderChoice.accepted,
+        );
       });
     }
   });
 }
 
-String _fixture({int version = 1}) =>
+String _fixture({int version = saveFormatVersion}) =>
     File('test/data/fixtures/save_v$version.json').readAsStringSync();
 
 String _withVersion(int? version) {

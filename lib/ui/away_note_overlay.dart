@@ -7,8 +7,7 @@ import '../domain/pet_state.dart';
 import '../l10n/app_localizations.dart';
 import '../state/away_note.dart';
 import '../state/pet.dart';
-import 'pixel/pixel_canvas.dart';
-import 'pixel/pixel_theme.dart';
+import 'pixel/message_panel.dart';
 import 'pixel/pixel_widgets.dart';
 
 /// The "while you were away" note, over a dimmed room that takes no taps until
@@ -22,36 +21,13 @@ class AwayNoteOverlay extends ConsumerWidget {
     if (summary == null) return const SizedBox.shrink();
     final pet = ref.watch(petProvider);
     final l10n = AppLocalizations.of(context);
-    return Stack(
+    return MessagePanel(
       children: [
-        const ModalBarrier(dismissible: false, color: PixelPalette.dim),
-        PixelCanvas(
-          // Fills the game and centres the panel on a whole pixel.
-          child: WholePixels(
-            child: Padding(
-              padding: const EdgeInsets.all(8),
-              child: PixelPanel(
-                padding: const EdgeInsets.all(6),
-                // A message, not a label: its lines wrap.
-                child: DefaultTextStyle(
-                  style: PixelText.body,
-                  textAlign: TextAlign.center,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    spacing: 6,
-                    children: [
-                      Semantics(header: true, child: Text(l10n.awayNoteTitle)),
-                      for (final line in _lines(l10n, summary, pet)) Text(line),
-                      PixelButton(
-                        onPressed: ref.read(awayNoteProvider.notifier).dismiss,
-                        label: l10n.awayNoteDismiss,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
+        Semantics(header: true, child: Text(l10n.awayNoteTitle)),
+        for (final line in _lines(l10n, summary, pet)) Text(line),
+        PixelButton(
+          onPressed: ref.read(awayNoteProvider.notifier).dismiss,
+          label: l10n.awayNoteDismiss,
         ),
       ],
     );

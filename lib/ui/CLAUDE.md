@@ -1,6 +1,6 @@
 # UI
 
-The Flutter overlays shown over the Flame game (the need bars, the coin balance, the care buttons, the away note and the development-only debug panel), and the screen shown instead of the game when the save can't be read. They are the only code that produces text, read the pet from its provider and forward the player's actions to it. They share one pixel-art theme so they look like part of the game.
+The Flutter overlays shown over the Flame game (the need bars, the coin balance, the care buttons, the away note, the reminder offer and the development-only debug panel), and the screen shown instead of the game when the save can't be read. They are the only code that produces text, read the pet from its provider and forward the player's actions to it. They share one pixel-art theme so they look like part of the game.
 
 ## Flows
 
@@ -8,6 +8,8 @@ The Flutter overlays shown over the Flame game (the need bars, the coin balance,
 - Need bars: a panel at the top of the game with one row per need: its 16×16 icon, its label and a bar filled in whole pixels. A need below 25 is highlighted (orange bar, red label, and a "!" at the bar's end so it doesn't rely on colour alone) and its screen-reader label says it's low.
 - Unreadable save: a panel on the game grid says the save can't be opened, is kept untouched, and suggests updating the game. Its text wraps, being a message rather than a label.
 - Away note: after 30 minutes or more away, a centred panel over the dimmed room welcomes the player back, says if the pet slept, and names the one thing that matters most: sickness, else the lowest low need, else that it's well. A pet still asleep gets no line about needs, because it can only be given medicine then. The text follows the pet as it is now, so a note left open stays true. The room takes no taps until OK closes the note.
+- Reminder offer: after the first away note is closed, a panel like it asks whether the player wants reminders, with a yes and a no. It waits while an away note is open.
+- Reminder text: each need has one gentle line with the pet's name, or "Your pet" while it has none, in the language the app shows. It's built without a widget, because a save can happen off screen.
 - Care buttons: the coin balance on a small panel, then the care buttons in rows that wrap. A button whose action can't happen is shown dimmed and reads as disabled to screen readers (see GAME_DESIGN › Care buttons for when). A held button sinks one pixel. Its tap area reaches at least 48 logical pixels each way around the frame, so rows of buttons sit further apart on lower-scale screens.
 - Debug panel: in the development flavor only, a long press on the need bars opens a scrolling panel over the dimmed room, with time jumps, a draggable bar per need, coins, rest, health and a new egg. The button of the current rest or health is dimmed. The away note shows over it after a jump.
 
@@ -16,7 +18,7 @@ The Flutter overlays shown over the Flame game (the need bars, the coin balance,
 - Text uses the bundled Pixelify Sans font (OFL; its license ships with the app and is registered at start-up) at 10 game pixels, about one font pixel per game pixel. On a typical phone that's 18–24 logical pixels.
 - Colours come from the sprite script's palette, with the sprites' outline colour for frames and text. Text on panels and buttons is dark ink on a light fill for contrast.
 - Frames, bars and paddings are whole game pixels. Text-sized boxes (buttons, panels) round their size up to whole pixels with an even width, so a centred row still starts on a whole pixel.
-- Overlay text is one line and never wraps, except the away note's message. Each label must fit in English and Italian; tests check the longest ones with the real font, which the test setup loads for every test.
+- Overlay text is one line and never wraps, except the messages of the away note and the reminder offer. Each label must fit in English and Italian; tests check the longest ones with the real font, which the test setup loads for every test.
 - Overlays only cover the game area, not the letterbox. Where a notch or system bar reaches into the game (e.g. a 16:9 phone with no letterbox), their content is inset by whole game pixels to clear it; usually the letterbox already sits under them and nothing moves.
 - Transparent parts of an overlay don't catch taps, so taps reach the pet.
 

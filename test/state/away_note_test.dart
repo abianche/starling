@@ -25,8 +25,13 @@ void main() {
         ],
       );
 
-  LoadResult savedAgo(Duration ago) =>
-      Loaded(Save(pet: PetState.newEgg(), lastSeen: now.subtract(ago)));
+  LoadResult savedAgo(Duration ago) => Loaded(
+    Save(
+      pet: PetState.newEgg(),
+      lastSeen: now.subtract(ago),
+      reminders: ReminderChoice.notAsked,
+    ),
+  );
 
   AwaySummary? note(ProviderContainer container) =>
       container.read(awayNoteProvider);

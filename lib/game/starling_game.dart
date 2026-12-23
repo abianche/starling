@@ -18,6 +18,7 @@ abstract final class Overlays {
   static const needBars = 'needBars';
   static const careButtons = 'careButtons';
   static const debugPanel = 'debugPanel';
+  static const reminderOffer = 'reminderOffer';
   static const awayNote = 'awayNote';
 }
 
