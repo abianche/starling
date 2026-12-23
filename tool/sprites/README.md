@@ -13,6 +13,7 @@ dart run tool/sprites/export.dart
 ## Files
 
 - `creature.dart`: the 64×64 creature. Parameters: palette (the form's own, or an inherited tint), body width, head tufts, scruffy, glow, expression (idle, happy, sad, asleep, sick, look up).
+- `egg.dart`: the 64×64 egg (`egg.png`).
 - `items.dart`: 16-pixel items and icons (apple, pear, pebble, coin, drop, ball, moon, bowl, sparkle).
 - `catalog.dart`: every exported sprite: stage, adult form, expression and tint, and the file it goes to. Add a row here to export a new sprite.
 - `png.dart`: a dependency-free RGBA PNG writer, and the reader the test uses.
