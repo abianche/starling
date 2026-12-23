@@ -109,6 +109,10 @@ void main() {
 
     await press(tester, 'New egg');
     expect(pet(), PetState.newEgg(DateTime(2026, 12, 20, 12)));
+    expect(inPanel(find.byType(PixelBar)), findsNothing);
+    expect(find.text('Napping'), findsNothing);
+    expect(find.text('Sick'), findsNothing);
+    expect(find.text('New egg'), findsOneWidget);
   });
 
   testWidgets('a need is set by a tap or a drag, saved once', (tester) async {

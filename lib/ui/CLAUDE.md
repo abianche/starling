@@ -13,7 +13,7 @@ The Flutter overlays shown over the Flame game (the need bars, the coin balance,
 - Reminder offer: after the first away note is closed, a panel like it asks whether the player wants reminders, with a yes and a no. It waits while an away note is open.
 - Reminder text: each need has one gentle line with the pet's name, or "Your pet" while it has none, in the language the app shows. It's built without a widget, because a save can happen off screen.
 - Care buttons: the coin balance on a small panel, then the care buttons in rows that wrap. A button whose action can't happen is shown dimmed and reads as disabled to screen readers (see GAME_DESIGN › Care buttons for when). A held button sinks one pixel. Its tap area reaches at least 48 logical pixels each way around the frame, so rows of buttons sit further apart on lower-scale screens.
-- Debug panel: in the development flavor only, a long press on the need bars, or on their place while they're hidden, opens a scrolling panel over the dimmed room, with time jumps, a draggable bar per need, coins, rest, health and a new egg. The button of the current rest or health is dimmed. The away note shows over it after a jump.
+- Debug panel: in the development flavor only, a long press on the need bars, or on their place while they're hidden, opens a scrolling panel over the dimmed room, with time jumps, a draggable bar per need, coins, rest, health and a new egg. The button of the current rest or health is dimmed; an egg has no needs, rest or health to set. The away note shows over it after a jump.
 
 ## Rules and edge cases
 

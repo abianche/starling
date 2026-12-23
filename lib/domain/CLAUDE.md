@@ -21,7 +21,7 @@ The pure Dart rules of the pet, with no Flutter or Flame. It holds the pet's sta
 - Catch-up: `CatchUp.run(state, lastSeen, now, schedule:)` simulates the gap up to `now`, at most its last 48 hours, and returns an `AwaySummary`: real and simulated time away, the pet before and after, and whether it slept (napped or night) or got sick. An absence of 30 minutes or more deserves the away note.
 - Away note: `AwayTopic.of(pet)` picks the one thing that matters most: sickness (medicine, or rest once given), else the lowest need below 25, else that the pet is well. A sleeping pet that isn't sick has no topic, because its needs can't be cared for until it wakes. The text is built in `lib/ui/`.
 - Look-ahead: `LookAhead.nextNeed(pet, now, schedule:)` simulates up to 48 hours ahead to the first minute a need drops below 20, and returns the need and when to remind the player: that minute, or 07:00 if the pet is asleep for the night then.
-- Debug: `DebugEdit` sets a need, the rest or the health directly, keeping the low-need marks and sickness counts in step and giving no Bond. `SleepSchedule.nextBedtime` and `nextWakeUp` give the times the debug panel jumps to.
+- Debug: `DebugEdit` sets a need, the rest or the health directly, keeping the low-need marks and sickness counts in step and giving no Bond; it leaves an egg unchanged. `SleepSchedule.nextBedtime` and `nextWakeUp` give the times the debug panel jumps to.
 - Change: rules never edit a pet; they build a new state from the old one with the changed values.
 
 ## Rules and edge cases
