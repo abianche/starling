@@ -57,7 +57,7 @@ A creature lives about four weeks of real time. It branches twice: on day 4 its 
 | Adult (Adulto) | Day 11–25 | The final form is decided by care quality; all minigames available |
 | Elder (Anziano) | Day 25–28 | Slower, sleeps more, then lays an egg and retires |
 
-Days are counted in real time from the moment the egg hatches, whatever happens in between: sickness doesn't pause them, and neither does an absence longer than the 48-hour catch-up. A stage the player missed entirely counts as 100% care quality.
+Days are counted in real time from the moment the egg hatches. Only holiday mode pauses them: sickness doesn't, and neither does an absence longer than the 48-hour catch-up. A stage the player missed entirely counts as 100% care quality.
 
 Evolution tree: play picks the line, care picks the outcome.
 
