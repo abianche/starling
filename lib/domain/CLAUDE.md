@@ -1,17 +1,19 @@
 # Domain
 
-The pure Dart rules of the pet, with no Flutter or Flame. It holds the pet's state (its name, the four needs, the four growth stats, its life stage, when it hatched, whether it is awake, napping or asleep for the night, whether it is sick, and its coins), the `Simulator` that moves it through time, the offline catch-up (`CatchUp`), what the away note talks about (`AwayTopic`), when a need will next want the player (`LookAhead`), the sleep rules (`SleepSchedule`, `Sleep`), the care actions (`Care`), the Bond rules (`Bond`), care quality (`CareQuality`), sickness (`Sickness`), the coins wallet (`Wallet`) and the debug panel's edits (`DebugEdit`).
+The pure Dart rules of the pet, with no Flutter or Flame. It holds the pet's state (its name, the four needs, the four growth stats, its life stage, when it hatched, whether it is awake, napping or asleep for the night, whether it is sick, and its coins), the `Simulator` that moves it through time, the offline catch-up (`CatchUp`), what the away note talks about (`AwayTopic`), when a need will next want the player (`LookAhead`), the sleep rules (`SleepSchedule`, `Sleep`), the care actions (`Care`), the Bond rules (`Bond`), care quality (`CareQuality`), the life stages (`Growth`), sickness (`Sickness`), the coins wallet (`Wallet`) and the debug panel's edits (`DebugEdit`).
 
 ## Flows
 
 - New game: `PetState.newEgg` lays an unnamed egg with full needs, zero growth stats and 30 coins, awake and well, not yet hatched.
 - Time: `Simulator.advance(state, from, to, schedule:)` takes one step per wall-clock minute boundary between the two times. Each step first applies the minute that just passed at the pet's current rest, then sets its rest for the new minute.
 - Decay: an awake minute adds 4 units to every need's decay progress, an asleep minute 1, and a need drops by 1 when its progress reaches 4 × its interval (Fullness 12, Energy 15, Mood 10, Hygiene 20 minutes). Mood counts double while Fullness, Energy or Hygiene is below 25. While asleep, Energy doesn't drop: it rises by 1 every 3 minutes.
+- Hatchling: every drop in needs is twice as fast, on top of the sleep and low-need rates. Energy gained asleep is the same as in other stages.
+- Stages: `Growth.hatch(pet, now)` turns an egg into a Hatchling (nothing in the app calls it yet). At the end of each simulator step, the pet becomes a Fledgling, Juvenile and Adult once 1, 4 and 11 days have passed since `hatchedAt`. Each change resets care quality; finishing the Juvenile stage keeps its percent in `juvenileCareQuality`.
 - Night: the pet is asleep for the night whenever the new minute is inside the `SleepSchedule` (default 22:00–07:00, read in the time zone of `to`), and wakes on the first minute outside it.
 - Nap: `Sleep.startNap(pet, now)` puts an awake pet below 100 Energy to nap. It ends on the step that reaches Energy 100 or 60 minutes, or with `Sleep.wake`. A nap running into the night becomes night sleep.
 - Care: `Care.apply(pet, action, now)` gives a meal (+40 Fullness, −5 Hygiene), snack (+15 Fullness, +3 Mood), bath (Hygiene to 100), cuddle (+5 Mood) or medicine, and returns `CareDone` with the new pet or `CareRejected` with the reason.
 - Bond: a cuddle gives +1 Bond while cuddles have given less than 5 on `now`'s local day. Each simulator step marks a need that drops below 30 as low since that minute (`BondProgress.lowSince`), and a meal pushing Hygiene below 30 marks it at the meal. A care action raising a marked need, or a nap for marked Energy, within 30 minutes of the mark gives +2 Bond per need; raising it spends the mark either way.
-- Care quality: each simulator step counts its minute in `CareQualityProgress.minutes`, and in `wellMinutes` too if all four needs were above 25 when the minute started, awake or asleep. `CareQuality.percent` is the share from 0 to 100; `CareQuality.reset` empties the count for a new stage and returns the finished stage's percent (stage changes don't call it yet).
+- Care quality: each simulator step counts its minute in `CareQualityProgress.minutes`, and in `wellMinutes` too if all four needs were above 25 when the minute started, awake or asleep. `CareQuality.percent` is the share from 0 to 100; `CareQuality.reset` empties the count for a new stage and returns the finished stage's percent.
 - Coins: `Wallet.earn(pet, amount)` adds coins; `Wallet.spend(pet, amount)` takes them away, or returns null and changes nothing when the pet has fewer than `amount`. Medicine spends; nothing earns yet.
 - Sickness: each simulator step counts, for a well pet, the unbroken minutes each need has been at 0 and Hygiene below 15 when the minute started (`SicknessProgress`). A need at 0 for 3 hours, or Hygiene below 15 for 6, makes it sick. Medicine (`Care.apply` with `CareAction.medicine`) costs 15 coins, or nothing with fewer than 15; after it, each minute that starts asleep (nap or night) counts, and 60 in total cure the pet and empty the counts.
 - Catch-up: `CatchUp.run(state, lastSeen, now, schedule:)` simulates the gap up to `now`, at most its last 48 hours, and returns an `AwaySummary`: real and simulated time away, the pet before and after, and whether it slept (napped or night) or got sick. An absence of 30 minutes or more deserves the away note.
@@ -23,7 +25,7 @@ The pure Dart rules of the pet, with no Flutter or Flame. It holds the pet's sta
 ## Rules and edge cases
 
 - Every need and growth stat is a whole number from 0 to 100. Values outside the range are clamped whenever a state is built, so a rule can add or subtract without checking bounds.
-- Time running backwards (`to` before `from`, or `now` before `lastSeen`) changes nothing. Stage-based rates don't exist yet.
+- Time running backwards (`to` before `from`, or `now` before `lastSeen`) changes nothing.
 - The player can't wake the pet at night, and can't start a nap while asleep or at full Energy: those actions return the pet unchanged.
 - A napping or sleeping pet refuses every care action but medicine (`CareRejection.asleep`); the player can wake a nap first. Medicine is refused for a well pet (`notSick`) and once given for this sickness (`medicineGiven`).
 - While sick, no growth stat changes: Bond rewards and cuddles give nothing, and cuddles don't count towards the daily cap. Sleep before medicine doesn't count towards the cure, and a sick pet never gets worse.
@@ -31,6 +33,7 @@ The pure Dart rules of the pet, with no Flutter or Flame. It holds the pet's sta
 - Coins are a whole number of 0 or more with no upper limit; a negative balance is clamped to 0 when a state is built. A negative earn or spend amount is a bug and throws.
 - Care quality rounds down, so 59.9% stays below a 60% threshold. A stage with no minutes yet is at 100%. A need at exactly 25 is not above it.
 - The look-ahead skips a need already below 20, and Energy dropping below it at bedtime, because sleep fills it up before 07:00. It finds nothing when no other need gets there, since Energy fills up again at night. Two needs dropping in the same minute give the first in the usual order.
+- Age is real time: sickness and time past the catch-up cap count too. After a long absence the first simulated minute brings the pet to its due stage, passing through any in between; a stage with no minutes lived finishes at 100% care quality. A clock moved back never undoes a stage.
 - Life stages run Egg, Hatchling, Fledgling, Juvenile, Adult. The name and the hatch time are empty while the pet is an egg and, once set, are never cleared.
 
 ## Why
@@ -44,6 +47,7 @@ The pure Dart rules of the pet, with no Flutter or Flame. It holds the pet's sta
 - Low needs are marked with the time they dropped, not checked against the clock, because only the simulator sees the minute a need crosses 30; a care action happens later at its own `now`.
 - Energy can only be answered by a nap, so starting a nap counts as raising it.
 - Care quality reads the needs at the start of each minute, so a care action between steps counts for the whole next minute and a drop counts from the minute after it.
+- The minute that reaches a stage boundary counts for the old stage, because it was lived in it.
 - Sickness counts minutes in the state rather than marking a start time, like care quality, so a catch-up makes the pet sick at the exact minute and split advances agree with one long one.
 - The cure adds up sleep across naps because a nap ends at full Energy: a sick pet with high Energy couldn't sleep 60 minutes in one go before night.
 - Steps count minute boundaries rather than whole elapsed minutes, so a caller advancing every few seconds still sees the pet decay.

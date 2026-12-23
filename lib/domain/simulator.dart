@@ -1,5 +1,6 @@
 import 'bond.dart';
 import 'care_quality.dart';
+import 'growth.dart';
 import 'pet_state.dart';
 import 'sickness.dart';
 import 'sleep.dart';
@@ -13,6 +14,9 @@ const int hygieneDecayMinutes = 20;
 /// Decay progress units per awake minute. Asleep, a minute adds one unit, so
 /// needs drop at a quarter of the awake rate.
 const int _awakeUnits = 4;
+
+/// How many times faster a Hatchling's needs drop, on top of the other rates.
+const int hatchlingDecayFactor = 2;
 
 /// Below this, a need makes Mood drop twice as fast.
 const int lowNeedThreshold = 25;
@@ -30,7 +34,8 @@ abstract final class Simulator {
   /// nap at full Energy or after [napMaxMinutes]. A need that drops below
   /// [lowNeedMark] is marked low from that minute ([Bond.track]), and every
   /// minute counts towards care quality ([CareQuality.track]) and towards
-  /// getting sick or cured ([Sickness.track]).
+  /// getting sick or cured ([Sickness.track]). Last, the pet changes stage if
+  /// it's old enough ([Growth.track]), so the minute counts for the old one.
   static PetState advance(
     PetState state,
     DateTime from,
@@ -46,9 +51,12 @@ abstract final class Simulator {
         isUtc: to.isUtc,
       );
       final next = _rest(_decay(pet), schedule.isNight(now));
-      pet = Sickness.track(
-        pet,
-        CareQuality.track(pet, Bond.track(pet, next, now)),
+      pet = Growth.track(
+        Sickness.track(
+          pet,
+          CareQuality.track(pet, Bond.track(pet, next, now)),
+        ),
+        now,
       );
     }
     return pet;
@@ -59,7 +67,8 @@ abstract final class Simulator {
 
   /// One minute of decay, or of sleep, at the pet's current rest.
   static PetState _decay(PetState pet) {
-    final units = pet.asleep ? 1 : _awakeUnits;
+    final factor = pet.stage == LifeStage.hatchling ? hatchlingDecayFactor : 1;
+    final units = (pet.asleep ? 1 : _awakeUnits) * factor;
     final otherNeedLow =
         pet.fullness < lowNeedThreshold ||
         pet.energy < lowNeedThreshold ||
@@ -93,7 +102,7 @@ abstract final class Simulator {
       final drop = _tick(
         energy,
         energyDrop,
-        _awakeUnits,
+        units,
         energyDecayMinutes * _awakeUnits,
       );
       energy = drop.value;
