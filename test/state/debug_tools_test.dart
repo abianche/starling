@@ -12,6 +12,7 @@ import 'package:starling/state/pet.dart';
 
 import '../data/fake_save_repository.dart';
 import 'fake_clock.dart';
+import '../domain/raised_pet.dart';
 
 void main() {
   final noon = DateTime(2026, 12, 20, 12);
@@ -24,14 +25,17 @@ void main() {
   });
 
   ProviderContainer start({
-    LoadResult loaded = const NoSave(),
+    LoadResult? loaded,
     String flavor = 'development',
   }) {
     final container = ProviderContainer.test(
       overrides: [
         flavorProvider.overrideWithValue(flavor),
         deviceClockProvider.overrideWithValue(device.clock),
-        ...saveOverrides(repository: repository, loaded: loaded),
+        ...saveOverrides(
+          repository: repository,
+          loaded: loaded ?? loadedPet(raisedPet, device.now),
+        ),
       ],
     );
     container.read(petProvider);
@@ -48,7 +52,7 @@ void main() {
     tools(container).jump(const Duration(hours: 2));
 
     final later = noon.add(const Duration(hours: 2));
-    final expected = Simulator.advance(PetState.newEgg(), noon, later);
+    final expected = Simulator.advance(raisedPet, noon, later);
     expect(now(container), later);
     expect(pet(container), expected);
     expect(container.read(awayNoteProvider)?.away, const Duration(hours: 2));
@@ -134,20 +138,20 @@ void main() {
       ..reset();
 
     expect(now(container), noon);
-    expect(pet(container), PetState.newEgg());
+    expect(pet(container), PetState.newEgg(noon));
     expect(container.read(awayNoteProvider), isNull);
     expect(
       repository.saves.last,
       Save(
-        pet: PetState.newEgg(),
+        pet: PetState.newEgg(noon),
         lastSeen: noon,
         reminders: ReminderChoice.notAsked,
       ),
     );
 
-    device.advance(const Duration(minutes: 12));
+    device.advance(const Duration(minutes: 10));
     container.read(petProvider.notifier).tick();
-    expect(pet(container).fullness, 99);
+    expect(pet(container).stage, LifeStage.hatchling);
   });
 
   group('a restart', () {

@@ -31,6 +31,7 @@ void main() {
     strength: 5,
     bond: 18,
     stage: LifeStage.fledgling,
+    egg: null,
     hatchedAt: DateTime(2026, 12, 18, 9, 30),
     rest: Rest.napping,
     sick: true,
@@ -77,7 +78,9 @@ void main() {
 
   test('a new egg round trips', () async {
     final egg = Save(
-      pet: PetState.newEgg(),
+      pet: PetState.newEgg(save.lastSeen).copyWith(
+        egg: EggProgress(laidAt: save.lastSeen, warmTaps: 7),
+      ),
       lastSeen: save.lastSeen,
       reminders: ReminderChoice.accepted,
     );
@@ -91,7 +94,7 @@ void main() {
 
     final json = jsonDecode(await repository.file.readAsString()) as Map;
     expect(json['formatVersion'], saveFormatVersion);
-    expect(saveFormatVersion, 3);
+    expect(saveFormatVersion, 4);
   });
 
   test('saves in order and leaves no temporary file', () async {
@@ -159,10 +162,31 @@ void main() {
         expect(pet.rest, Rest.napping);
         expect(pet.careQuality.minutes, 900);
         expect(pet.juvenileCareQuality, isNull);
+        expect(pet.egg, isNull);
         expect(
           loaded.reminders,
           version == 1 ? ReminderChoice.notAsked : ReminderChoice.accepted,
         );
+      });
+    }
+
+    for (var version = 1; version < 4; version++) {
+      test('an egg in a version $version save counts as laid when last '
+          'seen', () {
+        final json =
+            jsonDecode(_fixture(version: version)) as Map<String, Object?>;
+        (json['pet']! as Map<String, Object?>).addAll({
+          'name': null,
+          'stage': 'egg',
+          'hatchedAt': null,
+        });
+
+        final loaded = SaveCodec.decode(json);
+
+        expect(loaded.pet.stage, LifeStage.egg);
+        expect(loaded.pet.egg, EggProgress(laidAt: loaded.lastSeen));
+        expect(loaded.pet.fullness, 62);
+        expect(loaded.pet.coins, 42);
       });
     }
   });

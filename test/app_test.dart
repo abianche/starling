@@ -19,6 +19,7 @@ import 'package:starling/ui/unreadable_save_screen.dart';
 
 import 'services/fake_notifications.dart';
 import 'state/fake_clock.dart';
+import 'domain/raised_pet.dart';
 
 void main() {
   late FakeClock fake;
@@ -32,7 +33,7 @@ void main() {
 
   Future<StarlingGame> pumpApp(
     WidgetTester tester, {
-    LoadResult loaded = const NoSave(),
+    LoadResult? loaded,
     String flavor = 'production',
     bool reminders = false,
   }) async {
@@ -45,7 +46,10 @@ void main() {
           overrides: [
             flavorProvider.overrideWithValue(flavor),
             deviceClockProvider.overrideWithValue(fake.clock),
-            ...saveOverrides(repository: repository, loaded: loaded),
+            ...saveOverrides(
+              repository: repository,
+              loaded: loaded ?? loadedPet(raisedPet, fake.now),
+            ),
             ...reminderOverrides(notifications),
           ],
           child: const MainApp(),
@@ -142,6 +146,70 @@ void main() {
     );
   });
 
+  group('a new game', () {
+    testWidgets('shows only the egg and its hint, until it hatches and is '
+        'named', (tester) async {
+      final game = await pumpApp(tester, loaded: const NoSave());
+      expect(petOf(game).current, PetLook.egg);
+      expect(find.text('Tap the egg to keep it warm'), findsOneWidget);
+      expect(find.byType(NeedBar), findsNothing);
+      expect(find.text('Meal'), findsNothing);
+
+      fake.advance(const Duration(minutes: 10));
+      game.ref.read(petProvider.notifier).tick();
+      await tester.pump();
+      expect(petOf(game).current, PetLook.happy);
+      expect(find.text('Tap the egg to keep it warm'), findsNothing);
+      expect(find.text("It hatched! What's its name?"), findsOneWidget);
+
+      await tester.enterText(find.byType(EditableText), 'Pip');
+      await tester.pump();
+      await tester.tap(find.text('OK'));
+      await tester.pump();
+      expect(find.text("It hatched! What's its name?"), findsNothing);
+      expect(find.text('Meal'), findsOneWidget);
+      expect(repository.saves.last.pet.name, 'Pip');
+    });
+
+    testWidgets('that hatched while away asks the name, then shows the away '
+        'note', (tester) async {
+      await pumpApp(
+        tester,
+        loaded: loadedPet(
+          PetState.newEgg(fake.now.subtract(const Duration(hours: 2))),
+          fake.now.subtract(const Duration(hours: 2)),
+        ),
+      );
+      expect(find.text("It hatched! What's its name?"), findsOneWidget);
+      expect(find.text('Welcome back!'), findsNothing);
+
+      await tester.enterText(find.byType(EditableText), 'Pip');
+      await tester.pump();
+      await tester.tap(find.text('OK'));
+      await tester.pump();
+      expect(find.text('Welcome back!'), findsOneWidget);
+    });
+
+    testWidgets('still opens the debug panel in development', (tester) async {
+      final game = await pumpApp(
+        tester,
+        loaded: const NoSave(),
+        flavor: 'development',
+      );
+      expect(game.ref.read(petProvider).isEgg, isTrue);
+      await tester.longPressAt(
+        tester.getCenter(
+          find.descendant(
+            of: find.byType(DebugPanelOverlay),
+            matching: find.byType(GestureDetector),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(find.text('Debug'), findsOneWidget);
+    });
+  });
+
   group('away note', () {
     void send(WidgetTester tester, List<AppLifecycleState> states) =>
         states.forEach(tester.binding.handleAppLifecycleStateChanged);
@@ -232,7 +300,7 @@ void main() {
         tester,
         loaded: Loaded(
           Save(
-            pet: PetState.newEgg(),
+            pet: raisedPet,
             lastSeen: fake.now.subtract(const Duration(hours: 2)),
             reminders: ReminderChoice.notAsked,
           ),

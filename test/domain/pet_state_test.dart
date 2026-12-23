@@ -12,10 +12,13 @@ PetState _petWithAll(int value) => PetState(
   strength: value,
   bond: value,
   stage: LifeStage.juvenile,
+  egg: null,
   hatchedAt: DateTime.utc(2026, 12, 1),
   rest: Rest.awake,
   sick: false,
 );
+
+final _laid = DateTime.utc(2026, 12, 19, 7);
 
 List<int> _values(PetState pet) => [
   pet.fullness,
@@ -61,7 +64,7 @@ void main() {
   });
 
   group('new egg', () {
-    final egg = PetState.newEgg();
+    final egg = PetState.newEgg(_laid);
 
     test('has needs at 100', () {
       expect([
@@ -79,7 +82,9 @@ void main() {
     test('is an unnamed, unhatched egg, awake and well', () {
       expect(egg.name, isNull);
       expect(egg.stage, LifeStage.egg);
+      expect(egg.egg, EggProgress(laidAt: _laid));
       expect(egg.hatchedAt, isNull);
+      expect(egg.needsName, isFalse);
       expect(egg.asleep, isFalse);
       expect(egg.sick, isFalse);
     });
@@ -88,7 +93,7 @@ void main() {
   group('copyWith', () {
     test('replaces only the given fields', () {
       final hatched = DateTime.utc(2026, 12, 19, 8);
-      final pet = PetState.newEgg().copyWith(
+      final pet = PetState.newEgg(_laid).copyWith(
         name: 'Pip',
         stage: LifeStage.hatchling,
         hatchedAt: hatched,
@@ -108,6 +113,7 @@ void main() {
           strength: 0,
           bond: 0,
           stage: LifeStage.hatchling,
+          egg: null,
           hatchedAt: hatched,
           rest: Rest.awake,
           sick: true,
@@ -117,19 +123,19 @@ void main() {
     });
 
     test('leaves the original unchanged', () {
-      final egg = PetState.newEgg();
+      final egg = PetState.newEgg(_laid);
       egg.copyWith(fullness: 10, rest: Rest.night);
 
-      expect(egg, PetState.newEgg());
+      expect(egg, PetState.newEgg(_laid));
     });
 
     test('keeps decay progress unless replaced, and compares it', () {
       const progress = DecayProgress(fullness: 3, mood: 7);
-      final pet = PetState.newEgg().copyWith(decay: progress);
+      final pet = PetState.newEgg(_laid).copyWith(decay: progress);
 
       expect(pet.decay, progress);
       expect(pet.copyWith(mood: 50).decay, progress);
-      expect(pet, isNot(PetState.newEgg()));
+      expect(pet, isNot(PetState.newEgg(_laid)));
     });
   });
 

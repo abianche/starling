@@ -29,6 +29,9 @@ abstract final class Simulator {
   /// [to], so the seconds of a short advance carry over to the next one. Time
   /// running backwards changes nothing.
   ///
+  /// An egg only waits: nothing about it changes until it hatches
+  /// ([Growth.hatchIfDue]), and the steps start from there.
+  ///
   /// Each step applies the minute that just passed, then puts the pet to
   /// sleep or wakes it by [schedule], read in [to]'s time zone, and ends a
   /// nap at full Energy or after [napMaxMinutes]. A need that drops below
@@ -42,9 +45,12 @@ abstract final class Simulator {
     DateTime to, {
     SleepSchedule schedule = SleepSchedule.standard,
   }) {
-    final first = _minuteIndex(from) + 1;
+    var pet = Growth.hatchIfDue(state, to);
+    if (pet.isEgg) return pet;
+    final hatchedAt = pet.hatchedAt;
+    final start = state.isEgg && hatchedAt!.isAfter(from) ? hatchedAt : from;
+    final first = _minuteIndex(start) + 1;
     final last = _minuteIndex(to);
-    var pet = state;
     for (var minute = first; minute <= last; minute++) {
       final now = DateTime.fromMillisecondsSinceEpoch(
         minute * Duration.millisecondsPerMinute,

@@ -4,7 +4,7 @@ import 'package:starling/domain/pet_state.dart';
 import 'package:starling/ui/reminder_text.dart';
 
 void main() {
-  final unnamed = PetState.newEgg();
+  final unnamed = PetState.newEgg(DateTime.utc(2026, 12, 1));
   final pip = unnamed.copyWith(name: 'Pip');
 
   List<String> messages(WidgetTester tester, PetState pet, Locale locale) {

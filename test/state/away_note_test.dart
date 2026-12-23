@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:starling/data/save.dart';
 import 'package:starling/domain/catch_up.dart';
-import 'package:starling/domain/pet_state.dart';
 import 'package:starling/domain/simulator.dart';
 import 'package:starling/state/away_note.dart';
 import 'package:starling/state/clock.dart';
@@ -10,6 +9,7 @@ import 'package:starling/state/pet.dart';
 
 import '../data/fake_save_repository.dart';
 import 'fake_clock.dart';
+import '../domain/raised_pet.dart';
 
 void main() {
   final now = DateTime(2026, 12, 20, 12);
@@ -17,17 +17,16 @@ void main() {
 
   setUp(() => fake = FakeClock(now));
 
-  ProviderContainer start([LoadResult loaded = const NoSave()]) =>
-      ProviderContainer.test(
-        overrides: [
-          clockProvider.overrideWithValue(fake.clock),
-          ...saveOverrides(loaded: loaded),
-        ],
-      );
+  ProviderContainer start([LoadResult? loaded]) => ProviderContainer.test(
+    overrides: [
+      clockProvider.overrideWithValue(fake.clock),
+      ...saveOverrides(loaded: loaded ?? loadedPet(raisedPet, now)),
+    ],
+  );
 
   LoadResult savedAgo(Duration ago) => Loaded(
     Save(
-      pet: PetState.newEgg(),
+      pet: raisedPet,
       lastSeen: now.subtract(ago),
       reminders: ReminderChoice.notAsked,
     ),
@@ -38,7 +37,7 @@ void main() {
 
   group('at start', () {
     test('a new egg has no note', () {
-      expect(note(start()), isNull);
+      expect(note(start(const NoSave())), isNull);
     });
 
     test('a note appears from 30 minutes away', () {
@@ -95,7 +94,7 @@ void main() {
       expect(
         container.read(petProvider),
         Simulator.advance(
-          PetState.newEgg(),
+          raisedPet,
           fake.now.subtract(catchUpCap),
           fake.now,
         ),
@@ -106,7 +105,7 @@ void main() {
       resumeAfter(const Duration(hours: -2));
 
       expect(note(container), isNull);
-      expect(container.read(petProvider), PetState.newEgg());
+      expect(container.read(petProvider), raisedPet);
     });
 
     test('a short absence keeps a note still open', () {
@@ -129,7 +128,7 @@ void main() {
 
     fake.advance(const Duration(hours: 2));
     await tester.pump(petTickInterval);
-    expect(container.read(petProvider), PetState.newEgg());
+    expect(container.read(petProvider), raisedPet);
 
     container.read(awayNoteProvider.notifier).resume();
     expect(note(container)?.away, const Duration(hours: 2));

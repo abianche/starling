@@ -14,6 +14,7 @@ import 'package:starling/ui/pixel/pixel_widgets.dart';
 
 import '../state/fake_clock.dart';
 import 'pixel/fits.dart';
+import '../domain/raised_pet.dart';
 
 /// A pet that starts from [_initial] instead of a new egg and can be [set] by
 /// the test; it still ticks and takes actions like the real one.
@@ -45,7 +46,7 @@ void main() {
       ProviderScope(
         overrides: [
           clockProvider.overrideWithValue(fake.clock),
-          ...saveOverrides(),
+          ...saveOverrides(loaded: loadedPet(raisedPet, fake.now)),
           if (pet != null) petProvider.overrideWith(() => _StartedPet(pet)),
         ],
         child: MaterialApp(
@@ -69,7 +70,7 @@ void main() {
   bool enabled(WidgetTester tester, String label) =>
       button(tester, label).onPressed != null;
 
-  final sick = PetState.newEgg().copyWith(sick: true);
+  final sick = raisedPet.copyWith(sick: true);
 
   testWidgets('pressing Meal raises Fullness through the provider', (
     tester,
@@ -88,7 +89,7 @@ void main() {
   testWidgets('Snack and Bath care for the pet', (tester) async {
     final container = await pumpOverlay(
       tester,
-      pet: PetState.newEgg().copyWith(fullness: 50, mood: 50, hygiene: 40),
+      pet: raisedPet.copyWith(fullness: 50, mood: 50, hygiene: 40),
     );
 
     await tester.tap(find.text('Snack'));
@@ -106,7 +107,7 @@ void main() {
   ) async {
     final container = await pumpOverlay(
       tester,
-      pet: PetState.newEgg().copyWith(energy: 50),
+      pet: raisedPet.copyWith(energy: 50),
     );
     expect(find.text('Wake up'), findsNothing);
 
@@ -134,7 +135,7 @@ void main() {
   testWidgets('every button is disabled at 23:00', (tester) async {
     final container = await pumpOverlay(
       tester,
-      pet: PetState.newEgg().copyWith(energy: 50),
+      pet: raisedPet.copyWith(energy: 50),
     );
     expect(enabled(tester, 'Meal'), isTrue);
     expect(enabled(tester, 'Nap'), isTrue);
@@ -152,7 +153,7 @@ void main() {
   testWidgets('Medicine is hidden while healthy and shown while sick', (
     tester,
   ) async {
-    final container = await pumpOverlay(tester, pet: PetState.newEgg());
+    final container = await pumpOverlay(tester, pet: raisedPet);
     final pet = container.read(petProvider.notifier) as _StartedPet;
     expect(find.textContaining('Medicine'), findsNothing);
 

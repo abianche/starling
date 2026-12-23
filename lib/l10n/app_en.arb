@@ -88,6 +88,22 @@
       }
     }
   },
+  "eggHint": "Tap the egg to keep it warm",
+  "@eggHint": {
+    "description": "Hint shown at the bottom of the room while the pet is an egg. One line."
+  },
+  "namingTitle": "It hatched! What's its name?",
+  "@namingTitle": {
+    "description": "Title of the panel that asks the player to name the newly hatched pet."
+  },
+  "namingHint": "Name",
+  "@namingHint": {
+    "description": "Placeholder of the empty name field."
+  },
+  "namingConfirm": "OK",
+  "@namingConfirm": {
+    "description": "Button that gives the pet the name; disabled until the name is valid."
+  },
   "unreadableSaveTitle": "Can't open the save",
   "unreadableSaveBody": "Your pet's save is kept safe and hasn't been changed. Try updating the game.",
   "@unreadableSaveTitle": {

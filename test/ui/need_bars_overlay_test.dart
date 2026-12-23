@@ -13,6 +13,7 @@ import 'package:starling/ui/pixel/pixel_widgets.dart';
 
 import '../state/fake_clock.dart';
 import 'pixel/fits.dart';
+import '../domain/raised_pet.dart';
 
 /// A pet that holds whatever state the test sets, with no ticking.
 class _SetPet extends Pet {
@@ -40,7 +41,7 @@ void main() {
       ProviderScope(
         overrides: [
           clockProvider.overrideWithValue(fake.clock),
-          ...saveOverrides(),
+          ...saveOverrides(loaded: loadedPet(raisedPet, fake.now)),
           ...overrides,
         ],
         child: MaterialApp(
@@ -140,7 +141,7 @@ void main() {
   testWidgets('a need at 20 is highlighted, one at 25 is not', (
     tester,
   ) async {
-    final pet = _SetPet(PetState.newEgg().copyWith(fullness: 20, mood: 25));
+    final pet = _SetPet(raisedPet.copyWith(fullness: 20, mood: 25));
     await pumpOverlay(tester, overrides: [petProvider.overrideWith(() => pet)]);
 
     expect(barOf(tester, Need.fullness).isLow, isTrue);
@@ -171,7 +172,7 @@ void main() {
   });
 
   testWidgets('speaks Italian', (tester) async {
-    final pet = _SetPet(PetState.newEgg().copyWith(energy: 20));
+    final pet = _SetPet(raisedPet.copyWith(energy: 20));
     await pumpOverlay(
       tester,
       locale: const Locale('it'),

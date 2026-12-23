@@ -14,7 +14,7 @@ import 'pixel/pixel_widgets.dart';
 ///
 /// A button is disabled when the pet's state rules its action out: care while
 /// napping or asleep for the night, a nap at night or at full Energy, and
-/// medicine once given for this sickness.
+/// medicine once given for this sickness. Hidden while the pet is an egg.
 class CareButtonsOverlay extends ConsumerWidget {
   const CareButtonsOverlay({super.key});
 
@@ -22,6 +22,7 @@ class CareButtonsOverlay extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final pet = ref.watch(petProvider);
+    if (pet.isEgg) return const SizedBox.shrink();
     final notifier = ref.read(petProvider.notifier);
 
     VoidCallback? care(CareAction action) =>

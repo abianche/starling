@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:starling/data/save.dart';
 import 'package:starling/data/save_repository.dart';
+import 'package:starling/domain/pet_state.dart';
 import 'package:starling/state/save.dart';
 
 /// Keeps saves in memory, newest last.
@@ -16,6 +17,12 @@ class FakeSaveRepository implements SaveRepository {
   @override
   Future<void> save(Save save) async => saves.add(save);
 }
+
+/// A save of [pet] made at [lastSeen], for tests that need a hatched pet
+/// rather than a new game's egg.
+Loaded loadedPet(PetState pet, DateTime lastSeen) => Loaded(
+  Save(pet: pet, lastSeen: lastSeen, reminders: ReminderChoice.notAsked),
+);
 
 /// Overrides for the save providers: [repository] (a new
 /// [FakeSaveRepository] by default) and what loading found at start.

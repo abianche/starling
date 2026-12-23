@@ -115,12 +115,13 @@ class _Panel extends ConsumerWidget {
                     ),
                   ],
                 ),
-                for (final need in Need.values)
-                  _NeedSlider(
-                    label: NeedBar.labelOf(l10n, need),
-                    value: pet.valueOf(need),
-                    onChanged: (value) => tools.setNeed(need, value),
-                  ),
+                if (!pet.isEgg)
+                  for (final need in Need.values)
+                    _NeedSlider(
+                      label: NeedBar.labelOf(l10n, need),
+                      value: pet.valueOf(need),
+                      onChanged: (value) => tools.setNeed(need, value),
+                    ),
                 _Section(
                   title: l10n.debugCoins(pet.coins),
                   children: [
@@ -132,31 +133,33 @@ class _Panel extends ConsumerWidget {
                       ),
                   ],
                 ),
-                _Section(
-                  title: l10n.debugRest,
-                  children: [
-                    PixelButton(
-                      onPressed: pet.rest == Rest.awake
-                          ? null
-                          : () => tools.setNapping(false),
-                      label: l10n.debugAwake,
-                    ),
-                    PixelButton(
-                      onPressed: pet.rest == Rest.napping
-                          ? null
-                          : () => tools.setNapping(true),
-                      label: l10n.debugNapping,
-                    ),
-                  ],
-                ),
-                _Section(
-                  title: l10n.debugHealth,
-                  children: [
-                    healthButton(DebugHealth.well, l10n.debugWell),
-                    healthButton(DebugHealth.sick, l10n.debugSick),
-                    healthButton(DebugHealth.medicated, l10n.debugMedicated),
-                  ],
-                ),
+                if (!pet.isEgg) ...[
+                  _Section(
+                    title: l10n.debugRest,
+                    children: [
+                      PixelButton(
+                        onPressed: pet.rest == Rest.awake
+                            ? null
+                            : () => tools.setNapping(false),
+                        label: l10n.debugAwake,
+                      ),
+                      PixelButton(
+                        onPressed: pet.rest == Rest.napping
+                            ? null
+                            : () => tools.setNapping(true),
+                        label: l10n.debugNapping,
+                      ),
+                    ],
+                  ),
+                  _Section(
+                    title: l10n.debugHealth,
+                    children: [
+                      healthButton(DebugHealth.well, l10n.debugWell),
+                      healthButton(DebugHealth.sick, l10n.debugSick),
+                      healthButton(DebugHealth.medicated, l10n.debugMedicated),
+                    ],
+                  ),
+                ],
                 _Section(
                   title: l10n.debugStartOver,
                   children: [

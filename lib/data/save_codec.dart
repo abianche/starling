@@ -36,6 +36,10 @@ abstract final class SaveCodec {
     'strength': pet.strength,
     'bond': pet.bond,
     'stage': pet.stage.name,
+    'egg': switch (pet.egg) {
+      final egg? => {'laidAt': _time(egg.laidAt), 'warmTaps': egg.warmTaps},
+      null => null,
+    },
     'hatchedAt': _optionalTime(pet.hatchedAt),
     'rest': pet.rest.name,
     'sick': pet.sick,
@@ -77,6 +81,7 @@ abstract final class SaveCodec {
     final bond = _map(json['bondProgress']);
     final care = _map(json['careQuality']);
     final sickness = _map(json['sickness']);
+    final stage = LifeStage.values.byName(json['stage'] as String);
     return PetState(
       name: json['name'] as String?,
       fullness: json['fullness'] as int,
@@ -87,7 +92,8 @@ abstract final class SaveCodec {
       smarts: json['smarts'] as int,
       strength: json['strength'] as int,
       bond: json['bond'] as int,
-      stage: LifeStage.values.byName(json['stage'] as String),
+      stage: stage,
+      egg: stage == LifeStage.egg ? _readEgg(_map(json['egg'])) : null,
       hatchedAt: _readOptionalTime(json['hatchedAt']),
       rest: Rest.values.byName(json['rest'] as String),
       sick: json['sick'] as bool,
@@ -126,6 +132,11 @@ abstract final class SaveCodec {
       ),
     );
   }
+
+  static EggProgress _readEgg(Map<String, Object?> json) => EggProgress(
+    laidAt: _readTime(json['laidAt']),
+    warmTaps: json['warmTaps'] as int,
+  );
 
   static Map<String, Object?> _map(Object? json) =>
       (json as Map).cast<String, Object?>();

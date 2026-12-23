@@ -3,6 +3,7 @@
 library;
 
 import 'creature.dart';
+import 'egg.dart';
 import 'items.dart';
 import 'pixels.dart';
 
@@ -70,6 +71,7 @@ Map<String, Grid Function()> catalog() => {
         CreatureSprite(Stage.adult, form, expression),
   ])
     sprite.path: sprite.draw,
+  '$creaturesDir/egg.png': egg,
   for (final MapEntry(:key, :value) in items.entries)
     '$itemsDir/$key.png': value,
 };

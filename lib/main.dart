@@ -19,6 +19,8 @@ import 'state/save.dart';
 import 'ui/away_note_overlay.dart';
 import 'ui/care_buttons_overlay.dart';
 import 'ui/debug_panel_overlay.dart';
+import 'ui/egg_hint_overlay.dart';
+import 'ui/naming_overlay.dart';
 import 'ui/need_bars_overlay.dart';
 import 'ui/reminder_offer_overlay.dart';
 import 'ui/reminder_text.dart';
@@ -116,18 +118,22 @@ class _GameState extends ConsumerState<_Game> {
       overlayBuilderMap: {
         Overlays.needBars: (context, game) => const NeedBarsOverlay(),
         Overlays.careButtons: (context, game) => const CareButtonsOverlay(),
+        Overlays.eggHint: (context, game) => const EggHintOverlay(),
         if (debugTools)
           Overlays.debugPanel: (context, game) => const DebugPanelOverlay(),
         Overlays.reminderOffer: (context, game) => const ReminderOfferOverlay(),
         Overlays.awayNote: (context, game) => const AwayNoteOverlay(),
+        Overlays.naming: (context, game) => const NamingOverlay(),
       },
       initialActiveOverlays: [
         Overlays.needBars,
         Overlays.careButtons,
+        Overlays.eggHint,
         if (debugTools) Overlays.debugPanel,
         Overlays.reminderOffer,
-        // Last, so it shows over the debug panel after a jump.
+        // Last, so they show over the debug panel after a jump.
         Overlays.awayNote,
+        Overlays.naming,
       ],
     );
   }

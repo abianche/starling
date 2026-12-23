@@ -14,6 +14,7 @@ import 'package:starling/state/pet.dart';
 
 import '../../data/fake_save_repository.dart';
 import '../../state/fake_clock.dart';
+import '../../domain/raised_pet.dart';
 
 /// The real pet provider, starting from [initial], whose state a test can
 /// set directly.
@@ -32,9 +33,18 @@ class _TestPet extends Pet {
 }
 
 void main() {
-  final awake = PetState.newEgg().copyWith(mood: 50);
+  final awake = raisedPet.copyWith(mood: 50);
 
   group('PetLook.of', () {
+    test('an egg looks like an egg, whatever its state', () {
+      final egg = PetState.newEgg(DateTime(2026, 12, 20, 12));
+      expect(PetLook.of(egg), PetLook.egg);
+      expect(
+        PetLook.of(egg.copyWith(sick: true, rest: Rest.night)),
+        PetLook.egg,
+      );
+    });
+
     test('follows Mood: happy at 75 and up, sad below 25', () {
       expect(PetLook.of(awake.copyWith(mood: 75)), PetLook.happy);
       expect(PetLook.of(awake.copyWith(mood: 74)), PetLook.idle);
@@ -151,6 +161,32 @@ void main() {
         await tester.pump(const Duration(milliseconds: 100));
 
         expect(container.read(petProvider).mood, 55);
+      },
+    );
+
+    room.testGameWidget(
+      'tapping an egg warms and wobbles it, without a cuddle',
+      verify: (game, tester) async {
+        final pet = await petIn(game, tester);
+        final egg = PetState.newEgg(DateTime(2026, 12, 20, 12));
+        await show(tester, egg);
+        expect(pet.sprite, same(pet.sprites![PetLook.egg]));
+        final rest = pet.x;
+
+        await tester.tapAt(Offset(screen.width / 2, screen.height / 2));
+        await tester.pump(const Duration(milliseconds: 100));
+        final xs = <double>{};
+        for (var i = 0; i < 30; i++) {
+          game.update(0.02);
+          xs.add(pet.x);
+        }
+
+        expect(container.read(petProvider).egg!.warmTaps, 1);
+        expect(container.read(petProvider).mood, 100);
+        expect(container.read(petProvider).bond, 0);
+        expect(xs.length, greaterThan(1));
+        expect(xs.every((x) => (x - rest).abs() <= 2), isTrue);
+        expect(pet.x, rest);
       },
     );
 

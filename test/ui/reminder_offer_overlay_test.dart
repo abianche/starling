@@ -5,16 +5,23 @@ import 'package:starling/domain/catch_up.dart';
 import 'package:starling/domain/pet_state.dart';
 import 'package:starling/l10n/app_localizations.dart';
 import 'package:starling/state/away_note.dart';
+import 'package:starling/state/pet.dart';
 import 'package:starling/state/reminder_offer.dart';
 import 'package:starling/ui/pixel/pixel_canvas.dart';
 import 'package:starling/ui/pixel/pixel_widgets.dart';
 import 'package:starling/ui/reminder_offer_overlay.dart';
 
 import 'pixel/fits.dart';
+import '../domain/raised_pet.dart';
 
 class _Offered extends ReminderOffer {
   @override
   bool build() => true;
+}
+
+class _FixedPet extends Pet {
+  @override
+  PetState build() => raisedPet;
 }
 
 class _FixedNote extends AwayNote {
@@ -34,6 +41,7 @@ void main() {
   }) => tester.pumpWidget(
     ProviderScope(
       overrides: [
+        petProvider.overrideWith(_FixedPet.new),
         reminderOfferProvider.overrideWith(_Offered.new),
         awayNoteProvider.overrideWith(() => _FixedNote(note)),
       ],
@@ -47,7 +55,7 @@ void main() {
   );
 
   testWidgets('waits for the away note to be closed', (tester) async {
-    final pet = PetState.newEgg();
+    final pet = raisedPet;
     await pumpOffer(
       tester,
       note: AwaySummary(

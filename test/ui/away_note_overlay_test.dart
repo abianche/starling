@@ -11,6 +11,8 @@ import 'package:starling/ui/away_note_overlay.dart';
 import 'package:starling/ui/pixel/pixel_canvas.dart';
 import 'package:starling/ui/pixel/pixel_widgets.dart';
 
+import '../domain/raised_pet.dart';
+
 class _FixedNote extends AwayNote {
   _FixedNote(this._summary);
 
@@ -32,7 +34,7 @@ class _FixedPet extends Pet {
 }
 
 void main() {
-  final well = PetState.newEgg();
+  final well = raisedPet;
   final sick = well.copyWith(sick: true);
   final medicated = sick.copyWith(
     sickness: const SicknessProgress(medicine: true),

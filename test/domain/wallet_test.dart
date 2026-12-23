@@ -2,11 +2,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:starling/domain/pet_state.dart';
 import 'package:starling/domain/wallet.dart';
 
-PetState _pet(int coins) => PetState.newEgg().copyWith(coins: coins);
+import 'raised_pet.dart';
+
+PetState _pet(int coins) => raisedPet.copyWith(coins: coins);
 
 void main() {
   test('a new pet starts with 30 coins', () {
-    expect(PetState.newEgg().coins, 30);
+    expect(raisedPet.coins, 30);
   });
 
   group('earn', () {

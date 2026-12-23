@@ -116,7 +116,8 @@ Exact numbers for the rules above, so the domain can test them. They are tuned i
 - **Sickness cure:** medicine, once per sickness, then 60 minutes of sleep (nap or night) in total, across several naps if needed.
 - **Coins:** a new egg starts with 30 coins; medicine costs 15. A player who can't afford it gets it free.
 - **Minigames:** each play costs 10 Energy and 5 Hygiene and gives +10 Mood. The creature refuses below 20 Energy, below 20 Mood or while sick. The daily play counter resets at local midnight.
-- **Egg:** hatches 10 minutes after it's laid; each tap takes 5 seconds off, at most 5 minutes in total.
+- **Egg:** hatches 10 minutes after it's laid; each tap takes 5 seconds off, at most 5 minutes in total. It has no needs, sleep or care, so the room shows only the egg and a hint to warm it. It hatches on time even while the player is away, day or night, and its needs start dropping then.
+- **Name:** asked as soon as the player sees the hatched creature, before the away note, and can't be skipped: 1–12 characters as the player sees them, without the spaces around them.
 - **Line ties on day 4:** Bond wins, then Smarts, then Agility, then Strength.
 - **Away note:** shown after an absence of 30 minutes or more, over the room until the player presses OK. It says whether the creature slept, then only the one thing that matters most: sickness (and that medicine helps), else its lowest need below 25, else that it's doing well. A creature still asleep gets no line about needs. Never a list of problems, never blame.
 - **Reminders:** one notification, when the next need drops below 20; at night it waits for 07:00. A need already below 20 gets none, nor does Energy dropping below 20 at bedtime, because sleep fills it up. The game offers them once, when the player closes the first away note, and doesn't ask again after a no.

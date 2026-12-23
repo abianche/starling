@@ -10,11 +10,15 @@ import 'pixel/pixel_theme.dart';
 import 'pixel/pixel_widgets.dart';
 
 /// Shows the pet's four needs as bars on a panel at the top of the game.
+/// Hidden while it's an egg, which has no needs yet.
 class NeedBarsOverlay extends ConsumerWidget {
   const NeedBarsOverlay({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (ref.watch(petProvider.select((pet) => pet.isEgg))) {
+      return const SizedBox.shrink();
+    }
     return PixelCanvas(
       child: Align(
         alignment: Alignment.topCenter,
