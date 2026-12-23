@@ -56,9 +56,9 @@ class ReminderScheduler {
   /// nothing unless the player said yes to reminders.
   ///
   /// Updates run one at a time, in order, so two quick saves leave one.
-  Future<void> update(PetState pet, DateTime now) {
+  Future<void> update(PetState pet, DateTime now) async {
     if (_ref.read(reminderChoiceProvider) != ReminderChoice.accepted) {
-      return Future.value();
+      return;
     }
     final notifications = _ref.read(notificationsProvider);
     final next = LookAhead.nextNeed(pet, now);
@@ -75,6 +75,6 @@ class ReminderScheduler {
     });
     // A failed update doesn't stop the ones after it.
     _queue = update.then((_) {}, onError: (_) {});
-    return update;
+    await update;
   }
 }

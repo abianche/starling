@@ -3,8 +3,8 @@ import 'package:starling/services/notifications.dart';
 import 'package:starling/state/reminders.dart';
 import 'package:starling/ui/reminder_text.dart';
 
-/// Keeps scheduled notifications in memory. Like Windows, scheduling adds one
-/// without replacing the last.
+/// Keeps scheduled notifications in memory. Scheduling adds one without replacing
+/// the last, so a test sees when the last wasn't cancelled.
 class FakeNotifications implements Notifications {
   FakeNotifications({this.supported = true});
 

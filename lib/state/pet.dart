@@ -139,9 +139,7 @@ class Pet extends Notifier<PetState> {
   void _saveInBackground() => unawaited(_write());
 
   Future<void> _write() {
-    // On its own, so a reminder that can't be set never looks like a lost save.
-    unawaited(ref.read(reminderSchedulerProvider).update(state, _simulatedTo));
-    return ref
+    final saved = ref
         .read(saveRepositoryProvider)
         .save(
           Save(
@@ -150,6 +148,10 @@ class Pet extends Notifier<PetState> {
             reminders: ref.read(reminderChoiceProvider),
           ),
         );
+    // After the save and on its own, so a reminder that can't be set never
+    // costs the save.
+    unawaited(ref.read(reminderSchedulerProvider).update(state, _simulatedTo));
+    return saved;
   }
 
   DateTime _now() => ref.read(clockProvider)();

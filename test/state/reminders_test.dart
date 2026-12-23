@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:starling/data/save.dart';
@@ -9,6 +11,8 @@ import 'package:starling/state/debug_tools.dart';
 import 'package:starling/state/flavor.dart';
 import 'package:starling/state/pet.dart';
 import 'package:starling/state/reminder_offer.dart';
+import 'package:starling/state/reminders.dart';
+import 'package:starling/ui/reminder_text.dart';
 
 import '../data/fake_save_repository.dart';
 import '../services/fake_notifications.dart';
@@ -32,12 +36,14 @@ void main() {
     PetState? pet,
     Duration ago = Duration.zero,
     String flavor = 'production',
+    ReminderTextBuilder text = reminderText,
   }) {
     final container = ProviderContainer.test(
       overrides: [
         flavorProvider.overrideWithValue(flavor),
         deviceClockProvider.overrideWithValue(device.clock),
-        ...reminderOverrides(notifications),
+        notificationsProvider.overrideWithValue(notifications),
+        reminderTextProvider.overrideWithValue(text),
         ...saveOverrides(
           repository: repository,
           loaded: choice == null
@@ -105,6 +111,23 @@ void main() {
         expect(repository.saves.single.reminders, choice);
       });
     }
+
+    test('a reminder that can\'t be made doesn\'t cost the save', () async {
+      final container = start(
+        choice: ReminderChoice.accepted,
+        pet: hungry,
+        text: (_, _) => throw StateError('no text'),
+      );
+
+      final errors = <Object>[];
+      await runZonedGuarded(() async {
+        pet(container).care(CareAction.snack);
+        await pumpEventQueue();
+      }, (error, _) => errors.add(error));
+
+      expect(repository.saves.single.pet.fullness, 36);
+      expect(errors.single, isStateError);
+    });
 
     test('after a debug jump it comes at the device\'s time', () async {
       final container = start(
