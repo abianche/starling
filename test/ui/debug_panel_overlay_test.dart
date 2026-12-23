@@ -13,6 +13,7 @@ import 'package:starling/ui/pixel/pixel_widgets.dart';
 import '../data/fake_save_repository.dart';
 import '../state/fake_clock.dart';
 import 'pixel/fits.dart';
+import '../domain/raised_pet.dart';
 
 void main() {
   late FakeSaveRepository repository;
@@ -30,7 +31,10 @@ void main() {
           deviceClockProvider.overrideWithValue(
             FakeClock(DateTime(2026, 12, 20, 12)).clock,
           ),
-          ...saveOverrides(repository: repository),
+          ...saveOverrides(
+            repository: repository,
+            loaded: loadedPet(raisedPet, DateTime(2026, 12, 20, 12)),
+          ),
         ],
         child: MaterialApp(
           locale: locale,
@@ -104,7 +108,7 @@ void main() {
     expect(pet().sick, isFalse);
 
     await press(tester, 'New egg');
-    expect(pet(), PetState.newEgg());
+    expect(pet(), PetState.newEgg(DateTime(2026, 12, 20, 12)));
   });
 
   testWidgets('a need is set by a tap or a drag, saved once', (tester) async {

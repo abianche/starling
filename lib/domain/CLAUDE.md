@@ -1,14 +1,16 @@
 # Domain
 
-The pure Dart rules of the pet, with no Flutter or Flame. It holds the pet's state (its name, the four needs, the four growth stats, its life stage, when it hatched, whether it is awake, napping or asleep for the night, whether it is sick, and its coins), the `Simulator` that moves it through time, the offline catch-up (`CatchUp`), what the away note talks about (`AwayTopic`), when a need will next want the player (`LookAhead`), the sleep rules (`SleepSchedule`, `Sleep`), the care actions (`Care`), the Bond rules (`Bond`), care quality (`CareQuality`), the life stages (`Growth`), sickness (`Sickness`), the coins wallet (`Wallet`) and the debug panel's edits (`DebugEdit`).
+The pure Dart rules of the pet, with no Flutter or Flame. It holds the pet's state (its name, the four needs, the four growth stats, its life stage, the egg's warmth and when it hatched, whether it is awake, napping or asleep for the night, whether it is sick, and its coins), the `Simulator` that moves it through time, the offline catch-up (`CatchUp`), what the away note talks about (`AwayTopic`), when a need will next want the player (`LookAhead`), the sleep rules (`SleepSchedule`, `Sleep`), the care actions (`Care`), the Bond rules (`Bond`), care quality (`CareQuality`), the egg and life stages (`Growth`), the name (`PetName`), sickness (`Sickness`), the coins wallet (`Wallet`) and the debug panel's edits (`DebugEdit`).
 
 ## Flows
 
 - New game: `PetState.newEgg` lays an unnamed egg with full needs, zero growth stats and 30 coins, awake and well, not yet hatched.
+- Egg: it hatches 10 minutes after it's laid. Each tap (`Growth.warm`) takes 5 seconds off, up to 60 taps, and hatches it at once if that reaches its time. The simulator leaves an egg as it is until it's due, then turns it into a Hatchling hatched at that moment and simulates on from there.
+- Name: once hatched, the pet waits for a name. `PetName` trims it and accepts 1 to 12 characters, counted as the player sees them.
 - Time: `Simulator.advance(state, from, to, schedule:)` takes one step per wall-clock minute boundary between the two times. Each step first applies the minute that just passed at the pet's current rest, then sets its rest for the new minute.
 - Decay: an awake minute adds 4 units to every need's decay progress, an asleep minute 1, and a need drops by 1 when its progress reaches 4 × its interval (Fullness 12, Energy 15, Mood 10, Hygiene 20 minutes). Mood counts double while Fullness, Energy or Hygiene is below 25. While asleep, Energy doesn't drop: it rises by 1 every 3 minutes.
 - Hatchling: every drop in needs is twice as fast, on top of the sleep and low-need rates. Energy gained asleep is the same as in other stages.
-- Stages: `Growth.hatch(pet, now)` turns an egg into a Hatchling (nothing in the app calls it yet). At the end of each simulator step, the pet becomes a Fledgling, Juvenile and Adult once 1, 4 and 11 days have passed since `hatchedAt`. Each change resets care quality; finishing the Juvenile stage keeps its percent in `juvenileCareQuality`.
+- Stages: at the end of each simulator step, the pet becomes a Fledgling, Juvenile and Adult once 1, 4 and 11 days have passed since `hatchedAt`. Each change resets care quality; finishing the Juvenile stage keeps its percent in `juvenileCareQuality`.
 - Night: the pet is asleep for the night whenever the new minute is inside the `SleepSchedule` (default 22:00–07:00, read in the time zone of `to`), and wakes on the first minute outside it.
 - Nap: `Sleep.startNap(pet, now)` puts an awake pet below 100 Energy to nap. It ends on the step that reaches Energy 100 or 60 minutes, or with `Sleep.wake`. A nap running into the night becomes night sleep.
 - Care: `Care.apply(pet, action, now)` gives a meal (+40 Fullness, −5 Hygiene), snack (+15 Fullness, +3 Mood), bath (Hygiene to 100), cuddle (+5 Mood) or medicine, and returns `CareDone` with the new pet or `CareRejected` with the reason.
@@ -26,6 +28,8 @@ The pure Dart rules of the pet, with no Flutter or Flame. It holds the pet's sta
 
 - Every need and growth stat is a whole number from 0 to 100. Values outside the range are clamped whenever a state is built, so a rule can add or subtract without checking bounds.
 - Time running backwards (`to` before `from`, or `now` before `lastSeen`) changes nothing.
+- An egg has no need decay, sleep, sickness or care quality, and refuses every care action and naps.
+- An egg that was due long ago hatched when it was due, even past the catch-up cap, so its age is right.
 - The player can't wake the pet at night, and can't start a nap while asleep or at full Energy: those actions return the pet unchanged.
 - A napping or sleeping pet refuses every care action but medicine (`CareRejection.asleep`); the player can wake a nap first. Medicine is refused for a well pet (`notSick`) and once given for this sickness (`medicineGiven`).
 - While sick, no growth stat changes: Bond rewards and cuddles give nothing, and cuddles don't count towards the daily cap. Sleep before medicine doesn't count towards the cure, and a sick pet never gets worse.
@@ -34,7 +38,7 @@ The pure Dart rules of the pet, with no Flutter or Flame. It holds the pet's sta
 - Care quality rounds down, so 59.9% stays below a 60% threshold. A stage with no minutes yet is at 100%. A need at exactly 25 is not above it.
 - The look-ahead skips a need already below 20, and Energy dropping below it at bedtime, because sleep fills it up before 07:00. It finds nothing when no other need gets there, since Energy fills up again at night. Two needs dropping in the same minute give the first in the usual order.
 - Age is real time: sickness and time past the catch-up cap count too. After a long absence the first simulated minute brings the pet to its due stage, passing through any in between; a stage with no minutes lived finishes at 100% care quality. A clock moved back never undoes a stage.
-- Life stages run Egg, Hatchling, Fledgling, Juvenile, Adult. The name and the hatch time are empty while the pet is an egg and, once set, are never cleared.
+- Life stages run Egg, Hatchling, Fledgling, Juvenile, Adult. The hatch time is empty while the pet is an egg, and the name until the player gives one; once set, neither is ever changed or cleared. The egg's warmth goes when it hatches.
 
 ## Why
 

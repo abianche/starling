@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/save.dart';
 import '../domain/care.dart';
 import '../domain/catch_up.dart';
+import '../domain/growth.dart';
+import '../domain/pet_name.dart';
 import '../domain/pet_state.dart';
 import '../domain/sleep.dart';
 import 'clock.dart';
@@ -42,8 +44,8 @@ class Pet extends Notifier<PetState> {
         start = save.pet;
         _simulatedTo = save.lastSeen;
       case NoSave():
-        start = PetState.newEgg();
         _simulatedTo = _now();
+        start = PetState.newEgg(_simulatedTo);
       case Unreadable(:final error):
         throw StateError('No pet to show: the save is unreadable ($error)');
     }
@@ -88,6 +90,20 @@ class Pet extends Notifier<PetState> {
     return result;
   }
 
+  /// Warms the egg with a tap ([Growth.warm]).
+  void warm() {
+    tick();
+    state = Growth.warm(state, _simulatedTo);
+    _saveInBackground();
+  }
+
+  /// Names the hatched pet ([PetName.give]).
+  void giveName(String name) {
+    tick();
+    state = PetName.give(state, name);
+    _saveInBackground();
+  }
+
   /// Starts a nap ([Sleep.startNap]).
   void startNap() {
     tick();
@@ -114,7 +130,7 @@ class Pet extends Notifier<PetState> {
   /// earlier than the old pet's. For the debug tools.
   void startOver() {
     _simulatedTo = _now();
-    state = PetState.newEgg();
+    state = PetState.newEgg(_simulatedTo);
     _saveInBackground();
   }
 

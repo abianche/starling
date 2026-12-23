@@ -15,7 +15,7 @@ PetState _pet(
   int fullness = statMax,
   Rest rest = Rest.awake,
   CareQualityProgress careQuality = const CareQualityProgress(),
-}) => PetState.newEgg().copyWith(
+}) => PetState.newEgg(_hatch).copyWith(
   name: 'Pip',
   stage: stage,
   hatchedAt: _hatch,
@@ -29,7 +29,7 @@ void main() {
 
   group('hatching', () {
     test('makes a Hatchling with a new care quality count', () {
-      final egg = PetState.newEgg().copyWith(
+      final egg = PetState.newEgg(_hatch).copyWith(
         careQuality: const CareQualityProgress(minutes: 10),
       );
 
@@ -45,12 +45,6 @@ void main() {
         () => Growth.hatch(_pet(LifeStage.hatchling), _day(1)),
         throwsStateError,
       );
-    });
-
-    test('an egg does not grow by itself', () {
-      final egg = Simulator.advance(PetState.newEgg(), _hatch, _day(5));
-
-      expect(egg.stage, LifeStage.egg);
     });
   });
 
@@ -78,7 +72,7 @@ void main() {
 
     test('4 days after hatching it is a Juvenile', () {
       final pet = Simulator.advance(
-        Growth.hatch(PetState.newEgg(), _hatch),
+        Growth.hatch(PetState.newEgg(_hatch), _hatch),
         _hatch,
         _day(4),
       );

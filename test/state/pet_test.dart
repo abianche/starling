@@ -11,6 +11,7 @@ import 'package:starling/state/pet.dart';
 
 import '../data/fake_save_repository.dart';
 import 'fake_clock.dart';
+import '../domain/raised_pet.dart';
 
 void main() {
   // Midday, so the pet is awake.
@@ -25,7 +26,10 @@ void main() {
     container = ProviderContainer.test(
       overrides: [
         clockProvider.overrideWithValue(fake.clock),
-        ...saveOverrides(repository: repository),
+        ...saveOverrides(
+          repository: repository,
+          loaded: loadedPet(raisedPet, start),
+        ),
       ],
     );
   });
@@ -33,8 +37,49 @@ void main() {
   Pet notifier() => container.read(petProvider.notifier);
   PetState pet() => container.read(petProvider);
 
-  test('starts a new egg', () {
-    expect(pet(), PetState.newEgg());
+  group('a new game', () {
+    late ProviderContainer container;
+    PetState pet() => container.read(petProvider);
+    Pet notifier() => container.read(petProvider.notifier);
+
+    setUp(() {
+      container = ProviderContainer.test(
+        overrides: [
+          clockProvider.overrideWithValue(fake.clock),
+          ...saveOverrides(repository: repository),
+        ],
+      );
+    });
+
+    test('starts with an egg laid now', () {
+      expect(pet(), PetState.newEgg(start));
+    });
+
+    test('each tap warms the egg and is saved', () {
+      pet();
+      notifier()
+        ..warm()
+        ..warm();
+
+      expect(pet().egg!.warmTaps, 2);
+      expect(repository.saves, hasLength(2));
+      expect(repository.saves.last.pet, pet());
+    });
+
+    test('a hatched pet takes one valid name, which is saved', () {
+      pet();
+      fake.advance(const Duration(minutes: 10));
+
+      notifier().giveName('   ');
+      expect(pet().needsName, isTrue);
+
+      notifier().giveName(' Pip ');
+      expect(pet().name, 'Pip');
+      expect(repository.saves.last.pet.name, 'Pip');
+
+      notifier().giveName('Other');
+      expect(pet().name, 'Pip');
+    });
   });
 
   test('a tick 60 minutes later drops the needs as the simulator says', () {
@@ -42,7 +87,7 @@ void main() {
     fake.advance(const Duration(minutes: 60));
     notifier().tick();
 
-    expect(pet(), Simulator.advance(PetState.newEgg(), start, fake.now));
+    expect(pet(), Simulator.advance(raisedPet, start, fake.now));
     expect(pet().fullness, 95);
     expect(pet().energy, 96);
     expect(pet().mood, 94);
@@ -56,7 +101,7 @@ void main() {
       notifier().tick();
     }
 
-    expect(pet(), Simulator.advance(PetState.newEgg(), start, fake.now));
+    expect(pet(), Simulator.advance(raisedPet, start, fake.now));
   });
 
   test('feeding catches up to now, then gives the meal', () {
@@ -77,7 +122,7 @@ void main() {
 
     expect(result, isA<CareRejected>());
     expect((result as CareRejected).reason, CareRejection.notSick);
-    expect(pet(), PetState.newEgg());
+    expect(pet(), raisedPet);
   });
 
   test('naps and wakes', () {
@@ -100,7 +145,7 @@ void main() {
     expect(
       pet(),
       Simulator.advance(
-        PetState.newEgg(),
+        raisedPet,
         fake.now.subtract(catchUpCap),
         fake.now,
       ),
@@ -112,7 +157,7 @@ void main() {
     fake.advance(const Duration(minutes: -60));
     notifier().tick();
 
-    expect(pet(), PetState.newEgg());
+    expect(pet(), raisedPet);
   });
 
   test('a clock moved back and forward again adds no time', () {
@@ -122,7 +167,7 @@ void main() {
     fake.advance(const Duration(minutes: 60));
     notifier().tick();
 
-    expect(pet(), PetState.newEgg());
+    expect(pet(), raisedPet);
   });
 
   group('saving', () {
@@ -167,7 +212,7 @@ void main() {
       expect(
         repository.saves.single,
         Save(
-          pet: Simulator.advance(PetState.newEgg(), start, fake.now),
+          pet: Simulator.advance(raisedPet, start, fake.now),
           lastSeen: fake.now,
           reminders: ReminderChoice.notAsked,
         ),
@@ -184,7 +229,7 @@ void main() {
     );
 
     test('from a save catches up the time since lastSeen', () {
-      final saved = PetState.newEgg().copyWith(name: 'Pip', coins: 12);
+      final saved = raisedPet.copyWith(name: 'Pip', coins: 12);
       final lastSeen = start.subtract(const Duration(hours: 2));
 
       final container = startWith(
@@ -205,7 +250,7 @@ void main() {
     });
 
     test('from a save seen in the future waits for the clock', () {
-      final saved = PetState.newEgg().copyWith(name: 'Pip');
+      final saved = raisedPet.copyWith(name: 'Pip');
       final lastSeen = start.add(const Duration(minutes: 30));
       final container = startWith(
         Loaded(
@@ -249,7 +294,7 @@ void main() {
     final container = ProviderContainer.test(
       overrides: [
         clockProvider.overrideWithValue(fake.clock),
-        ...saveOverrides(),
+        ...saveOverrides(loaded: loadedPet(raisedPet, start)),
       ],
     );
     container.read(petProvider);

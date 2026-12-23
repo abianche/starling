@@ -20,6 +20,7 @@ PetState _pet({
   strength: 0,
   bond: 10,
   stage: LifeStage.juvenile,
+  egg: null,
   hatchedAt: DateTime(2026, 12, 13),
   rest: Rest.awake,
   sick: false,

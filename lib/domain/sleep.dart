@@ -55,12 +55,14 @@ class SleepSchedule {
 
 /// The player's sleep actions.
 abstract final class Sleep {
-  /// Starts a nap at [now]. Only an awake pet below full Energy can nap; any
+  /// Starts a nap at [now]. Only an awake, hatched pet below full Energy can nap; any
   /// other pet is returned unchanged.
   ///
   /// A nap answers low Energy, so it gives Bond by [Bond.answer].
   static PetState startNap(PetState pet, DateTime now) {
-    if (pet.rest != Rest.awake || pet.energy >= statMax) return pet;
+    if (pet.isEgg || pet.rest != Rest.awake || pet.energy >= statMax) {
+      return pet;
+    }
     return Bond.answer(
       pet.copyWith(rest: Rest.napping, napMinutes: 0),
       Need.energy,

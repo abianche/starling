@@ -6,8 +6,29 @@ const Duration fledglingAge = Duration(days: 1);
 const Duration juvenileAge = Duration(days: 4);
 const Duration adultAge = Duration(days: 11);
 
-/// The life stages: hatching, then growing up in real time since the hatch.
+/// The life stages: warming and hatching the egg, then growing up in real time since the hatch.
 abstract final class Growth {
+  /// The egg [pet] warmed by a tap at [now], which makes it hatch
+  /// [warmTapTime] sooner, at once if that time has come. Only the first
+  /// [maxWarmTaps] count; a hatched pet is unchanged.
+  static PetState warm(PetState pet, DateTime now) {
+    final egg = pet.egg;
+    if (egg == null || egg.warmTaps >= maxWarmTaps) return pet;
+    return hatchIfDue(
+      pet.copyWith(
+        egg: EggProgress(laidAt: egg.laidAt, warmTaps: egg.warmTaps + 1),
+      ),
+      now,
+    );
+  }
+
+  /// [pet] hatched if it's an egg whose time has come by [now]. It hatches at
+  /// the time it was due, however long ago that was.
+  static PetState hatchIfDue(PetState pet, DateTime now) {
+    final due = pet.egg?.hatchesAt;
+    return due == null || due.isAfter(now) ? pet : hatch(pet, due);
+  }
+
   /// The egg [pet] hatched at [now] into a Hatchling, with a new care quality
   /// count.
   static PetState hatch(PetState pet, DateTime now) {

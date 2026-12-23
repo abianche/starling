@@ -2,8 +2,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:starling/domain/away_topic.dart';
 import 'package:starling/domain/pet_state.dart';
 
+import 'raised_pet.dart';
+
 void main() {
-  final well = PetState.newEgg();
+  final well = raisedPet;
   final sick = well.copyWith(sick: true, fullness: 0);
 
   test('sickness comes before low needs, awake or asleep', () {

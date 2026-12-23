@@ -2,9 +2,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:starling/domain/debug_edit.dart';
 import 'package:starling/domain/pet_state.dart';
 
+import 'raised_pet.dart';
+
 void main() {
   final now = DateTime(2026, 12, 20, 12);
-  final egg = PetState.newEgg();
+  final egg = raisedPet;
 
   for (final need in Need.values) {
     test('sets ${need.name} alone and marks it low', () {

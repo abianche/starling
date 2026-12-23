@@ -1,7 +1,8 @@
 import 'dart:math';
 
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'pixel_canvas.dart';
 import 'pixel_theme.dart';
@@ -106,6 +107,83 @@ class _PixelButtonState extends State<PixelButton> {
       ),
     );
   }
+}
+
+/// A framed one-line text field, focused as soon as it shows. Takes at most
+/// [maxLength] characters, counted as the player sees them.
+class PixelTextField extends StatefulWidget {
+  const PixelTextField({
+    super.key,
+    required this.controller,
+    required this.hint,
+    required this.maxLength,
+    required this.onSubmitted,
+    this.width = 110,
+  });
+
+  final TextEditingController controller;
+  final String hint;
+  final int maxLength;
+  final ValueChanged<String> onSubmitted;
+  final double width;
+
+  @override
+  State<PixelTextField> createState() => _PixelTextFieldState();
+}
+
+class _PixelTextFieldState extends State<PixelTextField> {
+  final _focus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    // Not `autofocus`, which does nothing while the game has the focus.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _focus.requestFocus();
+    });
+  }
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: widget.width,
+    child: CustomPaint(
+      painter: const PixelFramePainter(fill: PixelPalette.buttonLight),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 4),
+        child: Material(
+          type: MaterialType.transparency,
+          child: TextField(
+            controller: widget.controller,
+            focusNode: _focus,
+            onSubmitted: widget.onSubmitted,
+            inputFormatters: [
+              LengthLimitingTextInputFormatter(widget.maxLength),
+            ],
+            textInputAction: TextInputAction.done,
+            textCapitalization: TextCapitalization.words,
+            autocorrect: false,
+            enableSuggestions: false,
+            textAlign: TextAlign.center,
+            style: PixelText.body,
+            cursorColor: PixelPalette.ink,
+            cursorWidth: 1,
+            decoration: InputDecoration.collapsed(
+              hintText: widget.hint,
+              hintStyle: PixelText.body.copyWith(
+                color: PixelPalette.disabledText,
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 /// A framed bar filled to [value] (0 to 1), in whole pixels; [low] colours

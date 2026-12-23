@@ -11,7 +11,8 @@ import 'pixel/message_panel.dart';
 import 'pixel/pixel_widgets.dart';
 
 /// The "while you were away" note, over a dimmed room that takes no taps until
-/// the note is dismissed. Shows nothing while there is no note.
+/// the note is dismissed. Shows nothing while there is no note, and waits for a
+/// pet that hatched meanwhile to be named.
 class AwayNoteOverlay extends ConsumerWidget {
   const AwayNoteOverlay({super.key});
 
@@ -20,6 +21,7 @@ class AwayNoteOverlay extends ConsumerWidget {
     final summary = ref.watch(awayNoteProvider);
     if (summary == null) return const SizedBox.shrink();
     final pet = ref.watch(petProvider);
+    if (pet.needsName) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context);
     return MessagePanel(
       children: [

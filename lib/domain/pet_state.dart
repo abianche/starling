@@ -167,6 +167,39 @@ class SicknessProgress {
       'sleptMinutes: $sleptMinutes)';
 }
 
+/// How long an egg takes to hatch without any help.
+const Duration eggHatchTime = Duration(minutes: 10);
+
+/// How much sooner each warming tap makes the egg hatch.
+const Duration warmTapTime = Duration(seconds: 5);
+
+/// The most taps that count, 5 minutes in total.
+const int maxWarmTaps = 60;
+
+/// An egg on its way to hatching: when it was laid and the taps that have
+/// warmed it so far.
+class EggProgress {
+  const EggProgress({required this.laidAt, this.warmTaps = 0});
+
+  final DateTime laidAt;
+  final int warmTaps;
+
+  /// When the egg hatches if it gets no more taps.
+  DateTime get hatchesAt => laidAt.add(eggHatchTime - warmTapTime * warmTaps);
+
+  @override
+  bool operator ==(Object other) =>
+      other is EggProgress &&
+      other.laidAt == laidAt &&
+      other.warmTaps == warmTaps;
+
+  @override
+  int get hashCode => Object.hash(laidAt, warmTaps);
+
+  @override
+  String toString() => 'EggProgress(laidAt: $laidAt, warmTaps: $warmTaps)';
+}
+
 /// An immutable snapshot of one pet.
 ///
 /// Needs (fullness, energy, mood, hygiene) drop over time; growth stats
@@ -185,6 +218,7 @@ class PetState {
     required int strength,
     required int bond,
     required this.stage,
+    required this.egg,
     required this.hatchedAt,
     required this.rest,
     required this.sick,
@@ -205,9 +239,9 @@ class PetState {
        strength = _clamp(strength),
        bond = _clamp(bond);
 
-  /// A freshly laid egg: unnamed, needs full, growth stats at zero, awake and
-  /// well.
-  factory PetState.newEgg() => PetState(
+  /// An egg laid at [laidAt]: unnamed, needs full, growth stats at zero, awake
+  /// and well.
+  factory PetState.newEgg(DateTime laidAt) => PetState(
     name: null,
     fullness: statMax,
     energy: statMax,
@@ -218,13 +252,14 @@ class PetState {
     strength: statMin,
     bond: statMin,
     stage: LifeStage.egg,
+    egg: EggProgress(laidAt: laidAt),
     hatchedAt: null,
     rest: Rest.awake,
     sick: false,
     coins: startingCoins,
   );
 
-  /// The name the player gives on hatching; null while the pet is an egg.
+  /// The name the player gives after hatching ([needsName]); null until then.
   final String? name;
 
   final int fullness;
@@ -239,6 +274,9 @@ class PetState {
 
   final LifeStage stage;
 
+  /// The progress towards hatching; null once hatched.
+  final EggProgress? egg;
+
   /// When the egg hatched; null while the pet is still an egg.
   final DateTime? hatchedAt;
 
@@ -247,6 +285,11 @@ class PetState {
 
   /// Minutes the current nap has lasted; 0 when not napping.
   final int napMinutes;
+
+  bool get isEgg => stage == LifeStage.egg;
+
+  /// Whether the pet has hatched and is waiting for the player to name it.
+  bool get needsName => !isEgg && name == null;
 
   /// Whether the pet is napping or asleep for the night.
   bool get asleep => rest != Rest.awake;
@@ -281,7 +324,8 @@ class PetState {
   /// A copy with the given fields replaced. Values are clamped again.
   ///
   /// [name], [hatchedAt] and [juvenileCareQuality] can only be set, not
-  /// cleared: a pet never loses its name, un-hatches or grows younger.
+  /// cleared: a pet never loses its name, un-hatches or grows younger. [egg]
+  /// goes away when [stage] moves past the egg.
   PetState copyWith({
     String? name,
     int? fullness,
@@ -293,6 +337,7 @@ class PetState {
     int? strength,
     int? bond,
     LifeStage? stage,
+    EggProgress? egg,
     DateTime? hatchedAt,
     Rest? rest,
     bool? sick,
@@ -314,6 +359,7 @@ class PetState {
     strength: strength ?? this.strength,
     bond: bond ?? this.bond,
     stage: stage ?? this.stage,
+    egg: (stage ?? this.stage) == LifeStage.egg ? egg ?? this.egg : null,
     hatchedAt: hatchedAt ?? this.hatchedAt,
     rest: rest ?? this.rest,
     sick: sick ?? this.sick,
@@ -341,6 +387,7 @@ class PetState {
       other.strength == strength &&
       other.bond == bond &&
       other.stage == stage &&
+      other.egg == egg &&
       other.hatchedAt == hatchedAt &&
       other.rest == rest &&
       other.sick == sick &&
@@ -353,7 +400,7 @@ class PetState {
       other.coins == coins;
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     name,
     fullness,
     energy,
@@ -364,6 +411,7 @@ class PetState {
     strength,
     bond,
     stage,
+    egg,
     hatchedAt,
     rest,
     sick,
@@ -374,13 +422,13 @@ class PetState {
     juvenileCareQuality,
     sickness,
     coins,
-  );
+  ]);
 
   @override
   String toString() =>
       'PetState($name, $stage, fullness: $fullness, energy: $energy, '
       'mood: $mood, hygiene: $hygiene, agility: $agility, smarts: $smarts, '
-      'strength: $strength, bond: $bond, hatchedAt: $hatchedAt, '
+      'strength: $strength, bond: $bond, egg: $egg, hatchedAt: $hatchedAt, '
       'rest: $rest, napMinutes: $napMinutes, sick: $sick, coins: $coins, '
       '$decay, $bondProgress, $careQuality, '
       'juvenileCareQuality: $juvenileCareQuality)';

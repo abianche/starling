@@ -3,8 +3,10 @@ import 'package:starling/domain/look_ahead.dart';
 import 'package:starling/domain/pet_state.dart';
 import 'package:starling/domain/simulator.dart';
 
+import 'raised_pet.dart';
+
 void main() {
-  final well = PetState.newEgg();
+  final well = raisedPet;
   final noon = DateTime(2026, 12, 20, 12);
 
   test('finds the minute a need drops below 20', () {

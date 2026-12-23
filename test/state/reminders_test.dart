@@ -17,6 +17,7 @@ import 'package:starling/ui/reminder_text.dart';
 import '../data/fake_save_repository.dart';
 import '../services/fake_notifications.dart';
 import 'fake_clock.dart';
+import '../domain/raised_pet.dart';
 
 void main() {
   final noon = DateTime(2026, 12, 20, 12);
@@ -30,9 +31,9 @@ void main() {
     notifications = FakeNotifications();
   });
 
-  /// Starts from a save made [ago] with [choice], or a new game without one.
+  /// Starts from a save made [ago] with [choice], not asked by default.
   ProviderContainer start({
-    ReminderChoice? choice,
+    ReminderChoice choice = ReminderChoice.notAsked,
     PetState? pet,
     Duration ago = Duration.zero,
     String flavor = 'production',
@@ -46,15 +47,13 @@ void main() {
         reminderTextProvider.overrideWithValue(text),
         ...saveOverrides(
           repository: repository,
-          loaded: choice == null
-              ? const NoSave()
-              : Loaded(
-                  Save(
-                    pet: pet ?? PetState.newEgg(),
-                    lastSeen: noon.subtract(ago),
-                    reminders: choice,
-                  ),
-                ),
+          loaded: Loaded(
+            Save(
+              pet: pet ?? raisedPet,
+              lastSeen: noon.subtract(ago),
+              reminders: choice,
+            ),
+          ),
         ),
       ],
     );
@@ -66,7 +65,7 @@ void main() {
   Pet pet(ProviderContainer container) => container.read(petProvider.notifier);
 
   group('scheduling', () {
-    final hungry = PetState.newEgg().copyWith(fullness: 21);
+    final hungry = raisedPet.copyWith(fullness: 21);
 
     test('a save schedules the next need', () async {
       final container = start(choice: ReminderChoice.accepted, pet: hungry);
@@ -76,7 +75,7 @@ void main() {
 
       expect(notifications.scheduled, [
         (
-          message: 'Your pet is getting hungry.',
+          message: 'Pip is getting hungry.',
           at: noon.add(const Duration(minutes: 24)),
         ),
       ]);
@@ -94,7 +93,7 @@ void main() {
       // 51 to 19 is 32 drops of 12 minutes.
       expect(notifications.scheduled, [
         (
-          message: 'Your pet is getting hungry.',
+          message: 'Pip is getting hungry.',
           at: noon.add(const Duration(minutes: 32 * 12)),
         ),
       ]);

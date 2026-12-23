@@ -7,6 +7,9 @@ enum CareAction { meal, snack, bath, cuddle, medicine }
 
 /// Why a care action was refused.
 enum CareRejection {
+  /// The pet is still an egg, which only needs warming.
+  egg,
+
   /// The pet is napping or asleep for the night; only medicine can be given.
   asleep,
 
@@ -53,7 +56,7 @@ const int cuddleMood = 5;
 
 /// The player's care actions.
 abstract final class Care {
-  /// Gives [action] to [pet] at [now]. A napping or sleeping pet refuses
+  /// Gives [action] to [pet] at [now]. An egg refuses every action. A napping or sleeping pet refuses
   /// every care action but medicine; results are clamped to [statMax] by
   /// [PetState]. Medicine is only for a sick pet, once per sickness
   /// ([Sickness.giveMedicine]).
@@ -62,6 +65,7 @@ abstract final class Care {
   /// for a cuddle within the daily cap.
   static CareResult apply(PetState pet, CareAction action, DateTime now) =>
       switch (action) {
+        _ when pet.isEgg => const CareRejected(CareRejection.egg),
         CareAction.medicine => _medicine(pet),
         _ when pet.asleep => const CareRejected(CareRejection.asleep),
         CareAction.meal => _done(
