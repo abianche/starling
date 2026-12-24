@@ -14,7 +14,6 @@ import 'package:starling/state/clock.dart';
 import 'package:starling/state/flavor.dart';
 import 'package:starling/state/pet.dart';
 import 'package:starling/ui/care_buttons_overlay.dart';
-import 'package:starling/ui/debug_panel_overlay.dart';
 import 'package:starling/ui/need_bars_overlay.dart';
 import 'package:starling/ui/unreadable_save_screen.dart';
 
@@ -190,23 +189,14 @@ void main() {
       expect(find.text('Welcome back!'), findsOneWidget);
     });
 
-    testWidgets('still opens the debug panel in development', (tester) async {
-      final game = await pumpApp(
-        tester,
-        loaded: const NoSave(),
-        flavor: 'development',
-      );
+    testWidgets('has the debug button with an egg', (tester) async {
+      final game = await pumpApp(tester, loaded: const NoSave());
       expect(game.ref.read(petProvider).isEgg, isTrue);
-      await tester.longPressAt(
-        tester.getCenter(
-          find.descendant(
-            of: find.byType(DebugPanelOverlay),
-            matching: find.byType(GestureDetector),
-          ),
-        ),
-      );
-      await tester.pump();
-      expect(find.text('Debug'), findsOneWidget);
+
+      await tester.tap(find.text('Debug'));
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(find.text('Time speed'), findsOneWidget);
     });
   });
 
@@ -319,13 +309,6 @@ void main() {
   });
 
   group('debug panel', () {
-    Future<void> longPressNeedBars(WidgetTester tester) async {
-      await tester.longPressAt(
-        tester.getCenter(find.byType(NeedBar).first),
-      );
-      await tester.pump();
-    }
-
     Future<void> press(WidgetTester tester, String label) async {
       await tester.ensureVisible(find.text(label));
       await tester.pump();
@@ -333,17 +316,16 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
 
-    testWidgets('isn\'t in the production flavor', (tester) async {
-      final game = await pumpApp(tester);
-      await longPressNeedBars(tester);
+    for (final flavor in ['development', 'production']) {
+      testWidgets('its button opens it in $flavor', (tester) async {
+        await pumpApp(tester, flavor: flavor);
+        expect(find.text('Time speed'), findsNothing);
 
-      expect(game.overlays.isActive(Overlays.debugPanel), isFalse);
-      expect(find.byType(DebugPanelOverlay), findsNothing);
-      expect(find.text('Debug'), findsNothing);
-      expect(find.text('Time speed'), findsNothing);
-      // The debug panel is the only way into the pet lab.
-      expect(find.text('Open the lab'), findsNothing);
-    });
+        await press(tester, 'Debug');
+
+        expect(find.text('Time speed'), findsOneWidget);
+      });
+    }
 
     testWidgets('jumping 2 hours shows the away note over it', (tester) async {
       final game = await pumpApp(
@@ -355,8 +337,7 @@ void main() {
           reminders: ReminderChoice.declined,
         ),
       );
-      expect(find.text('Debug'), findsNothing);
-      await longPressNeedBars(tester);
+      await press(tester, 'Debug');
 
       await press(tester, '+10 min');
       expect(find.text('Welcome back!'), findsNothing);
@@ -369,7 +350,7 @@ void main() {
       await press(tester, 'OK');
       expect(find.text('Welcome back!'), findsNothing);
       await press(tester, 'Close');
-      expect(find.text('Debug'), findsNothing);
+      expect(find.text('Time speed'), findsNothing);
     });
 
     testWidgets('setting the pet sick shows the medicine button', (
@@ -377,7 +358,7 @@ void main() {
     ) async {
       await pumpApp(tester, flavor: 'development');
       expect(find.text('Medicine · 15 coins'), findsNothing);
-      await longPressNeedBars(tester);
+      await press(tester, 'Debug');
 
       await press(tester, 'Sick');
       await press(tester, 'Close');

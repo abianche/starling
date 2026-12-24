@@ -1,6 +1,6 @@
 # UI
 
-The Flutter overlays shown over the Flame game (the need bars, the coin balance, the care buttons, the egg hint, the naming panel, the away note, the reminder offer and the development-only debug panel with its pet lab), and the screen shown instead of the game when the save can't be read. They are the only code that produces text, read the pet from its provider and forward the player's actions to it. They share one pixel-art theme so they look like part of the game.
+The Flutter overlays shown over the Flame game (the need bars, the coin balance, the care buttons, the egg hint, the naming panel, the away note, the reminder offer and the debug panel with its pet lab), and the screen shown instead of the game when the save can't be read. They are the only code that produces text, read the pet from its provider and forward the player's actions to it. They share one pixel-art theme so they look like part of the game.
 
 ## Flows
 
@@ -13,7 +13,7 @@ The Flutter overlays shown over the Flame game (the need bars, the coin balance,
 - Reminder offer: after the first away note is closed, a panel like it asks whether the player wants reminders, with a yes and a no. It waits while an away note is open.
 - Reminder text: each need has one gentle line with the pet's name, or "Your pet" while it has none, in the language the app shows. It's built without a widget, because a save can happen off screen.
 - Care buttons: the coin balance on a small panel, then the care buttons in rows that wrap. A button whose action can't happen is shown dimmed and reads as disabled to screen readers (see GAME_DESIGN › Care buttons for when). A held button sinks one pixel. Its tap area reaches at least 48 logical pixels each way around the frame, so rows of buttons sit further apart on lower-scale screens.
-- Debug panel: in the development flavor only, a long press on the need bars, or on their place while they're hidden, opens a scrolling panel over the dimmed room, with time jumps, the time speed, a draggable bar per need, coins, rest, health and a new egg. The button of the current speed, rest or health is dimmed; an egg has no needs, rest or health to set. The away note shows over it after a jump.
+- Debug panel: a "Debug" button at the right edge under the need bars, in the same place while they're hidden, opens a scrolling panel over the dimmed room, with time jumps, the time speed, a draggable bar per need, coins, rest, health and a new egg. The button of the current speed, rest or health is dimmed; an egg has no needs, rest or health to set. The away note shows over it after a jump. Both flavors have it until the first store release, then development only ([#114](https://github.com/abianche/starling/issues/114)).
 - Pet lab: opened from the debug panel, in its place, and closing it goes back there. The preview, the seed and its back and forward arrows stay put while the controls scroll: a field for a seed, a random one, copying the seed, the look, the egg or an adult form, and each gene. Genes show as a position (3/8), not a name, because the lists can still change. The egg has no looks, so their buttons are dimmed. The stages between egg and adult aren't offered until they have drawings ([#42](https://github.com/abianche/starling/issues/42)).
 
 ## Rules and edge cases

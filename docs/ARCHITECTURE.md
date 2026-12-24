@@ -79,7 +79,7 @@ Who owns what:
 
 - `Simulator.advance(state, from, to)` moves the pet forward one step per wall-clock minute boundary crossed, so seconds carry over between calls. The minutes each need has spent towards its next drop are part of the pet state, so short advances add up exactly like one long one. On resume `CatchUp.run(state, lastSeen, now)` simulates the time since `lastSeen`, capped at the last 48 hours before now, and returns an `AwaySummary` as data for the away note; a clock moved backwards adds no time. The pet doesn't tick while the app is hidden, so the whole absence is caught up at once when it's shown again.
 - Sleep follows a `SleepSchedule` passed to `Simulator.advance` (22:00–07:00 by default, no settings yet), checked in the local time of each minute step, so the pet falls asleep and wakes at the right minute inside a long advance.
-- The debug panel, in the development flavor only, jumps in time by moving the clock provider ahead of the device clock, and runs it at ×1, ×60 or ×1440 to test a whole life in minutes. Neither is saved: the next start continues from a `lastSeen` in the future at ×1, so the pet keeps ageing.
+- The debug panel, in both flavors until the first store release and then in development only ([#114](https://github.com/abianche/starling/issues/114)), jumps in time by moving the clock provider ahead of the device clock, and runs it at ×1, ×60 or ×1440 to test a whole life in minutes. Neither is saved: the next start continues from a `lastSeen` in the future at ×1, so the pet keeps ageing.
 
 ## Saving
 

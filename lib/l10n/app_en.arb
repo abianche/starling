@@ -222,7 +222,7 @@
   },
   "debugTitle": "Debug",
   "@debugTitle": {
-    "description": "Title of the debug panel, in development builds only."
+    "description": "Title of the debug panel, and the button that opens it."
   },
   "debugClose": "Close",
   "@debugClose": {

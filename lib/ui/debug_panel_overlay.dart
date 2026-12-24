@@ -15,14 +15,14 @@ import 'pixel/pixel_canvas.dart';
 import 'pixel/pixel_theme.dart';
 import 'pixel/pixel_widgets.dart';
 
-/// The hidden debug panel: a long press on the need bars opens it. It jumps in
-/// time and speeds it up, sets the pet's state and opens the pet lab. `main`
-/// only adds it in the development flavor.
+/// The debug panel and the button that opens it, under the need bars. It jumps
+/// in time and speeds it up, sets the pet's state and opens the pet lab. `main`
+/// only adds it when the debug tools are enabled.
 class DebugPanelOverlay extends StatefulWidget {
   const DebugPanelOverlay({super.key});
 
-  /// The need bars' panel, which opens this one.
-  static const Size openerSize = Size(176, 84);
+  /// Where the need bars end, in game pixels from the top.
+  static const double _needBarsBottom = 84;
 
   @override
   State<DebugPanelOverlay> createState() => _DebugPanelOverlayState();
@@ -41,12 +41,16 @@ class _DebugPanelOverlayState extends State<DebugPanelOverlay> {
     if (!_open) {
       return PixelCanvas(
         child: Align(
-          alignment: Alignment.topCenter,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            excludeFromSemantics: true,
-            onLongPress: () => _setOpen(true),
-            child: SizedBox.fromSize(size: DebugPanelOverlay.openerSize),
+          alignment: Alignment.topRight,
+          child: Padding(
+            padding: const EdgeInsets.only(
+              top: DebugPanelOverlay._needBarsBottom,
+              right: 4,
+            ),
+            child: PixelButton(
+              onPressed: () => _setOpen(true),
+              label: AppLocalizations.of(context).debugTitle,
+            ),
           ),
         ),
       );

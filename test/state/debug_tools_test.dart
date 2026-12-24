@@ -248,26 +248,22 @@ void main() {
       device.advance(const Duration(minutes: 5));
     });
 
-    test('after a jump keeps the pet ageing', () {
-      final container = start(loaded: Loaded(saved));
-      expect(now(container), saved.lastSeen);
-      expect(pet(container), saved.pet);
+    for (final flavor in ['development', 'production']) {
+      test('after a jump keeps the pet ageing in $flavor', () {
+        final container = start(loaded: Loaded(saved), flavor: flavor);
+        expect(now(container), saved.lastSeen);
+        expect(pet(container), saved.pet);
 
-      device.advance(const Duration(minutes: 12));
-      container.read(petProvider.notifier).tick();
+        device.advance(const Duration(minutes: 12));
+        container.read(petProvider.notifier).tick();
 
-      expect(pet(container).fullness, saved.pet.fullness - 1);
-    });
+        expect(pet(container).fullness, saved.pet.fullness - 1);
+      });
+    }
 
     test('once the device has passed the jump follows its clock', () {
       device.advance(const Duration(hours: 5));
       final container = start(loaded: Loaded(saved));
-
-      expect(now(container), device.now);
-    });
-
-    test('in the production flavor never moves the clock', () {
-      final container = start(loaded: Loaded(saved), flavor: 'production');
 
       expect(now(container), device.now);
     });
