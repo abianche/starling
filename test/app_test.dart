@@ -340,6 +340,7 @@ void main() {
       expect(game.overlays.isActive(Overlays.debugPanel), isFalse);
       expect(find.byType(DebugPanelOverlay), findsNothing);
       expect(find.text('Debug'), findsNothing);
+      expect(find.text('Time speed'), findsNothing);
       // The debug panel is the only way into the pet lab.
       expect(find.text('Open the lab'), findsNothing);
     });

@@ -115,6 +115,19 @@ void main() {
     expect(find.text('New egg'), findsOneWidget);
   });
 
+  testWidgets('sets the time speed, dimming the current one', (tester) async {
+    final container = await pumpPanel(tester);
+    expect(enabled(tester, '×1'), isFalse);
+
+    for (final speed in [60, 1440, 1]) {
+      await press(tester, '×$speed');
+      expect(container.read(gameTimeProvider).speed, speed);
+      for (final other in [1, 60, 1440]) {
+        expect(enabled(tester, '×$other'), other != speed);
+      }
+    }
+  });
+
   testWidgets('a need is set by a tap or a drag, saved once', (tester) async {
     final container = await pumpPanel(tester);
     final bar = inPanel(find.byType(PixelBar)).first;

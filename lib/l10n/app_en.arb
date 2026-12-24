@@ -258,6 +258,19 @@
   "@debugJumpWakeUp": {
     "description": "Debug panel: button that jumps to when the pet next wakes from the night."
   },
+  "debugSpeed": "Time speed",
+  "@debugSpeed": {
+    "description": "Debug panel: title of the buttons that set how fast time runs."
+  },
+  "debugSpeedTimes": "×{speed}",
+  "@debugSpeedTimes": {
+    "description": "Debug panel: button that runs time this many times as fast.",
+    "placeholders": {
+      "speed": {
+        "type": "int"
+      }
+    }
+  },
   "debugCoins": "Coins: {coins}",
   "@debugCoins": {
     "description": "Debug panel: the coin balance, over the buttons that change it.",

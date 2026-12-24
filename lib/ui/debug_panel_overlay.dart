@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../domain/debug_edit.dart';
 import '../domain/pet_state.dart';
 import '../l10n/app_localizations.dart';
+import '../state/clock.dart';
 import '../state/debug_tools.dart';
 import '../state/pet.dart';
 import 'debug_section.dart';
@@ -15,8 +16,8 @@ import 'pixel/pixel_theme.dart';
 import 'pixel/pixel_widgets.dart';
 
 /// The hidden debug panel: a long press on the need bars opens it. It jumps in
-/// time, sets the pet's state and opens the pet lab. `main` only adds it in the
-/// development flavor.
+/// time and speeds it up, sets the pet's state and opens the pet lab. `main`
+/// only adds it in the development flavor.
 class DebugPanelOverlay extends StatefulWidget {
   const DebugPanelOverlay({super.key});
 
@@ -87,6 +88,7 @@ class _Panel extends ConsumerWidget {
     final pet = ref.watch(petProvider);
     final tools = ref.read(debugToolsProvider);
     final health = DebugHealth.of(pet);
+    final speed = ref.watch(gameTimeProvider.select((time) => time.speed));
 
     PixelButton healthButton(DebugHealth value, String label) => PixelButton(
       onPressed: health == value ? null : () => tools.setHealth(value),
@@ -129,6 +131,18 @@ class _Panel extends ConsumerWidget {
                       onPressed: tools.jumpToWakeUp,
                       label: l10n.debugJumpWakeUp,
                     ),
+                  ],
+                ),
+                DebugSection(
+                  title: l10n.debugSpeed,
+                  children: [
+                    for (final value in timeSpeeds)
+                      PixelButton(
+                        onPressed: value == speed
+                            ? null
+                            : () => tools.setSpeed(value),
+                        label: l10n.debugSpeedTimes(value),
+                      ),
                   ],
                 ),
                 if (!pet.isEgg)
