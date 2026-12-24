@@ -29,6 +29,24 @@ bool _cutOff(Grid grid) {
       grid.any((row) => cut(row.first) || cut(row.last));
 }
 
+/// The typical contrast between the closed eyes' [line] in [grid] and the
+/// pixels right above and below it.
+double _eyeContrast(Grid grid, String line) {
+  final contrasts = <double>[];
+  // Around the left eye, clear of the beak and cheeks.
+  for (var x = 20; x <= 27; x++) {
+    for (var y = 26; y <= 33; y++) {
+      if (grid[y][x] != line) continue;
+      for (final around in [grid[y - 1][x], grid[y + 1][x]]) {
+        if (around != line) contrasts.add(contrast(line, around!));
+      }
+    }
+  }
+  expect(contrasts, isNotEmpty);
+  contrasts.sort();
+  return contrasts[contrasts.length ~/ 2];
+}
+
 void main() {
   test('each variant of each gene changes the drawing, in every look', () {
     final variants = <String, List<Genome>>{
@@ -126,7 +144,7 @@ void main() {
     }
   });
 
-  test('closed eyes stand out from the plumage around them', () {
+  test('closed eyes stand out from what is drawn around them', () {
     for (final palette in PaletteGene.values) {
       for (final eyes in EyesGene.values) {
         for (final markings in MarkingsGene.values) {
@@ -135,11 +153,18 @@ void main() {
             eyes: eyes,
             markings: markings,
           );
-          for (final colour in eyeSurface(genome)) {
+          for (final look in [Expression.happy, Expression.asleep]) {
             expect(
-              contrast(eyeLine(genome), colour),
+              _eyeContrast(
+                creature(
+                  genome: genome,
+                  form: CreatureForm.sage,
+                  expression: look,
+                ),
+                eyeLine(genome),
+              ),
               greaterThanOrEqualTo(3),
-              reason: '$genome',
+              reason: '$genome, ${look.name}',
             );
           }
         }

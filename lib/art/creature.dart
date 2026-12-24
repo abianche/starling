@@ -553,8 +553,9 @@ _Eyes _eyes(EyesGene gene) => switch (gene) {
 /// The colours around the eyes, which closed eyes are drawn on.
 List<String> eyeSurface(Genome genome) {
   final p = palettes[genome.palette]!;
-  if (genome.markings == MarkingsGene.mask) return [p.accent];
+  // The ring is drawn over the mask.
   if (genome.eyes == EyesGene.ringed) return [p.speck];
+  if (genome.markings == MarkingsGene.mask) return [p.accent];
   return [p.mid, p.light];
 }
 
@@ -569,7 +570,6 @@ void _drawEyes(
   Expression expression,
 ) {
   final eyes = _eyes(genome.eyes);
-  final masked = genome.markings == MarkingsGene.mask;
   final ringed = genome.eyes == EyesGene.ringed;
   final line = eyeLine(genome);
   const ey = _eyeY;
@@ -632,11 +632,7 @@ void _drawEyes(
     if (expression == Expression.sick) {
       // Heavy lids: the top of each eye is covered, with an outline at the
       // lid's edge.
-      final lid = masked
-          ? p.accent
-          : ringed
-          ? p.speck
-          : p.mid;
+      final lid = eyeSurface(genome).first;
       _eachPixel((x, y, _, _) {
         if (!ellipseIn(x, y, ex, ey, eyes.rx, eyes.ry)) return;
         if (y < ey - 1) g[y][x] = lid;
