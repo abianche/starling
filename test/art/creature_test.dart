@@ -1,8 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:starling/art/creature.dart';
 import 'package:starling/art/pixels.dart';
+import 'package:starling/domain/genome.dart';
 
 import 'fingerprint.dart';
+import 'genomes.dart';
 
 const _looks = [
   Expression.idle,
@@ -12,78 +14,312 @@ const _looks = [
   Expression.sick,
 ];
 
+String _drawn(
+  Genome genome, [
+  CreatureForm form = CreatureForm.sage,
+  Expression expression = Expression.idle,
+]) => fingerprint(creature(genome: genome, form: form, expression: expression));
+
+/// Whether any colour but the outline touches the sprite's edge, which means
+/// part of the creature was cut off.
+bool _cutOff(Grid grid) {
+  bool cut(String? colour) => colour != null && colour != ink;
+  return grid.first.any(cut) ||
+      grid.last.any(cut) ||
+      grid.any((row) => cut(row.first) || cut(row.last));
+}
+
+/// The typical contrast between the closed eyes' [line] in [grid] and the
+/// pixels right above and below it.
+double _eyeContrast(Grid grid, String line) {
+  final contrasts = <double>[];
+  // Around the left eye, clear of the beak and cheeks.
+  for (var x = 20; x <= 27; x++) {
+    for (var y = 26; y <= 33; y++) {
+      if (grid[y][x] != line) continue;
+      for (final around in [grid[y - 1][x], grid[y + 1][x]]) {
+        if (around != line) contrasts.add(contrast(line, around!));
+      }
+    }
+  }
+  expect(contrasts, isNotEmpty);
+  contrasts.sort();
+  return contrasts[contrasts.length ~/ 2];
+}
+
 void main() {
-  test('every form keeps its exact pixels in every look', () {
-    // Taken from sprites that matched the PNGs the game used to ship.
-    const fingerprints = {
-      CreatureForm.darter: [
-        'c7dfc6fd',
-        '34d4f384',
-        '2cacf107',
-        'dc5ae6ff',
-        '7bfe0ff7',
+  test('each variant of each gene changes the drawing, in every look', () {
+    final variants = <String, List<Genome>>{
+      'body': [
+        for (final v in BodyGene.values) plainGenome.copyWith(body: v),
       ],
-      CreatureForm.sage: [
-        'f85d14a4',
-        '724c5a40',
-        'a7333716',
-        '4fcc399a',
-        '0d71d3fa',
+      'wings': [
+        for (final v in WingsGene.values) plainGenome.copyWith(wings: v),
       ],
-      CreatureForm.bulwark: [
-        '4573093e',
-        '89e71b7b',
-        '58e5eac6',
-        '5d73b62b',
-        '0733c40a',
+      'tail': [
+        for (final v in TailGene.values) plainGenome.copyWith(tail: v),
       ],
-      CreatureForm.lumen: [
-        '42e5b636',
-        'b31fdc05',
-        'f08b9630',
-        'e24aac20',
-        '7a841014',
+      'markings': [
+        for (final v in MarkingsGene.values) plainGenome.copyWith(markings: v),
       ],
-      CreatureForm.aurora: [
-        '950f31e6',
-        '9de71136',
-        '591af38c',
-        'fb7705f0',
-        'df0e058c',
-      ],
-      CreatureForm.scrapwing: [
-        '406f583a',
-        '96f0c662',
-        '763d5d5c',
-        '1535c71c',
-        '562dade4',
+      'palette': [
+        for (final v in PaletteGene.values) plainGenome.copyWith(palette: v),
       ],
     };
-    expect(fingerprints.keys, CreatureForm.values);
-    for (final MapEntry(key: form, value: expected) in fingerprints.entries) {
+    for (final MapEntry(key: gene, value: genomes) in variants.entries) {
+      for (final form in CreatureForm.values) {
+        for (final look in _looks) {
+          expect(
+            {for (final genome in genomes) _drawn(genome, form, look)},
+            hasLength(genomes.length),
+            reason: '$gene on ${form.name}, ${look.name}',
+          );
+        }
+      }
+    }
+    // Closed eyes hide the iris, so eyes only have to differ when open.
+    for (final look in [Expression.idle, Expression.sad, Expression.sick]) {
       expect(
-        [for (final look in _looks) fingerprint(form.draw(look))],
-        expected,
-        reason: form.name,
+        {
+          for (final v in EyesGene.values)
+            _drawn(plainGenome.copyWith(eyes: v), CreatureForm.sage, look),
+        },
+        hasLength(EyesGene.values.length),
+        reason: 'eyes, ${look.name}',
       );
     }
   });
 
-  test('every sprite is 64×64', () {
-    for (final form in CreatureForm.values) {
-      final grid = form.draw(Expression.idle);
-      expect(grid, hasLength(64));
-      expect(grid, everyElement(hasLength(64)));
+  test('every form is a different sprite on any genome', () {
+    for (var seed = 0; seed < 200; seed++) {
+      final genome = Genome.fromSeed(seed);
+      expect(
+        {for (final form in CreatureForm.values) _drawn(genome, form)},
+        hasLength(CreatureForm.values.length),
+        reason: 'seed $seed',
+      );
     }
   });
 
-  test('a palette recolours the plumage but keeps the shape', () {
-    final a = creature(palette: 'sage'), b = creature(palette: 'bulwark');
-    List<bool> mask(Grid g) => [
-      for (final row in g)
-        for (final c in row) c != null,
-    ];
-    expect(mask(b), mask(a));
-    expect(b, isNot(a));
+  test('every look is a different sprite', () {
+    for (var seed = 0; seed < 200; seed++) {
+      expect(
+        {
+          for (final look in _looks)
+            _drawn(Genome.fromSeed(seed), CreatureForm.sage, look),
+        },
+        hasLength(_looks.length),
+        reason: 'seed $seed',
+      );
+    }
+  });
+
+  test('nothing is cut off at the sprite\'s edge', () {
+    for (var seed = 0; seed < 1000; seed++) {
+      final genome = Genome.fromSeed(seed);
+      final form = CreatureForm.values[seed % CreatureForm.values.length];
+      final look = _looks[seed % _looks.length];
+      final grid = creature(genome: genome, form: form, expression: look);
+      expect((grid.length, grid[0].length), (64, 64));
+      expect(_cutOff(grid), isFalse, reason: 'seed $seed, ${form.name}');
+    }
+    // The shapes that reach furthest, on every form.
+    for (final body in BodyGene.values) {
+      for (final wings in WingsGene.values) {
+        for (final tail in TailGene.values) {
+          for (final form in CreatureForm.values) {
+            final genome = plainGenome.copyWith(
+              body: body,
+              wings: wings,
+              tail: tail,
+            );
+            expect(
+              _cutOff(creature(genome: genome, form: form)),
+              isFalse,
+              reason: '$genome, ${form.name}',
+            );
+          }
+        }
+      }
+    }
+  });
+
+  test('closed eyes stand out from what is drawn around them', () {
+    for (final palette in PaletteGene.values) {
+      for (final eyes in EyesGene.values) {
+        for (final markings in MarkingsGene.values) {
+          final genome = plainGenome.copyWith(
+            palette: palette,
+            eyes: eyes,
+            markings: markings,
+          );
+          for (final look in [Expression.happy, Expression.asleep]) {
+            expect(
+              _eyeContrast(
+                creature(
+                  genome: genome,
+                  form: CreatureForm.sage,
+                  expression: look,
+                ),
+                eyeLine(genome),
+              ),
+              greaterThanOrEqualTo(3),
+              reason: '$genome, ${look.name}',
+            );
+          }
+        }
+      }
+    }
+  });
+
+  test('sad brows stand out from what they cover', () {
+    for (final palette in PaletteGene.values) {
+      for (final eyes in EyesGene.values) {
+        for (final markings in MarkingsGene.values) {
+          for (final form in CreatureForm.values) {
+            final genome = plainGenome.copyWith(
+              palette: palette,
+              eyes: eyes,
+              markings: markings,
+            );
+            Grid draw(Expression look) =>
+                creature(genome: genome, form: form, expression: look);
+            final idle = draw(Expression.idle);
+            final asleep = draw(Expression.asleep);
+            final sad = draw(Expression.sad);
+            // Outside the open eyes, which are where closing them changes
+            // something, only the brows set a sad creature apart up here.
+            var clear = 0;
+            for (var y = 12; y <= 28; y++) {
+              for (var x = 0; x < 64; x++) {
+                final (under, over) = (idle[y][x], sad[y][x]);
+                if (under == over || under != asleep[y][x]) continue;
+                if (contrast(under!, over!) >= 3) clear++;
+              }
+            }
+            // Of 28 brow pixels: markings a brow crosses can hide some.
+            expect(
+              clear,
+              greaterThanOrEqualTo(12),
+              reason: '$genome, ${form.name}',
+            );
+          }
+        }
+      }
+    }
+  });
+
+  test('open eyes stand out from what is drawn around them', () {
+    const white = '#FFFFFF';
+    const inside = {white, '#121019', '#3A2D5C', '#E08A1E', '#1FA39A'};
+    for (final palette in PaletteGene.values) {
+      for (final eyes in EyesGene.values) {
+        for (final markings in MarkingsGene.values) {
+          final genome = plainGenome.copyWith(
+            palette: palette,
+            eyes: eyes,
+            markings: markings,
+          );
+          final grid = creature(genome: genome, form: CreatureForm.sage);
+          // From the middle of the left eye outwards, on the rows across it.
+          const middle = 24;
+          final edges = <double>[];
+          for (var y = 27; y <= 31; y++) {
+            var x = middle;
+            while (inside.contains(grid[y][x])) {
+              x--;
+            }
+            // Further out, the eye would have run into something white.
+            expect(middle - x, lessThanOrEqualTo(6), reason: '$genome');
+            edges.add(contrast(white, grid[y][x]!));
+          }
+          edges.sort();
+          expect(
+            edges[edges.length ~/ 2],
+            greaterThanOrEqualTo(3),
+            reason: '$genome',
+          );
+        }
+      }
+    }
+  });
+
+  test('the same creature keeps its exact pixels in every look', () {
+    // A different genome for each form.
+    const fingerprints = {
+      CreatureForm.darter: [
+        '2b1b9219',
+        'f54b8511',
+        '98e00efb',
+        '1a7de342',
+        '0e3ddc5b',
+      ],
+      CreatureForm.sage: [
+        'b9b53abf',
+        'a0945e7d',
+        '17618b8d',
+        '603b99d5',
+        '66ef9171',
+      ],
+      CreatureForm.bulwark: [
+        'c11bc25c',
+        '338282a6',
+        'df3649bc',
+        'fa69e98e',
+        'e0774796',
+      ],
+      CreatureForm.lumen: [
+        '688a5740',
+        'c6f9b0ba',
+        '33aba4b5',
+        '4c27817e',
+        'bffce3c0',
+      ],
+      CreatureForm.aurora: [
+        'dda798a9',
+        '63a790f8',
+        '25d543b3',
+        'f6b67c8f',
+        '21ebc1ef',
+      ],
+      CreatureForm.scrapwing: [
+        'dff6a638',
+        '9b1e5fc8',
+        '5d49dcda',
+        '30917fca',
+        'efb62cbf',
+      ],
+      CreatureForm.muddle: [
+        'a61213d0',
+        'cb3a8f5e',
+        '307c1066',
+        'baa23e4e',
+        '19a0bde2',
+      ],
+      CreatureForm.brute: [
+        '466d67ac',
+        'f48a61c6',
+        'ed2a643a',
+        '2572535e',
+        'd66f0820',
+      ],
+      CreatureForm.mope: [
+        'ad769ddb',
+        '496ad01b',
+        '6b9aa677',
+        '718e4133',
+        '8fb9a04b',
+      ],
+    };
+    expect(
+      {
+        for (final form in CreatureForm.values)
+          form: [
+            for (final look in _looks)
+              _drawn(Genome.fromSeed(form.index), form, look),
+          ],
+      },
+      fingerprints,
+    );
   });
 }

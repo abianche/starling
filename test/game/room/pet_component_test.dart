@@ -15,6 +15,7 @@ import 'package:starling/game/starling_game.dart';
 import 'package:starling/state/clock.dart';
 import 'package:starling/state/pet.dart';
 
+import '../../art/genomes.dart';
 import '../../data/fake_save_repository.dart';
 import '../../state/fake_clock.dart';
 import '../../domain/raised_pet.dart';
@@ -152,7 +153,9 @@ void main() {
           await show(tester, state);
           expect(pet.current, look);
           final (shown, drawn) = (await tester.runAsync(() async {
-            final image = await gridImage(drawPet(CreatureForm.sage, look));
+            final image = await gridImage(
+              drawPet(plainGenome, CreatureForm.sage, look),
+            );
             return (
               await pet.sprite!.image.toByteData(),
               await image.toByteData(),

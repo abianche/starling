@@ -8,33 +8,41 @@ import 'package:flame/components.dart';
 import '../../art/creature.dart';
 import '../../art/egg.dart';
 import '../../art/pixels.dart';
+import '../../domain/genome.dart';
 import 'pet_look.dart';
 
-/// The sprite of [form] for every look, the egg included.
+/// The sprite of [genome] as [form] for every look, the egg included.
 ///
 /// Each one is drawn the first time it's asked for, then kept in [images].
 Future<Map<PetLook, Sprite>> petSprites(
   Images images,
+  Genome genome,
   CreatureForm form,
 ) async => {
   for (final look in PetLook.values)
     look: Sprite(
       await images.fetchOrGenerate(
-        look == PetLook.egg ? 'egg' : 'creature/${form.name}/${look.name}',
-        () => gridImage(drawPet(form, look)),
+        look == PetLook.egg
+            ? 'egg/${genome.palette.name}'
+            : 'creature/$genome/${form.name}/${look.name}',
+        () => gridImage(drawPet(genome, form, look)),
       ),
     ),
 };
 
-/// The pixels of [form] with [look].
-Grid drawPet(CreatureForm form, PetLook look) => switch (look) {
-  PetLook.egg => egg(),
-  PetLook.idle => form.draw(Expression.idle),
-  PetLook.happy => form.draw(Expression.happy),
-  PetLook.sad => form.draw(Expression.sad),
-  PetLook.asleep => form.draw(Expression.asleep),
-  PetLook.sick => form.draw(Expression.sick),
-};
+/// The pixels of [genome] as [form] with [look].
+Grid drawPet(Genome genome, CreatureForm form, PetLook look) {
+  Grid draw(Expression expression) =>
+      creature(genome: genome, form: form, expression: expression);
+  return switch (look) {
+    PetLook.egg => egg(genome.palette),
+    PetLook.idle => draw(Expression.idle),
+    PetLook.happy => draw(Expression.happy),
+    PetLook.sad => draw(Expression.sad),
+    PetLook.asleep => draw(Expression.asleep),
+    PetLook.sick => draw(Expression.sick),
+  };
+}
 
 /// [grid] as an image of the same size.
 Future<Image> gridImage(Grid grid) {

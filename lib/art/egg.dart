@@ -1,14 +1,11 @@
-/// The egg sprite: pale blue with speckles, like a real starling's.
+/// The egg sprite: a pale shell with speckles, like a real starling's.
 library;
 
 import 'dart:math' as math;
 
+import '../domain/genome.dart';
+import 'palettes.dart';
 import 'pixels.dart';
-
-const _base = '#BFE6FA';
-const _light = '#E6F6FF';
-const _shade = '#8CC8EA';
-const _dark = '#4FA3D9';
 
 /// Speckles as (x, y, width, height).
 const _speckles = [
@@ -24,7 +21,13 @@ const _speckles = [
   (29, 51, 2, 1),
 ];
 
-Grid egg() {
+/// Draws the egg of a pet with [palette].
+Grid egg(PaletteGene palette) {
+  final p = palettes[palette]!;
+  final base = mix(p.light, '#FFFFFF', 0.45);
+  final light = mix(p.light, '#FFFFFF', 0.8);
+  final shade = mix(p.light, p.mid, 0.25);
+  final speckle = mix(p.mid, p.dark, 0.5);
   final g = blank(64, 64);
   const cx = 32.0, cy = 38.0, width = 17.0;
   bool inside(int x, int y) =>
@@ -36,16 +39,16 @@ Grid egg() {
       final dx = (x + 0.5 - 26) / width, dy = (y + 0.5 - 28) / 21;
       final d = math.sqrt(dx * dx + dy * dy);
       g[y][x] = d < 0.35
-          ? _light
+          ? light
           : d < 1.05
-          ? _base
-          : _shade;
+          ? base
+          : shade;
     }
   }
   for (final (left, top, w, h) in _speckles) {
     for (var y = top; y < top + h; y++) {
       for (var x = left; x < left + w; x++) {
-        if (inside(x, y)) g[y][x] = _dark;
+        if (inside(x, y)) g[y][x] = speckle;
       }
     }
   }
