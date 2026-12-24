@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:starling/data/save.dart';
 import 'package:starling/data/save_repository.dart';
 import 'package:starling/domain/pet_state.dart';
+import 'package:starling/state/egg_seed.dart';
 import 'package:starling/state/save.dart';
 
 /// Keeps saves in memory, newest last.
@@ -27,7 +28,8 @@ Loaded loadedPet(
 }) => Loaded(Save(pet: pet, lastSeen: lastSeen, reminders: reminders));
 
 /// Overrides for the save providers: [repository] (a new
-/// [FakeSaveRepository] by default) and what loading found at start.
+/// [FakeSaveRepository] by default) and what loading found at start. New eggs
+/// get seed 1.
 List<Override> saveOverrides({
   SaveRepository? repository,
   LoadResult loaded = const NoSave(),
@@ -36,4 +38,5 @@ List<Override> saveOverrides({
     repository ?? FakeSaveRepository(loaded),
   ),
   loadedSaveProvider.overrideWithValue(loaded),
+  eggSeedProvider.overrideWithValue(() => 1),
 ];

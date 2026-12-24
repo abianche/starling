@@ -28,7 +28,7 @@ void main() {
 
   test('only a hatched pet without a name can be named', () {
     final now = DateTime.utc(2026, 12, 20);
-    final egg = PetState.newEgg(now);
+    final egg = PetState.newEgg(now, seed: 1);
     final hatched = egg.copyWith(stage: LifeStage.hatchling, hatchedAt: now);
 
     expect(PetName.give(egg, 'Pip'), egg);

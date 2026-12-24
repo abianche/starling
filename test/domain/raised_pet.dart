@@ -5,4 +5,5 @@ import 'package:starling/domain/pet_state.dart';
 /// test moves time.
 final raisedPet = PetState.newEgg(
   DateTime.utc(2026, 12, 1),
+  seed: 1,
 ).copyWith(name: 'Pip', stage: LifeStage.fledgling);

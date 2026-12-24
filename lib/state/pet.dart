@@ -10,6 +10,7 @@ import '../domain/pet_name.dart';
 import '../domain/pet_state.dart';
 import '../domain/sleep.dart';
 import 'clock.dart';
+import 'egg_seed.dart';
 import 'reminders.dart';
 import 'save.dart';
 
@@ -45,7 +46,7 @@ class Pet extends Notifier<PetState> {
         _simulatedTo = save.lastSeen;
       case NoSave():
         _simulatedTo = _now();
-        start = PetState.newEgg(_simulatedTo);
+        start = _newEgg();
       case Unreadable(:final error):
         throw StateError('No pet to show: the save is unreadable ($error)');
     }
@@ -130,9 +131,13 @@ class Pet extends Notifier<PetState> {
   /// earlier than the old pet's. For the debug tools.
   void startOver() {
     _simulatedTo = _now();
-    state = PetState.newEgg(_simulatedTo);
+    state = _newEgg();
     _saveInBackground();
   }
+
+  /// An egg laid at the clock's time, one of a kind.
+  PetState _newEgg() =>
+      PetState.newEgg(_simulatedTo, seed: ref.read(eggSeedProvider)());
 
   void _startTicking() {
     _stopTicking();

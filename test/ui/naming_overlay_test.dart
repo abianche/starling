@@ -17,7 +17,7 @@ import 'pixel/fits.dart';
 
 void main() {
   final now = DateTime(2026, 12, 20, 12);
-  final egg = PetState.newEgg(now);
+  final egg = PetState.newEgg(now, seed: 1);
   final hatched = Growth.hatch(egg, now);
 
   Future<ProviderContainer> pumpOverlays(

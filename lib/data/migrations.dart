@@ -1,5 +1,7 @@
+import '../domain/genome.dart';
+
 /// The save format version this build writes.
-const int saveFormatVersion = 4;
+const int saveFormatVersion = 5;
 
 /// A step that turns a save of one format version into the next.
 typedef Migration = Map<String, Object?> Function(Map<String, Object?> json);
@@ -11,6 +13,7 @@ const List<Migration> migrations = [
   _addReminders,
   _addJuvenileCareQuality,
   _addEgg,
+  _addGenome,
 ];
 
 /// Version 2 remembers the player's answer about reminders.
@@ -40,6 +43,35 @@ Map<String, Object?> _addEgg(Map<String, Object?> json) {
       'egg': pet['stage'] == 'egg'
           ? {'laidAt': json['lastSeen'], 'warmTaps': 0}
           : null,
+    },
+  };
+}
+
+/// Version 5 keeps the pet's genome and the seed it came from. A pet from
+/// before it gets the seed in the time it hatched, or was laid while still an
+/// egg, so the same save always gives the same look.
+Map<String, Object?> _addGenome(Map<String, Object?> json) {
+  final pet = json['pet']! as Map;
+  final born = pet['stage'] == 'egg'
+      ? (pet['egg']! as Map)['laidAt']
+      : pet['hatchedAt'];
+  final seed =
+      DateTime.parse(born! as String).microsecondsSinceEpoch & 0xFFFFFFFF;
+  final genome = Genome.fromSeed(seed);
+  return {
+    ...json,
+    'formatVersion': 5,
+    'pet': {
+      ...pet,
+      'seed': seed,
+      'genome': {
+        'body': genome.body.name,
+        'eyes': genome.eyes.name,
+        'wings': genome.wings.name,
+        'tail': genome.tail.name,
+        'markings': genome.markings.name,
+        'palette': genome.palette.name,
+      },
     },
   };
 }

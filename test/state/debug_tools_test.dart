@@ -138,12 +138,12 @@ void main() {
       ..reset();
 
     expect(now(container), noon);
-    expect(pet(container), PetState.newEgg(noon));
+    expect(pet(container), PetState.newEgg(noon, seed: 1));
     expect(container.read(awayNoteProvider), isNull);
     expect(
       repository.saves.last,
       Save(
-        pet: PetState.newEgg(noon),
+        pet: PetState.newEgg(noon, seed: 1),
         lastSeen: noon,
         reminders: ReminderChoice.notAsked,
       ),

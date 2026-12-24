@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:starling/domain/care_quality.dart';
+import 'package:starling/domain/genome.dart';
 import 'package:starling/domain/pet_state.dart';
 import 'package:starling/domain/simulator.dart';
 
@@ -9,6 +10,8 @@ PetState _pet({
   int mood = 100,
   int hygiene = 100,
 }) => PetState(
+  genome: Genome.fromSeed(1),
+  seed: 1,
   name: 'Pip',
   fullness: fullness,
   energy: energy,
