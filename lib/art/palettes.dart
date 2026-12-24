@@ -32,15 +32,15 @@ class Palette {
 
   final String cheek;
 
-  /// The dark and the pale line closed eyes can be drawn with.
-  static const _lines = [ink, '#F7F3FF'];
+  /// The dark and the pale line closed eyes and sad brows can be drawn with.
+  static const darkLine = ink, paleLine = '#F7F3FF';
 
   /// The colour of closed eyes drawn on [surface]: whichever of a dark and a
   /// pale line stands out most against all of it.
   static String eyeLine(List<String> surface) {
     double worst(String line) =>
         surface.map((colour) => contrast(line, colour)).reduce(math.min);
-    return worst(_lines[0]) >= worst(_lines[1]) ? _lines[0] : _lines[1];
+    return worst(darkLine) >= worst(paleLine) ? darkLine : paleLine;
   }
 }
 

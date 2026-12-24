@@ -34,12 +34,19 @@ void main() {
     };
     for (final MapEntry(key: look, value: expression) in expressions.entries) {
       expect(
-        drawPet(CreatureForm.sage, look),
-        CreatureForm.sage.draw(expression),
+        drawPet(plainGenome, CreatureForm.sage, look),
+        creature(
+          genome: plainGenome,
+          form: CreatureForm.sage,
+          expression: expression,
+        ),
         reason: look.name,
       );
     }
-    expect(drawPet(CreatureForm.sage, PetLook.egg), egg());
+    expect(
+      drawPet(plainGenome, CreatureForm.sage, PetLook.egg),
+      egg(plainGenome.palette),
+    );
   });
 
   test('a sprite is drawn once, then reused', () async {
