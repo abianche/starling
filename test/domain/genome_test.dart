@@ -3,8 +3,9 @@ import 'package:starling/domain/genome.dart';
 import 'package:starling/domain/seeded_random.dart';
 
 void main() {
-  test('a seed gives the same genome for ever', () {
-    // Never update these: a change here turns existing seeds into other pets.
+  test('a seed gives the same genome every time', () {
+    // After the first public release, updating these gives existing seeds other
+    // pets.
     const genomes = {
       0: Genome(
         body: BodyGene.tall,
@@ -44,8 +45,9 @@ void main() {
     }
   });
 
-  test('the variants and their order never change', () {
-    // Never update these: a seed picks variants by position.
+  test('the variants and their order don't change by accident', () {
+    // A seed picks variants by position. After the first public release,
+    // updating these gives existing seeds other pets.
     List<String> names(List<Enum> variants) => [
       for (final v in variants) v.name,
     ];
