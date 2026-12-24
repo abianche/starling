@@ -1,5 +1,8 @@
-/// Grid helpers shared by the creature and item generators.
+/// Pixel grids and the helpers that draw on them, shared by the creature, the
+/// egg and the sprite script's items.
 library;
+
+import 'dart:typed_data';
 
 /// A sprite as rows of hex colours (`#RRGGBB` or `#RRGGBBAA`); null is
 /// transparent.
@@ -27,6 +30,26 @@ Grid outline(Grid g, [String color = ink]) {
           }
         }
       }
+    }
+  }
+  return out;
+}
+
+/// The pixels of [g] row by row, four bytes (RGBA) each.
+Uint8List rgbaBytes(Grid g) {
+  final out = Uint8List(g.length * g[0].length * 4);
+  var i = 0;
+  for (final row in g) {
+    for (final c in row) {
+      if (c != null) {
+        int at(int start) =>
+            int.parse(c.substring(start, start + 2), radix: 16);
+        out[i] = at(1);
+        out[i + 1] = at(3);
+        out[i + 2] = at(5);
+        out[i + 3] = c.length == 9 ? at(7) : 255;
+      }
+      i += 4;
     }
   }
   return out;

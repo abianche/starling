@@ -1,0 +1,69 @@
+import 'package:flame/cache.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:starling/art/creature.dart';
+import 'package:starling/art/egg.dart';
+import 'package:starling/art/pixels.dart';
+import 'package:starling/game/room/pet_look.dart';
+import 'package:starling/game/room/pet_sprites.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('every look is its own 64×64 sprite', () async {
+    final sprites = await petSprites(Images(), CreatureForm.sage);
+
+    expect(sprites.keys, PetLook.values);
+    final pixels = <String>{};
+    for (final sprite in sprites.values) {
+      expect((sprite.image.width, sprite.image.height), (64, 64));
+      pixels.add('${(await sprite.image.toByteData())!.buffer.asUint8List()}');
+    }
+    expect(pixels, hasLength(PetLook.values.length));
+  });
+
+  test('each look is drawn with its own expression', () {
+    const expressions = {
+      PetLook.idle: Expression.idle,
+      PetLook.happy: Expression.happy,
+      PetLook.sad: Expression.sad,
+      PetLook.asleep: Expression.asleep,
+      PetLook.sick: Expression.sick,
+    };
+    for (final MapEntry(key: look, value: expression) in expressions.entries) {
+      expect(
+        drawPet(CreatureForm.sage, look),
+        CreatureForm.sage.draw(expression),
+        reason: look.name,
+      );
+    }
+    expect(drawPet(CreatureForm.sage, PetLook.egg), egg());
+  });
+
+  test('a sprite is drawn once, then reused', () async {
+    final images = Images();
+    final first = await petSprites(images, CreatureForm.sage);
+    final second = await petSprites(images, CreatureForm.sage);
+    final other = await petSprites(images, CreatureForm.lumen);
+
+    for (final look in PetLook.values) {
+      expect(second[look]!.image, same(first[look]!.image));
+    }
+    expect(other[PetLook.idle]!.image, isNot(same(first[PetLook.idle]!.image)));
+  });
+
+  test(
+    'an image holds the grid\'s pixels, see-through ones included',
+    () async {
+      final Grid grid = [
+        ['#FF8000', null, '#2B214026'],
+      ];
+      final data = await (await gridImage(grid)).toByteData();
+      // The engine keeps colours multiplied by their alpha: 0x2B × 0x26 / 255.
+      expect(data!.buffer.asUint8List(), [
+        0xFF, 0x80, 0, 0xFF, //
+        0, 0, 0, 0,
+        6, 5, 10, 0x26,
+      ]);
+    },
+  );
+}

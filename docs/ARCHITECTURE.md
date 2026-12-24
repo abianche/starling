@@ -20,14 +20,15 @@ lib/
   main.dart
   l10n/        # ARB files; generated AppLocalizations (gitignored)
   domain/      # pure Dart: pet state, stats, life stages, Simulator, Evolution
+  art/         # pure Dart: draws the creature and its egg as pixel grids
   data/        # SaveRepository: the ONLY place that touches storage
   state/       # Riverpod providers: app state shared by the game and the overlays
   game/        # Flame: StarlingGame, PetComponent, one component per minigame
   ui/          # Flutter widgets shown as Flame overlays: need bars, care buttons, menus
   services/    # platform services such as local notifications
 test/          # mirrors lib/; test/tool/ covers tool/
-tool/sprites/  # the sprite script: exports the PNGs in assets/images/ (see its README)
-assets/images/ # exported sprites, committed
+tool/sprites/  # the sprite script: exports the item and icon PNGs in assets/images/ (see its README)
+assets/images/ # exported items and icons, committed
 assets/fonts/  # the UI's pixel font and its license
 ```
 
@@ -35,6 +36,7 @@ assets/fonts/  # the UI's pixel font and its license
 
 Each area with real logic gets a `CLAUDE.md` with its flows, rules and reasons, listed here (see the `docs-map` skill).
 
+- [lib/art](../lib/art/CLAUDE.md): the drawing of the creature and its egg.
 - [lib/data](../lib/data/CLAUDE.md): the save file, its format versions and migrations.
 - [lib/domain](../lib/domain/CLAUDE.md): the pure Dart pet state and game rules.
 - [lib/game](../lib/game/CLAUDE.md): the Flame game, its pixel-perfect camera and scene routes.
@@ -46,6 +48,7 @@ Each area with real logic gets a `CLAUDE.md` with its flows, rules and reasons, 
 
 - `lib/domain/` imports no Flutter or Flame. Every game rule (need decay, sleep, sickness, growth, evolution) lives there and has unit tests.
 - Domain code gets the current time as input, never reads the clock itself, so tests and the debug time speed can advance it.
+- `lib/art/` imports no Flutter or Flame either. It draws the creature and its egg; Flame turns each drawing into a sprite once per creature and look, then reuses it. Only items and icons are exported as PNGs.
 - Flame components and widgets show state and forward player actions; they don't decide rules.
 - Each minigame is its own Flame component, reached through Flame's `RouterComponent`.
 - Only `lib/ui/` produces user-facing text.
