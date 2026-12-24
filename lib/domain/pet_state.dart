@@ -3,6 +3,23 @@ import 'genome.dart';
 /// The life stages a pet goes through, in order.
 enum LifeStage { egg, hatchling, fledgling, juvenile, adult }
 
+/// The lines a Juvenile can take, each picked by one growth stat.
+enum Line { swift, clever, sturdy, gentle }
+
+/// The forms an Adult can have: a well-cared-for and a scruffy one per line,
+/// and the rare Aurora.
+enum AdultForm {
+  darter,
+  scrapwing,
+  sage,
+  muddle,
+  bulwark,
+  brute,
+  lumen,
+  mope,
+  aurora,
+}
+
 /// The lowest value a need or growth stat can hold.
 const int statMin = 0;
 
@@ -231,6 +248,8 @@ class PetState {
     this.bondProgress = const BondProgress(),
     this.careQuality = const CareQualityProgress(),
     this.juvenileCareQuality,
+    this.line,
+    this.form,
     this.sickness = const SicknessProgress(),
     int coins = 0,
   }) : coins = coins < 0 ? 0 : coins,
@@ -319,6 +338,12 @@ class PetState {
   /// null until it becomes an Adult.
   final int? juvenileCareQuality;
 
+  /// The line it took on becoming a Juvenile, kept as an Adult; null before.
+  final Line? line;
+
+  /// The form it grew into; null until it becomes an Adult.
+  final AdultForm? form;
+
   /// What the sickness rules remember: neglect so far, or the cure.
   final SicknessProgress sickness;
 
@@ -335,10 +360,10 @@ class PetState {
 
   /// A copy with the given fields replaced. Values are clamped again.
   ///
-  /// [name], [hatchedAt] and [juvenileCareQuality] can only be set, not
-  /// cleared: a pet never loses its name, un-hatches or grows younger. [egg]
-  /// goes away when [stage] moves past the egg. [genome] and [seed] can't be
-  /// changed.
+  /// [name], [hatchedAt], [juvenileCareQuality], [line] and [form] can only
+  /// be set, not cleared: a pet never loses its name, un-hatches or grows
+  /// younger. [egg] goes away when [stage] moves past the egg. [genome] and
+  /// [seed] can't be changed.
   PetState copyWith({
     String? name,
     int? fullness,
@@ -359,6 +384,8 @@ class PetState {
     BondProgress? bondProgress,
     CareQualityProgress? careQuality,
     int? juvenileCareQuality,
+    Line? line,
+    AdultForm? form,
     SicknessProgress? sickness,
     int? coins,
   }) => PetState(
@@ -383,6 +410,8 @@ class PetState {
     bondProgress: bondProgress ?? this.bondProgress,
     careQuality: careQuality ?? this.careQuality,
     juvenileCareQuality: juvenileCareQuality ?? this.juvenileCareQuality,
+    line: line ?? this.line,
+    form: form ?? this.form,
     sickness: sickness ?? this.sickness,
     coins: coins ?? this.coins,
   );
@@ -413,6 +442,8 @@ class PetState {
       other.bondProgress == bondProgress &&
       other.careQuality == careQuality &&
       other.juvenileCareQuality == juvenileCareQuality &&
+      other.line == line &&
+      other.form == form &&
       other.sickness == sickness &&
       other.coins == coins;
 
@@ -439,6 +470,8 @@ class PetState {
     bondProgress,
     careQuality,
     juvenileCareQuality,
+    line,
+    form,
     sickness,
     coins,
   ]);
@@ -450,5 +483,5 @@ class PetState {
       'strength: $strength, bond: $bond, egg: $egg, hatchedAt: $hatchedAt, '
       'rest: $rest, napMinutes: $napMinutes, sick: $sick, coins: $coins, '
       '$decay, $bondProgress, $careQuality, '
-      'juvenileCareQuality: $juvenileCareQuality)';
+      'juvenileCareQuality: $juvenileCareQuality, line: $line, form: $form)';
 }

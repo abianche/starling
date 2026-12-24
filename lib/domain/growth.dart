@@ -1,4 +1,5 @@
 import 'care_quality.dart';
+import 'evolution.dart';
 import 'pet_state.dart';
 
 /// The time after hatching at which each later stage starts.
@@ -42,7 +43,8 @@ abstract final class Growth {
   /// pet never goes back a stage.
   ///
   /// Every stage change resets care quality, and finishing the Juvenile stage
-  /// keeps its percent. After a long absence several stages can pass at once;
+  /// keeps its percent. A new Juvenile takes its line and a new Adult its
+  /// form ([Evolution]). After a long absence several stages can pass at once;
   /// one with no minutes lived finishes at 100%.
   static PetState track(PetState pet, DateTime now) {
     final hatchedAt = pet.hatchedAt;
@@ -50,12 +52,32 @@ abstract final class Growth {
     final due = _stageAt(now.difference(hatchedAt));
     var grown = pet;
     while (grown.stage.index < due.index) {
-      final finished = grown.stage;
       final (pet: next, :quality) = CareQuality.reset(grown);
-      grown = next.copyWith(
-        stage: LifeStage.values[finished.index + 1],
-        juvenileCareQuality: finished == LifeStage.juvenile ? quality : null,
-      );
+      final stage = LifeStage.values[grown.stage.index + 1];
+      grown = switch (stage) {
+        LifeStage.juvenile => next.copyWith(
+          stage: stage,
+          line: Evolution.line(
+            agility: next.agility,
+            smarts: next.smarts,
+            strength: next.strength,
+            bond: next.bond,
+          ),
+        ),
+        LifeStage.adult => next.copyWith(
+          stage: stage,
+          juvenileCareQuality: quality,
+          form: Evolution.form(
+            line: next.line!,
+            careQuality: quality,
+            agility: next.agility,
+            smarts: next.smarts,
+            strength: next.strength,
+            bond: next.bond,
+          ),
+        ),
+        _ => next.copyWith(stage: stage),
+      };
     }
     return grown;
   }
