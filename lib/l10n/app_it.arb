@@ -67,6 +67,7 @@
   "petLabInvalidSeed": "Usa un numero, 0–{max}",
   "petLabRandom": "A caso",
   "petLabCopy": "Copia seme",
+  "petLabCopied": "Copiato",
   "petLabBack": "Seme precedente",
   "petLabForward": "Seme successivo",
   "petLabChanged": "Non corrisponde più al seme",

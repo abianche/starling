@@ -126,7 +126,26 @@ void main() {
     expect(find.text('20'), findsOneWidget);
   });
 
-  testWidgets('copies the seed', (tester) async {
+  testWidgets('the invalid seed message goes once another seed is shown', (
+    tester,
+  ) async {
+    await pumpLab(tester);
+    final message = find.text('Use a number, 0–4294967295');
+    for (final leave in [
+      () => press(tester, 'Random'),
+      () => pressButton(tester, arrow('Previous seed')),
+      () => pressButton(tester, arrow('Next seed')),
+    ]) {
+      await press(tester, 'Show');
+      expect(message, findsOneWidget);
+      await leave();
+      expect(message, findsNothing);
+    }
+  });
+
+  testWidgets('copies the seed and says so until the seed changes', (
+    tester,
+  ) async {
     String? copied;
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       SystemChannels.platform,
@@ -139,7 +158,13 @@ void main() {
     );
     await pumpLab(tester);
     await press(tester, 'Copy seed');
+    await tester.pump();
     expect(copied, '10');
+    expect(labelled('Copied'), findsOneWidget);
+
+    await press(tester, 'Random');
+    expect(labelled('Copied'), findsNothing);
+    expect(labelled('Copy seed'), findsOneWidget);
   });
 
   testWidgets('a gene changed by hand no longer matches the seed', (

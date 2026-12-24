@@ -100,7 +100,7 @@ class PetLabPanel extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _SeedField(onEnter: lab.enter),
+                _SeedField(seed: shown.seed, onEnter: lab.enter),
                 Wrap(
                   spacing: 4,
                   children: [
@@ -108,12 +108,7 @@ class PetLabPanel extends ConsumerWidget {
                       onPressed: lab.random,
                       label: l10n.petLabRandom,
                     ),
-                    PixelButton(
-                      onPressed: () => unawaited(
-                        Clipboard.setData(ClipboardData(text: '${shown.seed}')),
-                      ),
-                      label: l10n.petLabCopy,
-                    ),
+                    _CopyButton(seed: shown.seed),
                   ],
                 ),
                 DebugSection(
@@ -188,10 +183,51 @@ class PetLabPanel extends ConsumerWidget {
   };
 }
 
-/// The field to type a seed in, with a message while the last one entered
-/// wasn't valid.
+/// Copies [seed], and says so until another seed is shown.
+class _CopyButton extends StatefulWidget {
+  const _CopyButton({required this.seed});
+
+  final int seed;
+
+  @override
+  State<_CopyButton> createState() => _CopyButtonState();
+}
+
+class _CopyButtonState extends State<_CopyButton> {
+  bool _copied = false;
+
+  @override
+  void didUpdateWidget(_CopyButton old) {
+    super.didUpdateWidget(old);
+    if (old.seed != widget.seed) _copied = false;
+  }
+
+  Future<void> _copy() async {
+    final seed = widget.seed;
+    await Clipboard.setData(ClipboardData(text: '$seed'));
+    if (mounted && widget.seed == seed) setState(() => _copied = true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Semantics(
+      liveRegion: _copied,
+      child: PixelButton(
+        onPressed: () => unawaited(_copy()),
+        label: _copied ? l10n.petLabCopied : l10n.petLabCopy,
+      ),
+    );
+  }
+}
+
+/// The field to type a seed in, with a message after an invalid one until
+/// another seed is shown.
 class _SeedField extends StatefulWidget {
-  const _SeedField({required this.onEnter});
+  const _SeedField({required this.seed, required this.onEnter});
+
+  /// The seed shown.
+  final int seed;
 
   /// Returns whether the text was a valid seed.
   final bool Function(String text) onEnter;
@@ -203,6 +239,12 @@ class _SeedField extends StatefulWidget {
 class _SeedFieldState extends State<_SeedField> {
   final _text = TextEditingController();
   bool _invalid = false;
+
+  @override
+  void didUpdateWidget(_SeedField old) {
+    super.didUpdateWidget(old);
+    if (old.seed != widget.seed) _invalid = false;
+  }
 
   @override
   void dispose() {

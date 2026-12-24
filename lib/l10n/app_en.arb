@@ -340,6 +340,10 @@
   "@petLabCopy": {
     "description": "Pet lab: button that copies the seed to the clipboard."
   },
+  "petLabCopied": "Copied",
+  "@petLabCopied": {
+    "description": "Pet lab: replaces the copy button's label once the seed is copied."
+  },
   "petLabBack": "Previous seed",
   "@petLabBack": {
     "description": "Pet lab: screen-reader label of the arrow back to the seed seen before."
