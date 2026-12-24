@@ -79,7 +79,7 @@ A well-cared-for adult needs 60% care quality or more as a Juvenile; below that 
 Every pet is one of a kind. Its look comes from a **genome**: one gene each for body, eyes, wings, tail, markings and palette.
 
 - **From a seed.** A new egg gets a random seed, a whole number from 0 to 4,294,967,295, and the seed gives the genome. The same seed always gives the same pet.
-- **Variants.** 6 bodies, 8 eyes, 6 wings, 6 tails, 8 markings and 24 palettes, all equally likely: 331,776 looks. The lists are final, because a new variant would turn existing seeds into other pets.
+- **Variants.** 6 bodies, 8 eyes, 6 wings, 6 tails, 8 markings and 24 palettes, all equally likely: 331,776 looks. The lists can change freely until the first public release; after it, a change gives existing seeds other pets.
 - **For life.** The genome never changes, from egg to Elder. The egg already shows its palette.
 - **Only looks.** Genes never change needs, growth stats, care or evolution, so no pet is born better than another.
 - **Genome and evolution.** The genome makes the individual; play and care still pick its stage and form. Each adult form keeps its own proportions, head feathers and scruffiness, so all nine can be told apart on any genome.
