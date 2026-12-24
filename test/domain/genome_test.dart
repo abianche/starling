@@ -45,7 +45,7 @@ void main() {
     }
   });
 
-  test('the variants and their order don't change by accident', () {
+  test('the variants and their order stay as they are', () {
     // A seed picks variants by position. After the first public release,
     // updating these gives existing seeds other pets.
     List<String> names(List<Enum> variants) => [
