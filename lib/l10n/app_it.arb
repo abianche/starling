@@ -49,6 +49,8 @@
   "debugJumpHours": "+{hours} h",
   "debugJumpBedtime": "Ora della nanna",
   "debugJumpWakeUp": "Risveglio",
+  "debugSpeed": "Velocità del tempo",
+  "debugSpeedTimes": "×{speed}",
   "debugCoins": "Monete: {coins}",
   "debugRest": "Riposo",
   "debugAwake": "È sveglio",

@@ -12,7 +12,7 @@ The Riverpod providers shared by the Flame game and the overlays. Today they hol
 - Background: when the app goes to `paused`, the pet is caught up to the clock's time and saved. Ticks alone don't save.
 - Reminder: when the player has said yes, every save looks ahead for the next need to drop below 20 and replaces the one scheduled notification with it. With no such need, the old one is just cancelled.
 - Reminder offer: closing the first away note offers reminders, once. The answer is saved; a yes then opens the system's permission prompt and schedules. Closing the app without answering asks again after the next away note.
-- Debug tools (development flavor only): a time jump ticks the pet, moves the clock's offset ahead and then acts like a return to the app, so the pet catches up, the away note shows from 30 minutes, and the pet is saved. Setting the state brings the pet up to date, edits it through `DebugEdit` and saves. A new egg clears the offset and any note, and starts at the device's time.
+- Debug tools (development flavor only): a time jump ticks the pet, moves the clock's offset ahead and then acts like a return to the app, so the pet catches up, the away note shows from 30 minutes, and the pet is saved. Setting the state brings the pet up to date, edits it through `DebugEdit` and saves. The time speed (×1, ×60 or ×1440) changes how fast the clock runs from its current time on, and saves, so the reminder moves too. A new egg clears the offset and any note, and starts at the device's time, keeping the speed.
 - Pet lab (development flavor only): opens on a random seed and keeps the seeds seen until it's closed, to go back and forward through them. A seed gives its genome; single genes can then be changed, which the lab reports as no longer matching the seed until they match again.
 
 ## Rules and edge cases
@@ -21,10 +21,10 @@ The Riverpod providers shared by the Flame game and the overlays. Today they hol
 - A clock moved backwards adds no time: the pet waits until the clock passes the latest time it was simulated to, so no minute counts twice. Actions in the meantime happen at that latest time.
 - The save repository and the load result have no default: `main` provides them, and tests override them with a fake repository, so no code path can start a new pet by accident.
 - Reminder updates run one at a time, so two quick saves leave one notification. A failed update doesn't fail the save; it reaches the app's error handler.
-- The reminder's time is given in the device's time, without the debug offset. Its text comes from `lib/ui/`, provided by `main`.
+- The reminder's time is given in the device's time, without the debug offset and speed. One already due by the time it would be set, which only happens sped up, is skipped. Its text comes from `lib/ui/`, provided by `main`.
 - The reminders answer belongs to the player, not the pet: a new egg keeps it.
 - A failed save isn't swallowed: it reaches the app's error handler.
-- The clock provider gives the device clock plus the debug offset, which is always zero outside the development flavor. Only `clock.dart` reads the device clock. In the development flavor, a save with `lastSeen` in the future starts the offset there, so the pet keeps ageing after a jump and a restart; real time spent closed is then absorbed until the device passes `lastSeen`.
+- The clock provider gives the device clock moved by the debug offset and speed; outside the development flavor it's always the device's time. The speed also applies while the app is hidden, so at ×1440 two real minutes away already reach the 48-hour cap. It isn't saved: a restart runs at ×1. Only `clock.dart` reads the device clock. In the development flavor, a save with `lastSeen` in the future starts the offset there, so the pet keeps ageing after a jump and a restart; real time spent closed is then absorbed until the device passes `lastSeen`.
 - The pet lab never reads or changes the player's pet or its save.
 - In the pet lab, a new seed after going back drops the seeds ahead, and moving to any seed undoes the gene changes. A seed that isn't a whole number from 0 to 4,294,967,295 is refused and changes nothing.
 - Tests override the egg seed provider with fixed seeds, as only it draws random numbers.

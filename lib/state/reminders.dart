@@ -62,15 +62,18 @@ class ReminderScheduler {
     }
     final notifications = _ref.read(notificationsProvider);
     final next = LookAhead.nextNeed(pet, now);
-    // The debug tools move the game's clock ahead of the device's.
-    final offset = _ref.read(clockOffsetProvider);
+    // The debug tools move the game's clock away from the device's.
+    final time = _ref.read(gameTimeProvider);
+    final clock = _ref.read(clockProvider);
     final text = next == null
         ? null
         : _ref.read(reminderTextProvider)(pet, next.need);
     final update = _queue.then((_) async {
       await notifications.cancel();
-      if (next != null && text != null) {
-        await notifications.schedule(text, next.at.subtract(offset));
+      // Sped up, it can be due before this runs, and the system refuses a
+      // time in the past.
+      if (next != null && text != null && next.at.isAfter(clock())) {
+        await notifications.schedule(text, time.deviceTimeAt(next.at));
       }
     });
     // A failed update doesn't stop the ones after it.

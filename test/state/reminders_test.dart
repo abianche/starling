@@ -128,6 +128,41 @@ void main() {
       expect(errors.single, isStateError);
     });
 
+    test('at ×60 it comes 60 times as soon', () async {
+      final container = start(
+        choice: ReminderChoice.accepted,
+        pet: hungry,
+        flavor: 'development',
+      );
+
+      container.read(debugToolsProvider)
+        ..jump(const Duration(minutes: 4))
+        ..setSpeed(60);
+      await pumpEventQueue();
+
+      // 20 of the 24 minutes are left.
+      expect(
+        notifications.scheduled.last.at,
+        noon.add(const Duration(seconds: 20)),
+      );
+    });
+
+    test('one already due when it would be set is skipped', () async {
+      final container = start(
+        choice: ReminderChoice.accepted,
+        pet: hungry,
+        flavor: 'development',
+      );
+
+      container.read(debugToolsProvider).setSpeed(1440);
+      // The 24 minutes to the reminder take one real second.
+      device.advance(const Duration(seconds: 1));
+      await pumpEventQueue();
+
+      expect(notifications.cancels, 1);
+      expect(notifications.scheduled, isEmpty);
+    });
+
     test('after a debug jump it comes at the device\'s time', () async {
       final container = start(
         choice: ReminderChoice.accepted,
