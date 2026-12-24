@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 
-/// The overlays' colours, taken from the sprite script's palette
-/// (`tool/sprites/`) so frames and text match the sprites.
+/// The overlays' colours, taken from the sprites' palette
+/// (`lib/art/` and `tool/sprites/`) so frames and text match the sprites.
 abstract final class PixelPalette {
   /// Outlines and text: the sprites' outline colour.
   static const ink = Color(0xFF1E1633);

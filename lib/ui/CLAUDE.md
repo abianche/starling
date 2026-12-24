@@ -18,7 +18,7 @@ The Flutter overlays shown over the Flame game (the need bars, the coin balance,
 ## Rules and edge cases
 
 - Text uses the bundled Pixelify Sans font (OFL; its license ships with the app and is registered at start-up) at 10 game pixels, about one font pixel per game pixel. On a typical phone that's 18–24 logical pixels.
-- Colours come from the sprite script's palette, with the sprites' outline colour for frames and text. Text on panels and buttons is dark ink on a light fill for contrast.
+- Colours come from the sprites' palette, with the sprites' outline colour for frames and text. Text on panels and buttons is dark ink on a light fill for contrast.
 - Frames, bars and paddings are whole game pixels. Text-sized boxes (buttons, panels) round their size up to whole pixels with an even width, so a centred row still starts on a whole pixel.
 - Overlay text is one line and never wraps, except the messages of the away note, the reminder offer and the naming panel. Each label must fit in English and Italian; tests check the longest ones with the real font, which the test setup loads for every test.
 - Overlays only cover the game area, not the letterbox. Where a notch or system bar reaches into the game (e.g. a 16:9 phone with no letterbox), their content is inset by whole game pixels to clear it; usually the letterbox already sits under them and nothing moves.
