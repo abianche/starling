@@ -9,7 +9,7 @@ The Flame side of Starling: draws the pet in its room and, later, runs each mini
 - Pet look: the pet component listens to `PetLook.of` of the pet provider and shows the matching sprite: the egg until it hatches, then sick first, then asleep (nap or night), then happy at Mood 75 or more, sad below 25, idle otherwise.
 - Cuddle: a tap on the pet calls the pet provider's `care(CareAction.cuddle)`; a refusal (asleep) changes nothing on screen.
 - Egg: a tap on the egg warms it instead, and it wobbles sideways in whole game pixels, so it stays on the pixel grid. Taps past the last one that counts still wobble it.
-- Resize (window, rotation on iPad, moving to a monitor with another pixel density): the viewport picks the largest whole scale that fits, in physical pixels, re-centres the game and zooms the camera to that scale. The overlays compute the same grid, so they sit exactly over the game (see [lib/ui](../ui/CLAUDE.md)).
+- Resize (rotation or multitasking on iPad, a large Android screen, moving to a display with another pixel density): the viewport picks the largest whole scale that fits, in physical pixels, re-centres the game and zooms the camera to that scale. The overlays compute the same grid, so they sit exactly over the game (see [lib/ui](../ui/CLAUDE.md)).
 
 ## Rules and edge cases
 
@@ -17,7 +17,7 @@ The Flame side of Starling: draws the pet in its room and, later, runs each mini
 - Each game pixel is a whole number of physical pixels, never below 1. The space left over is a black letterbox, and the game's top-left corner sits on a whole physical pixel.
 - The scale counts physical pixels, so a phone at a fractional pixel ratio (e.g. 2.625) still gets an even grid.
 - Sprites draw with no smoothing (`FilterQuality.none`, `Paint`'s default). Flame's parallax defaults to `low`, so a parallax needs `none` passed in.
-- Every Android device (tablets and foldables too) and iPhones are locked to portrait; newer Android versions ignore the lock on large screens. iPad keeps every orientation, which multitasking requires, and desktop windows resize freely; both letterbox.
+- Every Android device (tablets and foldables too) and iPhones are locked to portrait; newer Android versions ignore the lock on large screens. iPad keeps every orientation, which multitasking requires, and letterboxes.
 - Every stage after the egg draws the same placeholder adult sprite (`adult_sage_*`) until the stages get their own sprites ([#42](https://github.com/abianche/starling/issues/42)).
 - Every scene is a route of one `RouterComponent`: the room is the initial route, and each minigame will be its own route.
 - The game owns only what is on screen (positions, animation, physics, a minigame's running score). Pet state lives in providers in `lib/state/` (see [ARCHITECTURE.md](../../docs/ARCHITECTURE.md) › State).

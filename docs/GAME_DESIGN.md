@@ -4,7 +4,7 @@ The source of truth for gameplay. Update it in the same PR as any change to a de
 
 ## Overview
 
-Starling is an offline virtual pet for phones, with desktop as an extra, built with Flutter and Flame. You hatch an egg and raise the creature for about four weeks of real time. How you care for it, and the minigames you play with it, decide which of the nine adult forms it becomes. When it grows old it leaves an egg that inherits something from it, so the game goes on from generation to generation.
+Starling is an offline virtual pet for phones and tablets, built with Flutter and Flame. You hatch an egg and raise the creature for about four weeks of real time. How you care for it, and the minigames you play with it, decide which of the nine adult forms it becomes. When it grows old it leaves an egg that inherits something from it, so the game goes on from generation to generation.
 
 Design pillars:
 
@@ -91,7 +91,7 @@ Each minigame lasts 30–90 seconds, uses some Energy, raises Mood and grows one
 
 | Minigame | How it plays | Grows | Length | Unlocks |
 |----------|--------------|-------|--------|---------|
-| Catch | Tilt the phone (drag on desktop) to catch falling fruit and dodge rocks | Agility | 45 s | Fledgling |
+| Catch | Tilt the device to catch falling fruit and dodge rocks | Agility | 45 s | Fledgling |
 | Memory Song | The creature sings a sequence of notes on four keys; repeat it, one note longer each round | Smarts | Until the first mistake, ~60 s | Fledgling |
 | Tug of War | Tap in time with the beat to beat a little rival creature | Strength | 30 s | Fledgling |
 | Hide and Seek | The creature hides in its room; tap the furniture to find it, with fewer hints each time | Bond | ~60 s | Fledgling |
@@ -154,7 +154,6 @@ MVP-only rules:
 
 - **No shop.** Food is free; coins only buy medicine.
 - **Memory Song is visual only:** the keys flash instead of singing, until audio lands.
-- **Catch** uses tilt on phones and drag on desktop.
 - **Sleep hours are fixed** at 22:00–07:00, with no settings screen.
 
 Milestones, one per GitHub milestone:

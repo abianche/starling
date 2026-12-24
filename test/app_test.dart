@@ -35,9 +35,8 @@ void main() {
     WidgetTester tester, {
     LoadResult? loaded,
     String flavor = 'production',
-    bool reminders = false,
   }) async {
-    notifications = FakeNotifications(supported: reminders);
+    notifications = FakeNotifications();
     late StarlingGame game;
     // Flame loads on real async work, so run it outside the fake clock.
     await tester.runAsync(() async {
@@ -244,7 +243,14 @@ void main() {
 
     testWidgets('resuming after 2 hours shows it over the room, and OK goes '
         'back', (tester) async {
-      final game = await pumpApp(tester);
+      final game = await pumpApp(
+        tester,
+        loaded: loadedPet(
+          raisedPet,
+          fake.now,
+          reminders: ReminderChoice.declined,
+        ),
+      );
 
       await leaveFor(tester, const Duration(hours: 2));
       expect(find.text('Welcome back!'), findsOneWidget);
@@ -273,7 +279,7 @@ void main() {
     ]) {
       testWidgets('closing the first one offers reminders; "$answer" is '
           'remembered', (tester) async {
-        await pumpApp(tester, reminders: true);
+        await pumpApp(tester);
         await leaveFor(tester, const Duration(hours: 2));
         expect(find.text(answer), findsNothing);
 
@@ -336,7 +342,15 @@ void main() {
     });
 
     testWidgets('jumping 2 hours shows the away note over it', (tester) async {
-      final game = await pumpApp(tester, flavor: 'development');
+      final game = await pumpApp(
+        tester,
+        flavor: 'development',
+        loaded: loadedPet(
+          raisedPet,
+          fake.now,
+          reminders: ReminderChoice.declined,
+        ),
+      );
       expect(find.text('Debug'), findsNothing);
       await longPressNeedBars(tester);
 

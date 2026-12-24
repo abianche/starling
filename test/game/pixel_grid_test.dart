@@ -25,7 +25,7 @@ void main() {
     });
 
     test('is limited by the tighter side on wide screens', () {
-      // A 1280×720 desktop window at 1x: height allows 2.25.
+      // A 1280×720 landscape screen at 1x: height allows 2.25.
       expect(gridFor(1280, 720, 1).scale, 2);
     });
 

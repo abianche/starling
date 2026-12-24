@@ -82,7 +82,7 @@ Who owns what:
 ## Saving
 
 - `SaveRepository` stores the pet state as versioned JSON together with `lastSeen` and the player's answer about reminders. It saves after every action and when the app goes to the background (`AppLifecycleState.paused`).
-- The save is one file, `save.json`, in the app support directory (`getApplicationSupportDirectory()` from `path_provider`). Each flavor has its own app identity on every platform (app ID, bundle ID, GTK application ID, Windows product name), so development and production never share a save.
+- The save is one file, `save.json`, in the app support directory (`getApplicationSupportDirectory()` from `path_provider`). Each flavor has its own app identity on every platform (app ID on Android, bundle ID on iOS), so development and production never share a save.
 - Saving is atomic: write `save.json.tmp`, flush it to disk, then rename it over `save.json`. A crash at any point leaves either the old save or the new one, never half a file.
 - The save is loaded before the app runs. A save that can't be read (damaged, or from a newer format version) is kept untouched: the game doesn't start and a screen says the save is safe, so nothing ever writes over it.
 - The save is not excluded from OS cloud backups (Android Auto Backup and device transfer, iCloud) yet; whether to allow or exclude them is [#74](https://github.com/abianche/starling/issues/74).
@@ -106,9 +106,6 @@ Who owns what:
 |---|---|---|---|
 | Android | Yes, possibly some minutes late (inexact alarms); kept across a reboot | Android 13 and later | Shown |
 | iOS | Yes | Yes | Not shown |
-| macOS | Yes | Yes | Not shown |
-| Windows | Yes | None | Shown |
-| Linux | No: it can't schedule notifications, so the game never offers them | – | – |
 
 ## Privacy
 
@@ -116,7 +113,7 @@ Nothing leaves the device. The game has no accounts, network calls, ads or analy
 
 ## Environments
 
-Every platform has `development` and `production` flavors with distinct application IDs: Android product flavors, and matching schemes on iOS and macOS, GTK application IDs on Linux, and product names on Windows. So a development build never touches a real pet. A build without `--flavor` fails on desktop. There is no runtime configuration or keys. Do not commit signing material. Android production releases are signed locally with an upload keystore kept outside the repo and read through the gitignored `android/key.properties`; without it a production release build fails. Signing, the fastlane uploads and the version scheme are in [environments.md](environments.md).
+Starling runs on Android and iOS only, phones and tablets. Both have `development` and `production` flavors with distinct application IDs (Android product flavors, and matching schemes on iOS), so a development build never touches a real pet. There is no runtime configuration or keys. Do not commit signing material. Android production releases are signed locally with an upload keystore kept outside the repo and read through the gitignored `android/key.properties`; without it a production release build fails. Signing, the fastlane uploads and the version scheme are in [environments.md](environments.md).
 
 ## Decisions
 

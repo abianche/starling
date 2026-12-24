@@ -14,9 +14,6 @@ analyzer:
     - build/**
     - android/**
     - ios/**
-    - windows/**
-    - macos/**
-    - linux/**
     - "**/*.g.dart"
     - lib/l10n/app_localizations*.dart
 

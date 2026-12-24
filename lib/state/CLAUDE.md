@@ -21,7 +21,7 @@ The Riverpod providers shared by the Flame game and the overlays. Today they hol
 - The save repository and the load result have no default: `main` provides them, and tests override them with a fake repository, so no code path can start a new pet by accident.
 - Reminder updates run one at a time, so two quick saves leave one notification. A failed update doesn't fail the save; it reaches the app's error handler.
 - The reminder's time is given in the device's time, without the debug offset. Its text comes from `lib/ui/`, provided by `main`.
-- The reminders answer belongs to the player, not the pet: a new egg keeps it. Reminders aren't offered where the platform can't schedule them.
+- The reminders answer belongs to the player, not the pet: a new egg keeps it.
 - A failed save isn't swallowed: it reaches the app's error handler.
 - The clock provider gives the device clock plus the debug offset, which is always zero outside the development flavor. Only `clock.dart` reads the device clock. In the development flavor, a save with `lastSeen` in the future starts the offset there, so the pet keeps ageing after a jump and a restart; real time spent closed is then absorbed until the device passes `lastSeen`.
 - Tests override the clock provider (or the device clock, to test the offset) with a fake clock and move the pet with an explicit tick, or with the periodic timer inside `testWidgets`, where timers run on fake time.
@@ -30,7 +30,7 @@ The Riverpod providers shared by the Flame game and the overlays. Today they hol
 
 - Ticking every second, rather than every minute, keeps the pet within a second of the minute boundary that changes it; a tick that crosses no boundary leaves the same state, so nothing rebuilds.
 - Ticks stop while hidden because the system may let a few run in the background, and each would use up time away that the note is meant to report.
-- The answer is saved before the permission prompt, so it's kept if the app closes there, and the pet is saved again after it, because Apple platforms drop a notification scheduled without permission.
+- The answer is saved before the permission prompt, so it's kept if the app closes there, and the pet is saved again after it, because iOS drops a notification scheduled without permission.
 - Catching up before each action means the action lands on the pet as it is now, not as it was at the last tick.
 
 ## Related

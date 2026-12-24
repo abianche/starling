@@ -20,9 +20,11 @@ class FakeSaveRepository implements SaveRepository {
 
 /// A save of [pet] made at [lastSeen], for tests that need a hatched pet
 /// rather than a new game's egg.
-Loaded loadedPet(PetState pet, DateTime lastSeen) => Loaded(
-  Save(pet: pet, lastSeen: lastSeen, reminders: ReminderChoice.notAsked),
-);
+Loaded loadedPet(
+  PetState pet,
+  DateTime lastSeen, {
+  ReminderChoice reminders = ReminderChoice.notAsked,
+}) => Loaded(Save(pet: pet, lastSeen: lastSeen, reminders: reminders));
 
 /// Overrides for the save providers: [repository] (a new
 /// [FakeSaveRepository] by default) and what loading found at start.

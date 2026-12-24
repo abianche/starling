@@ -18,7 +18,7 @@ class PixelPerfectViewport extends Viewport {
   final Vector2 resolution;
 
   /// Read on every resize, since the device pixel ratio can change at runtime
-  /// (e.g. moving a desktop window to another monitor).
+  /// (e.g. moving to another display).
   final double Function() devicePixelRatio;
 
   Rect _clipRect = Rect.zero;

@@ -36,11 +36,7 @@ Future<void> main() async {
       overrides: [
         saveRepositoryProvider.overrideWithValue(repository),
         loadedSaveProvider.overrideWithValue(loaded),
-        notificationsProvider.overrideWith(
-          (ref) => LocalNotifications(
-            development: ref.watch(flavorProvider) == 'development',
-          ),
-        ),
+        notificationsProvider.overrideWithValue(LocalNotifications()),
         reminderTextProvider.overrideWithValue(reminderText),
       ],
       child: const MainApp(),
