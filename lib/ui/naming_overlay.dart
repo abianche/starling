@@ -1,11 +1,10 @@
-import 'dart:math';
-
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../domain/pet_name.dart';
 import '../l10n/app_localizations.dart';
 import '../state/pet.dart';
+import 'pixel/above_keyboard.dart';
 import 'pixel/message_panel.dart';
 import 'pixel/pixel_widgets.dart';
 
@@ -42,14 +41,7 @@ class _NamingPanelState extends ConsumerState<_NamingPanel> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final media = MediaQuery.of(context);
-    // The keyboard counts as covered space, so the panel is centred above it.
-    return MediaQuery(
-      data: media.copyWith(
-        padding: media.padding.copyWith(
-          bottom: max(media.padding.bottom, media.viewInsets.bottom),
-        ),
-      ),
+    return AboveKeyboard(
       child: MessagePanel(
         children: [
           Semantics(header: true, child: Text(l10n.namingTitle)),

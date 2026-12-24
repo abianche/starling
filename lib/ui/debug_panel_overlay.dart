@@ -6,14 +6,17 @@ import '../domain/pet_state.dart';
 import '../l10n/app_localizations.dart';
 import '../state/debug_tools.dart';
 import '../state/pet.dart';
+import 'debug_section.dart';
 import 'need_bars_overlay.dart';
+import 'pet_lab_panel.dart';
+import 'pixel/above_keyboard.dart';
 import 'pixel/pixel_canvas.dart';
 import 'pixel/pixel_theme.dart';
 import 'pixel/pixel_widgets.dart';
 
 /// The hidden debug panel: a long press on the need bars opens it. It jumps in
-/// time and sets the pet's state. `main` only adds it in the development
-/// flavor.
+/// time, sets the pet's state and opens the pet lab. `main` only adds it in the
+/// development flavor.
 class DebugPanelOverlay extends StatefulWidget {
   const DebugPanelOverlay({super.key});
 
@@ -26,8 +29,11 @@ class DebugPanelOverlay extends StatefulWidget {
 
 class _DebugPanelOverlayState extends State<DebugPanelOverlay> {
   bool _open = false;
+  bool _labOpen = false;
 
   void _setOpen(bool open) => setState(() => _open = open);
+
+  void _setLabOpen(bool open) => setState(() => _labOpen = open);
 
   @override
   Widget build(BuildContext context) {
@@ -47,11 +53,20 @@ class _DebugPanelOverlayState extends State<DebugPanelOverlay> {
     return Stack(
       children: [
         const ModalBarrier(dismissible: false, color: PixelPalette.dim),
-        PixelCanvas(
-          child: WholePixels(
-            child: Padding(
-              padding: const EdgeInsets.all(4),
-              child: PixelPanel(child: _Panel(onClose: () => _setOpen(false))),
+        AboveKeyboard(
+          child: PixelCanvas(
+            child: WholePixels(
+              child: Padding(
+                padding: const EdgeInsets.all(4),
+                child: PixelPanel(
+                  child: _labOpen
+                      ? PetLabPanel(onClose: () => _setLabOpen(false))
+                      : _Panel(
+                          onClose: () => _setOpen(false),
+                          onOpenLab: () => _setLabOpen(true),
+                        ),
+                ),
+              ),
             ),
           ),
         ),
@@ -61,9 +76,10 @@ class _DebugPanelOverlayState extends State<DebugPanelOverlay> {
 }
 
 class _Panel extends ConsumerWidget {
-  const _Panel({required this.onClose});
+  const _Panel({required this.onClose, required this.onOpenLab});
 
   final VoidCallback onClose;
+  final VoidCallback onOpenLab;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -93,7 +109,7 @@ class _Panel extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _Section(
+                DebugSection(
                   title: l10n.debugJump,
                   children: [
                     PixelButton(
@@ -122,7 +138,7 @@ class _Panel extends ConsumerWidget {
                       value: pet.valueOf(need),
                       onChanged: (value) => tools.setNeed(need, value),
                     ),
-                _Section(
+                DebugSection(
                   title: l10n.debugCoins(pet.coins),
                   children: [
                     PixelButton(onPressed: () => tools.setCoins(0), label: '0'),
@@ -134,7 +150,7 @@ class _Panel extends ConsumerWidget {
                   ],
                 ),
                 if (!pet.isEgg) ...[
-                  _Section(
+                  DebugSection(
                     title: l10n.debugRest,
                     children: [
                       PixelButton(
@@ -151,7 +167,7 @@ class _Panel extends ConsumerWidget {
                       ),
                     ],
                   ),
-                  _Section(
+                  DebugSection(
                     title: l10n.debugHealth,
                     children: [
                       healthButton(DebugHealth.well, l10n.debugWell),
@@ -160,12 +176,21 @@ class _Panel extends ConsumerWidget {
                     ],
                   ),
                 ],
-                _Section(
+                DebugSection(
                   title: l10n.debugStartOver,
                   children: [
                     PixelButton(
                       onPressed: tools.reset,
                       label: l10n.debugNewEgg,
+                    ),
+                  ],
+                ),
+                DebugSection(
+                  title: l10n.petLabTitle,
+                  children: [
+                    PixelButton(
+                      onPressed: onOpenLab,
+                      label: l10n.debugOpenPetLab,
                     ),
                   ],
                 ),
@@ -176,26 +201,6 @@ class _Panel extends ConsumerWidget {
       ],
     );
   }
-}
-
-/// A title over a row of buttons that wraps.
-class _Section extends StatelessWidget {
-  const _Section({required this.title, required this.children});
-
-  final String title;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 4),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(title),
-        Wrap(spacing: 4, children: children),
-      ],
-    ),
-  );
 }
 
 /// A need's bar, set by a tap or a horizontal drag. A drag reports its value

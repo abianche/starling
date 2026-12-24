@@ -29,14 +29,15 @@ Loaded loadedPet(
 
 /// Overrides for the save providers: [repository] (a new
 /// [FakeSaveRepository] by default) and what loading found at start. New eggs
-/// get seed 1.
+/// get their seed from [eggSeed], 1 by default.
 List<Override> saveOverrides({
   SaveRepository? repository,
   LoadResult loaded = const NoSave(),
+  int Function()? eggSeed,
 }) => [
   saveRepositoryProvider.overrideWithValue(
     repository ?? FakeSaveRepository(loaded),
   ),
   loadedSaveProvider.overrideWithValue(loaded),
-  eggSeedProvider.overrideWithValue(() => 1),
+  eggSeedProvider.overrideWithValue(eggSeed ?? () => 1),
 ];

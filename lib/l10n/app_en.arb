@@ -302,5 +302,172 @@
   "debugNewEgg": "New egg",
   "@debugNewEgg": {
     "description": "Debug panel: button that replaces the pet with a new egg."
+  },
+  "debugOpenPetLab": "Open the lab",
+  "@debugOpenPetLab": {
+    "description": "Debug panel: button that opens the pet lab."
+  },
+  "petLabTitle": "Pet lab",
+  "@petLabTitle": {
+    "description": "Title of the pet lab, where development builds make pets from a seed."
+  },
+  "petLabSeed": "Seed",
+  "@petLabSeed": {
+    "description": "Pet lab: label over the number the shown pet is made from."
+  },
+  "petLabSeedHint": "Seed",
+  "@petLabSeedHint": {
+    "description": "Pet lab: hint in the empty field where a seed is typed."
+  },
+  "petLabShow": "Show",
+  "@petLabShow": {
+    "description": "Pet lab: button that shows the pet of the typed seed."
+  },
+  "petLabInvalidSeed": "Use a number, 0–{max}",
+  "@petLabInvalidSeed": {
+    "description": "Pet lab: shown when the typed seed isn't valid.",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "petLabRandom": "Random",
+  "@petLabRandom": {
+    "description": "Pet lab: button that shows the pet of a random seed."
+  },
+  "petLabCopy": "Copy seed",
+  "@petLabCopy": {
+    "description": "Pet lab: button that copies the seed to the clipboard."
+  },
+  "petLabCopied": "Copied",
+  "@petLabCopied": {
+    "description": "Pet lab: replaces the copy button's label once the seed is copied."
+  },
+  "petLabBack": "Previous seed",
+  "@petLabBack": {
+    "description": "Pet lab: screen-reader label of the arrow back to the seed seen before."
+  },
+  "petLabForward": "Next seed",
+  "@petLabForward": {
+    "description": "Pet lab: screen-reader label of the arrow forward to the seed seen after."
+  },
+  "petLabChanged": "No longer matches its seed",
+  "@petLabChanged": {
+    "description": "Pet lab: shown once genes were changed by hand."
+  },
+  "petLabLook": "Look",
+  "@petLabLook": {
+    "description": "Pet lab: title of the buttons that pick the pet's look."
+  },
+  "petLabIdle": "Idle",
+  "@petLabIdle": {
+    "description": "Pet lab: button for the pet's normal look."
+  },
+  "petLabHappy": "Happy",
+  "@petLabHappy": {
+    "description": "Pet lab: button for the happy look."
+  },
+  "petLabSad": "Sad",
+  "@petLabSad": {
+    "description": "Pet lab: button for the sad look."
+  },
+  "petLabAsleep": "Asleep",
+  "@petLabAsleep": {
+    "description": "Pet lab: button for the sleeping look."
+  },
+  "petLabSick": "Sick",
+  "@petLabSick": {
+    "description": "Pet lab: button for the sick look."
+  },
+  "petLabForm": "Stage or form",
+  "@petLabForm": {
+    "description": "Pet lab: title of the buttons that pick the egg or an adult form."
+  },
+  "petLabGenes": "Genes",
+  "@petLabGenes": {
+    "description": "Pet lab: title of the rows that change one gene each."
+  },
+  "petLabPreviousVariant": "{gene}: previous",
+  "@petLabPreviousVariant": {
+    "description": "Pet lab: screen-reader label of the arrow to a gene's previous variant.",
+    "placeholders": {
+      "gene": {
+        "type": "String"
+      }
+    }
+  },
+  "petLabNextVariant": "{gene}: next",
+  "@petLabNextVariant": {
+    "description": "Pet lab: screen-reader label of the arrow to a gene's next variant.",
+    "placeholders": {
+      "gene": {
+        "type": "String"
+      }
+    }
+  },
+  "geneBody": "Body",
+  "@geneBody": {
+    "description": "Name of the gene for the body's shape."
+  },
+  "geneEyes": "Eyes",
+  "@geneEyes": {
+    "description": "Name of the gene for the eyes."
+  },
+  "geneWings": "Wings",
+  "@geneWings": {
+    "description": "Name of the gene for the wings."
+  },
+  "geneTail": "Tail",
+  "@geneTail": {
+    "description": "Name of the gene for the tail."
+  },
+  "geneMarkings": "Markings",
+  "@geneMarkings": {
+    "description": "Name of the gene for the plumage's markings."
+  },
+  "genePalette": "Colours",
+  "@genePalette": {
+    "description": "Name of the gene for the plumage's colours."
+  },
+  "stageEgg": "Egg",
+  "@stageEgg": {
+    "description": "Name of the first life stage."
+  },
+  "formDarter": "Darter",
+  "@formDarter": {
+    "description": "Name of an adult form."
+  },
+  "formSage": "Sage",
+  "@formSage": {
+    "description": "Name of an adult form."
+  },
+  "formBulwark": "Bulwark",
+  "@formBulwark": {
+    "description": "Name of an adult form."
+  },
+  "formLumen": "Lumen",
+  "@formLumen": {
+    "description": "Name of an adult form."
+  },
+  "formAurora": "Aurora",
+  "@formAurora": {
+    "description": "Name of an adult form."
+  },
+  "formScrapwing": "Scrapwing",
+  "@formScrapwing": {
+    "description": "Name of an adult form."
+  },
+  "formMuddle": "Muddle",
+  "@formMuddle": {
+    "description": "Name of an adult form."
+  },
+  "formBrute": "Brute",
+  "@formBrute": {
+    "description": "Name of an adult form."
+  },
+  "formMope": "Mope",
+  "@formMope": {
+    "description": "Name of an adult form."
   }
 }
