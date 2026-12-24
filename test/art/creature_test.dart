@@ -172,6 +172,43 @@ void main() {
     }
   });
 
+  test('sad brows stand out from what they cover', () {
+    for (final palette in PaletteGene.values) {
+      for (final eyes in EyesGene.values) {
+        for (final markings in MarkingsGene.values) {
+          for (final form in CreatureForm.values) {
+            final genome = plainGenome.copyWith(
+              palette: palette,
+              eyes: eyes,
+              markings: markings,
+            );
+            Grid draw(Expression look) =>
+                creature(genome: genome, form: form, expression: look);
+            final idle = draw(Expression.idle);
+            final asleep = draw(Expression.asleep);
+            final sad = draw(Expression.sad);
+            // Outside the open eyes, which are where closing them changes
+            // something, only the brows set a sad creature apart up here.
+            var clear = 0;
+            for (var y = 12; y <= 28; y++) {
+              for (var x = 0; x < 64; x++) {
+                final (under, over) = (idle[y][x], sad[y][x]);
+                if (under == over || under != asleep[y][x]) continue;
+                if (contrast(under!, over!) >= 3) clear++;
+              }
+            }
+            // Of 28 brow pixels: markings a brow crosses can hide some.
+            expect(
+              clear,
+              greaterThanOrEqualTo(12),
+              reason: '$genome, ${form.name}',
+            );
+          }
+        }
+      }
+    }
+  });
+
   test('the same creature keeps its exact pixels', () {
     expect(
       [

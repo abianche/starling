@@ -44,6 +44,83 @@ void main() {
     }
   });
 
+  test('the variants and their order never change', () {
+    // Never update these: a seed picks variants by position.
+    List<String> names(List<Enum> variants) => [
+      for (final v in variants) v.name,
+    ];
+    expect(names(BodyGene.values), [
+      'round',
+      'pear',
+      'barrel',
+      'tall',
+      'plump',
+      'heart',
+    ]);
+    expect(names(EyesGene.values), [
+      'round',
+      'large',
+      'beady',
+      'tall',
+      'wide',
+      'amber',
+      'sea',
+      'ringed',
+    ]);
+    expect(names(WingsGene.values), [
+      'folded',
+      'long',
+      'pointed',
+      'barred',
+      'tipped',
+      'raised',
+    ]);
+    expect(names(TailGene.values), [
+      'short',
+      'fan',
+      'forked',
+      'long',
+      'curled',
+      'puff',
+    ]);
+    expect(names(MarkingsGene.values), [
+      'speckles',
+      'dapples',
+      'stripes',
+      'mask',
+      'cap',
+      'bib',
+      'collar',
+      'diamond',
+    ]);
+    expect(names(PaletteGene.values), [
+      'plum',
+      'lagoon',
+      'moss',
+      'chestnut',
+      'frost',
+      'blossom',
+      'slate',
+      'midnight',
+      'ember',
+      'sunflower',
+      'cherry',
+      'mint',
+      'lavender',
+      'peach',
+      'cocoa',
+      'sand',
+      'coral',
+      'teal',
+      'olive',
+      'berry',
+      'sky',
+      'snow',
+      'charcoal',
+      'lime',
+    ]);
+  });
+
   test('each gene is picked from its own stream alone', () {
     for (var seed = 0; seed < 1000; seed++) {
       T pick<T>(int stream, List<T> variants) =>
@@ -73,10 +150,34 @@ void main() {
     expect(() => Genome.fromSeed(4294967296), throwsRangeError);
   });
 
-  test('genomes are compared by value', () {
-    final genome = Genome.fromSeed(5);
-    expect(genome, Genome.fromSeed(5));
-    expect(genome.hashCode, Genome.fromSeed(5).hashCode);
-    expect(genome, isNot(Genome.fromSeed(6)));
+  test('genomes are compared by value, on every gene', () {
+    Genome genome({
+      BodyGene body = BodyGene.round,
+      EyesGene eyes = EyesGene.round,
+      WingsGene wings = WingsGene.folded,
+      TailGene tail = TailGene.short,
+      MarkingsGene markings = MarkingsGene.speckles,
+      PaletteGene palette = PaletteGene.plum,
+    }) => Genome(
+      body: body,
+      eyes: eyes,
+      wings: wings,
+      tail: tail,
+      markings: markings,
+      palette: palette,
+    );
+
+    expect(genome(), genome());
+    expect(genome().hashCode, genome().hashCode);
+    for (final other in [
+      genome(body: BodyGene.pear),
+      genome(eyes: EyesGene.large),
+      genome(wings: WingsGene.long),
+      genome(tail: TailGene.fan),
+      genome(markings: MarkingsGene.dapples),
+      genome(palette: PaletteGene.lagoon),
+    ]) {
+      expect(other, isNot(genome()));
+    }
   });
 }

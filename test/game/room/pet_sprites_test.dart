@@ -1,6 +1,7 @@
 import 'package:flame/cache.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:starling/art/creature.dart';
+import 'package:starling/art/egg.dart';
 import 'package:starling/art/pixels.dart';
 import 'package:starling/domain/genome.dart';
 import 'package:starling/game/room/pet_look.dart';
@@ -21,6 +22,31 @@ void main() {
       pixels.add('${(await sprite.image.toByteData())!.buffer.asUint8List()}');
     }
     expect(pixels, hasLength(PetLook.values.length));
+  });
+
+  test('each look is drawn with its own expression', () {
+    const expressions = {
+      PetLook.idle: Expression.idle,
+      PetLook.happy: Expression.happy,
+      PetLook.sad: Expression.sad,
+      PetLook.asleep: Expression.asleep,
+      PetLook.sick: Expression.sick,
+    };
+    for (final MapEntry(key: look, value: expression) in expressions.entries) {
+      expect(
+        drawPet(plainGenome, CreatureForm.sage, look),
+        creature(
+          genome: plainGenome,
+          form: CreatureForm.sage,
+          expression: expression,
+        ),
+        reason: look.name,
+      );
+    }
+    expect(
+      drawPet(plainGenome, CreatureForm.sage, PetLook.egg),
+      egg(plainGenome.palette),
+    );
   });
 
   test('a sprite is drawn once, then reused', () async {

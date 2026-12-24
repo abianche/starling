@@ -77,6 +77,9 @@ const _cx = 16.0;
 /// The line across the eyes, in pixels.
 const _eyeY = 29.0;
 
+/// Half the height of the ring around ringed eyes, in pixels.
+const _ringHeight = 7.0;
+
 /// Draws the creature.
 ///
 /// [glow] swaps the outline for a golden halo (the evolution moment).
@@ -97,8 +100,11 @@ Grid creature({
   _drawWings(g, p, form.slim, genome.wings);
   _drawBelly(g, p, form.slim);
   _drawMarkings(g, p, body, genome.markings, beforeBelly: false);
-  _drawFormMark(g, p, form);
+  _drawFormMark(g, p, form, expression);
   _drawEyes(g, p, form.slim, genome, expression);
+  if (expression == Expression.sad && form.mark != FormMark.brows) {
+    _drawSadBrows(g, form.slim, genome.eyes);
+  }
   _drawBeak(g, expression);
   _drawCheeks(g, p, form.slim, expression);
   _drawFeet(g);
@@ -498,12 +504,20 @@ void _drawMarkings(
   }
 }
 
-void _drawFormMark(Grid g, Palette p, CreatureForm form) {
+void _drawFormMark(
+  Grid g,
+  Palette p,
+  CreatureForm form,
+  Expression expression,
+) {
   switch (form.mark) {
     case FormMark.brows:
       for (final side in const [-1, 1]) {
         // From above the inner eye, falling softly past the outer one.
-        const falls = [0, 0, 0, 0, 0, 0, 0, 1, 1, 2, 3, 4, 5];
+        // A sad creature lowers the inner ends.
+        final falls = expression == Expression.sad
+            ? const [4, 3, 3, 2, 1, 1, 0, 0, 1, 2, 3, 4, 5]
+            : const [0, 0, 0, 0, 0, 0, 0, 1, 1, 2, 3, 4, 5];
         for (final (i, fall) in falls.indexed) {
           final x = side < 0 ? 28 - i : 35 + i;
           final y = 19 + fall;
@@ -585,7 +599,7 @@ void _drawEyes(
       });
     }
 
-    if (ringed) ellipse(6.2, 7.0, p.speck);
+    if (ringed) ellipse(6.2, _ringHeight, p.speck);
 
     if (expression == Expression.happy || expression == Expression.asleep) {
       final reach = eyes.rx.floor();
@@ -622,13 +636,6 @@ void _drawEyes(
     }
     g[(pcy + 1.5).toInt()][(pcx + 1.2).toInt()] = _white;
 
-    if (expression == Expression.sad) {
-      for (var i = 0; i < 7; i++) {
-        final x = (ex - 3.5 + i).toInt();
-        final y = (ey - eyes.ry - 2.5 + (left ? i : 6 - i) * 0.4).toInt();
-        g[y][x] = g[y - 1][x] = ink;
-      }
-    }
     if (expression == Expression.sick) {
       // Heavy lids: the top of each eye is covered, with an outline at the
       // lid's edge.
@@ -639,6 +646,36 @@ void _drawEyes(
         if (y == ey - 1) g[y][x] = ink;
       });
     }
+  }
+}
+
+/// The brows of a sad creature without brows of its own: dark or pale, whichever stands out from more
+/// of what it covers. A pale brow sits a pixel higher where it can, clear of
+/// the white of the eye.
+void _drawSadBrows(Grid g, double slim, EyesGene gene) {
+  final spread = 4.5 * math.pow(slim, 0.5) - 0.5;
+  // Above the eye, or above its ring.
+  final top = gene == EyesGene.ringed ? _ringHeight : _eyes(gene).ry;
+  final brows = [
+    for (final side in const [-1, 1])
+      for (var i = 0; i < 7; i++)
+        for (final up in const [0, 1])
+          (
+            ((_cx + side * spread) * 2 - 3.5 + i).toInt(),
+            (_eyeY - top - 2.5 + (side < 0 ? i : 6 - i) * 0.4).toInt() - up,
+          ),
+  ];
+  int clear(String line, int lift) => brows.where((pixel) {
+    final covered = g[pixel.$2 - lift][pixel.$1];
+    return covered != null && contrast(line, covered) >= 3;
+  }).length;
+
+  var (line, lift) = (Palette.darkLine, 0);
+  for (final other in const [(Palette.paleLine, 1), (Palette.paleLine, 0)]) {
+    if (clear(other.$1, other.$2) > clear(line, lift)) (line, lift) = other;
+  }
+  for (final (x, y) in brows) {
+    g[y - lift][x] = line;
   }
 }
 
