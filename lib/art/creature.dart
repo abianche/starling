@@ -514,9 +514,9 @@ void _drawFormMark(
     case FormMark.brows:
       for (final side in const [-1, 1]) {
         // From above the inner eye, falling softly past the outer one.
-        // A sad creature lowers the inner ends.
+        // A sad creature raises the inner ends.
         final falls = expression == Expression.sad
-            ? const [4, 3, 3, 2, 1, 1, 0, 0, 1, 2, 3, 4, 5]
+            ? const [-2, -2, -1, -1, 0, 0, 1, 1, 2, 3, 4, 5, 6]
             : const [0, 0, 0, 0, 0, 0, 0, 1, 1, 2, 3, 4, 5];
         for (final (i, fall) in falls.indexed) {
           final x = side < 0 ? 28 - i : 35 + i;
@@ -649,7 +649,8 @@ void _drawEyes(
   }
 }
 
-/// The brows of a sad creature without brows of its own: dark or pale, whichever stands out from more
+/// The brows of a sad creature without brows of its own, raised in the
+/// middle: dark or pale, whichever stands out from more
 /// of what it covers. A pale brow sits a pixel higher where it can, clear of
 /// the white of the eye.
 void _drawSadBrows(Grid g, double slim, EyesGene gene) {
@@ -662,7 +663,7 @@ void _drawSadBrows(Grid g, double slim, EyesGene gene) {
         for (final up in const [0, 1])
           (
             ((_cx + side * spread) * 2 - 3.5 + i).toInt(),
-            (_eyeY - top - 2.5 + (side < 0 ? i : 6 - i) * 0.4).toInt() - up,
+            (_eyeY - top - 2.5 + (side < 0 ? 6 - i : i) * 0.4).toInt() - up,
           ),
   ];
   int clear(String line, int lift) => brows.where((pixel) {
