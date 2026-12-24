@@ -82,7 +82,7 @@ Every pet is one of a kind. Its look comes from a **genome**: one gene each for 
 - **Variants.** 6 bodies, 8 eyes, 6 wings, 6 tails, 8 markings and 24 palettes, all equally likely: 331,776 looks. The lists are final, because a new variant would turn existing seeds into other pets.
 - **For life.** The genome never changes, from egg to Elder. The egg already shows its palette.
 - **Only looks.** Genes never change needs, growth stats, care or evolution, so no pet is born better than another.
-- **Genome and evolution.** The genome makes the individual; play and care still pick its stage and form. Each adult form keeps its own proportions, head feathers and scruffiness, so all nine can be told apart on any genome.
+- **Genome and evolution.** The genome makes the individual; play and care still pick its stage and form. Each adult form keeps its own proportions, head feathers and scruffiness, so all nine can be told apart on any genome. Forms with the same proportions also have a mark of their own: Sage long pale brows, Lumen a golden star, Aurora golden feather tips, Muddle tousled head feathers and Mope drooping ones.
 
 **Crossing.** Two genomes make a new one. Each gene comes whole from one parent or the other, with equal chance, and has a 5% chance of a mutation: a new random variant instead. Name, stats and coins aren't crossed. In the game, a friend's pet becomes the second parent of the next egg; the player still raises one creature at a time. The details are an [open question](#open-questions), and until sharing exists crossing is only in the pet lab.
 
