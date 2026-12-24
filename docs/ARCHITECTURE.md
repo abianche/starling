@@ -84,7 +84,7 @@ Who owns what:
 
 ## Saving
 
-- `SaveRepository` stores the pet state as versioned JSON together with `lastSeen` and the player's answer about reminders. It saves after every action and when the app goes to the background (`AppLifecycleState.paused`).
+- `SaveRepository` stores the pet state, genome included, as versioned JSON together with `lastSeen` and the player's answer about reminders. It saves after every action and when the app goes to the background (`AppLifecycleState.paused`).
 - The save is one file, `save.json`, in the app support directory (`getApplicationSupportDirectory()` from `path_provider`). Each flavor has its own app identity on every platform (app ID on Android, bundle ID on iOS), so development and production never share a save.
 - Saving is atomic: write `save.json.tmp`, flush it to disk, then rename it over `save.json`. A crash at any point leaves either the old save or the new one, never half a file.
 - The save is loaded before the app runs. A save that can't be read (damaged, or from a newer format version) is kept untouched: the game doesn't start and a screen says the save is safe, so nothing ever writes over it.
