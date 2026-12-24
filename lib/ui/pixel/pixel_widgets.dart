@@ -37,10 +37,18 @@ class PixelPanel extends StatelessWidget {
 /// Its tap area is at least [minTapSize] logical pixels each way, centred on
 /// the frame, so small frames stay easy to hit on low-scale screens.
 class PixelButton extends StatefulWidget {
-  const PixelButton({super.key, required this.onPressed, required this.label});
+  const PixelButton({
+    super.key,
+    required this.onPressed,
+    required this.label,
+    this.semanticLabel,
+  });
 
   final VoidCallback? onPressed;
   final String label;
+
+  /// Read by screen readers instead of [label], for one that's only a symbol.
+  final String? semanticLabel;
 
   /// The smallest tap area, in logical pixels: the usual touch target.
   static const double minTapSize = 48;
@@ -94,6 +102,7 @@ class _PixelButtonState extends State<PixelButton> {
                 ),
                 child: Text(
                   widget.label,
+                  semanticsLabel: widget.semanticLabel,
                   style: TextStyle(
                     color: enabled
                         ? PixelPalette.ink
@@ -109,8 +118,9 @@ class _PixelButtonState extends State<PixelButton> {
   }
 }
 
-/// A framed one-line text field, focused as soon as it shows. Takes at most
-/// [maxLength] characters, counted as the player sees them.
+/// A framed one-line text field, focused as soon as it shows unless
+/// [autofocus] is false. Takes at most [maxLength] characters, counted as the
+/// player sees them.
 class PixelTextField extends StatefulWidget {
   const PixelTextField({
     super.key,
@@ -119,6 +129,8 @@ class PixelTextField extends StatefulWidget {
     required this.maxLength,
     required this.onSubmitted,
     this.width = 110,
+    this.autofocus = true,
+    this.keyboardType = TextInputType.text,
   });
 
   final TextEditingController controller;
@@ -126,6 +138,8 @@ class PixelTextField extends StatefulWidget {
   final int maxLength;
   final ValueChanged<String> onSubmitted;
   final double width;
+  final bool autofocus;
+  final TextInputType keyboardType;
 
   @override
   State<PixelTextField> createState() => _PixelTextFieldState();
@@ -137,7 +151,8 @@ class _PixelTextFieldState extends State<PixelTextField> {
   @override
   void initState() {
     super.initState();
-    // Not `autofocus`, which does nothing while the game has the focus.
+    if (!widget.autofocus) return;
+    // Not `TextField.autofocus`, which does nothing while the game has the focus.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _focus.requestFocus();
     });
@@ -165,6 +180,7 @@ class _PixelTextFieldState extends State<PixelTextField> {
             inputFormatters: [
               LengthLimitingTextInputFormatter(widget.maxLength),
             ],
+            keyboardType: widget.keyboardType,
             textInputAction: TextInputAction.done,
             textCapitalization: TextCapitalization.words,
             autocorrect: false,
