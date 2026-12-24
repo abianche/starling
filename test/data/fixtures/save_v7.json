@@ -1,0 +1,55 @@
+{
+  "formatVersion": 7,
+  "lastSeen": "2026-12-20T11:00:00.000Z",
+  "reminders": "accepted",
+  "pet": {
+    "seed": 1347670528,
+    "genome": {
+      "body": "tall",
+      "eyes": "sea",
+      "wings": "tipped",
+      "tail": "curled",
+      "markings": "stripes",
+      "palette": "blossom"
+    },
+    "name": "Pip",
+    "fullness": 62,
+    "energy": 48,
+    "mood": 71,
+    "hygiene": 27,
+    "agility": 12,
+    "smarts": 9,
+    "strength": 5,
+    "bond": 18,
+    "stage": "fledgling",
+    "egg": null,
+    "hatchedAt": "2026-12-18T08:30:00.000Z",
+    "rest": "napping",
+    "sick": true,
+    "napMinutes": 14,
+    "coins": 42,
+    "decay": {
+      "fullness": 20,
+      "energy": 3,
+      "mood": 31,
+      "hygiene": 7,
+      "energyGain": 2
+    },
+    "bondProgress": {
+      "lowSince": {"hygiene": "2026-12-20T10:40:00.000Z"},
+      "cuddleDay": "2026-12-19T23:00:00.000Z",
+      "cuddleBond": 3
+    },
+    "careQuality": {"minutes": 900, "wellMinutes": 610},
+    "juvenileCareQuality": null,
+    "line": null,
+    "form": null,
+    "seenStage": "fledgling",
+    "sickness": {
+      "zeroMinutes": {"fullness": 4},
+      "lowHygieneMinutes": 0,
+      "medicine": true,
+      "sleptMinutes": 14
+    }
+  }
+}

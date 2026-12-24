@@ -250,6 +250,7 @@ class PetState {
     this.juvenileCareQuality,
     this.line,
     this.form,
+    this.seenStage = LifeStage.hatchling,
     this.sickness = const SicknessProgress(),
     int coins = 0,
   }) : coins = coins < 0 ? 0 : coins,
@@ -344,6 +345,13 @@ class PetState {
   /// The form it grew into; null until it becomes an Adult.
   final AdultForm? form;
 
+  /// The latest stage the player has seen the pet grow into. Hatching has no
+  /// such moment, as naming the pet marks it, so this starts at Hatchling.
+  final LifeStage seenStage;
+
+  /// Whether the pet has grown into a stage the player hasn't seen yet.
+  bool get grewUnseen => seenStage.index < stage.index;
+
   /// What the sickness rules remember: neglect so far, or the cure.
   final SicknessProgress sickness;
 
@@ -386,6 +394,7 @@ class PetState {
     int? juvenileCareQuality,
     Line? line,
     AdultForm? form,
+    LifeStage? seenStage,
     SicknessProgress? sickness,
     int? coins,
   }) => PetState(
@@ -412,6 +421,7 @@ class PetState {
     juvenileCareQuality: juvenileCareQuality ?? this.juvenileCareQuality,
     line: line ?? this.line,
     form: form ?? this.form,
+    seenStage: seenStage ?? this.seenStage,
     sickness: sickness ?? this.sickness,
     coins: coins ?? this.coins,
   );
@@ -444,6 +454,7 @@ class PetState {
       other.juvenileCareQuality == juvenileCareQuality &&
       other.line == line &&
       other.form == form &&
+      other.seenStage == seenStage &&
       other.sickness == sickness &&
       other.coins == coins;
 
@@ -472,6 +483,7 @@ class PetState {
     juvenileCareQuality,
     line,
     form,
+    seenStage,
     sickness,
     coins,
   ]);
@@ -483,5 +495,6 @@ class PetState {
       'strength: $strength, bond: $bond, egg: $egg, hatchedAt: $hatchedAt, '
       'rest: $rest, napMinutes: $napMinutes, sick: $sick, coins: $coins, '
       '$decay, $bondProgress, $careQuality, '
-      'juvenileCareQuality: $juvenileCareQuality, line: $line, form: $form)';
+      'juvenileCareQuality: $juvenileCareQuality, line: $line, form: $form, '
+      'seenStage: $seenStage)';
 }

@@ -57,6 +57,7 @@ void main() {
     juvenileCareQuality: 73,
     line: Line.clever,
     form: AdultForm.sage,
+    seenStage: LifeStage.fledgling,
     sickness: const SicknessProgress(
       zeroMinutes: {Need.fullness: 4},
       medicine: true,
@@ -103,7 +104,7 @@ void main() {
 
     final json = jsonDecode(await repository.file.readAsString()) as Map;
     expect(json['formatVersion'], saveFormatVersion);
-    expect(saveFormatVersion, 6);
+    expect(saveFormatVersion, 7);
   });
 
   test('saves in order and leaves no temporary file', () async {
@@ -174,6 +175,8 @@ void main() {
         expect(pet.juvenileCareQuality, isNull);
         expect(pet.line, isNull);
         expect(pet.form, isNull);
+        expect(pet.seenStage, LifeStage.fledgling);
+        expect(pet.grewUnseen, isFalse);
         expect(pet.egg, isNull);
         // Written out, so a change to the generator can't change the look of
         // a pet that is already alive.
@@ -243,6 +246,7 @@ void main() {
         expect(pet.stage.name, stage);
         expect(pet.line, line);
         expect(pet.form, form);
+        expect(pet.grewUnseen, isFalse);
         expect(
           [pet.agility, pet.smarts, pet.strength, pet.bond],
           [12, 9, 5, 18],
@@ -264,6 +268,7 @@ void main() {
         final loaded = SaveCodec.decode(json);
 
         expect(loaded.pet.stage, LifeStage.egg);
+        expect(loaded.pet.seenStage, LifeStage.hatchling);
         expect(loaded.pet.egg, EggProgress(laidAt: loaded.lastSeen));
         expect(loaded.pet.fullness, 62);
         expect(loaded.pet.coins, 42);
