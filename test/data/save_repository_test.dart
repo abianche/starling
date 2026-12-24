@@ -202,6 +202,24 @@ void main() {
       expect(pet.seed, 1347670528);
     });
 
+    test('an egg in a version 4 save gets the seed of when it was laid', () {
+      final json = jsonDecode(_fixture(version: 4)) as Map<String, Object?>;
+      (json['pet']! as Map<String, Object?>).addAll({
+        'name': null,
+        'stage': 'egg',
+        'hatchedAt': null,
+        'egg': {'laidAt': '2026-12-20T10:55:00.000Z', 'warmTaps': 3},
+      });
+
+      final pet = SaveCodec.decode(json).pet;
+
+      final laidAt = DateTime.utc(2026, 12, 20, 10, 55);
+      expect(pet.egg, EggProgress(laidAt: laidAt.toLocal(), warmTaps: 3));
+      expect(pet.seed, laidAt.microsecondsSinceEpoch & 0xFFFFFFFF);
+      expect(pet.genome, Genome.fromSeed(pet.seed!));
+      expect(pet.coins, 42);
+    });
+
     for (var version = 1; version < 4; version++) {
       test('an egg in a version $version save counts as laid when last '
           'seen', () {

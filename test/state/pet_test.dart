@@ -88,6 +88,13 @@ void main() {
       expect(pet(), PetState.newEgg(start, seed: 1));
     });
 
+    test('saves the new egg at once, so a restart keeps it', () {
+      final egg = pet();
+
+      expect(repository.saves.single.pet, egg);
+      expect(repository.saves.single.lastSeen, start);
+    });
+
     test('each tap warms the egg and is saved', () {
       pet();
       notifier()
@@ -95,7 +102,8 @@ void main() {
         ..warm();
 
       expect(pet().egg!.warmTaps, 2);
-      expect(repository.saves, hasLength(2));
+      // The new egg, then each tap.
+      expect(repository.saves, hasLength(3));
       expect(repository.saves.last.pet, pet());
     });
 
