@@ -1,7 +1,8 @@
 import 'seeded_random.dart';
 
 // The variants of each gene. A seed picks them by position, so adding,
-// removing or reordering any would turn existing seeds into other pets.
+// removing or reordering any gives existing seeds other pets. That's fine until
+// the first public release.
 
 /// The outline of the body, on top of the adult form's own proportions.
 enum BodyGene { round, pear, barrel, tall, plump, heart }
