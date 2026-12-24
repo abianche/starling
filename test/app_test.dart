@@ -176,7 +176,7 @@ void main() {
       await pumpApp(
         tester,
         loaded: loadedPet(
-          PetState.newEgg(fake.now.subtract(const Duration(hours: 2))),
+          PetState.newEgg(fake.now.subtract(const Duration(hours: 2)), seed: 1),
           fake.now.subtract(const Duration(hours: 2)),
         ),
       );

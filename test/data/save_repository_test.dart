@@ -6,6 +6,7 @@ import 'package:starling/data/migrations.dart';
 import 'package:starling/data/save.dart';
 import 'package:starling/data/save_codec.dart';
 import 'package:starling/data/save_repository.dart';
+import 'package:starling/domain/genome.dart';
 import 'package:starling/domain/pet_state.dart';
 
 void main() {
@@ -19,8 +20,11 @@ void main() {
 
   tearDown(() => directory.delete(recursive: true));
 
-  // A pet with every field away from its default, local times included.
+  // A pet with every field away from its default, local times included, and
+  // no seed, like a crossed one.
   final pet = PetState(
+    genome: Genome.fromSeed(1),
+    seed: null,
     name: 'Pip',
     fullness: 62,
     energy: 48,
@@ -76,9 +80,9 @@ void main() {
     expect((loaded as Loaded).save, save);
   });
 
-  test('a new egg round trips', () async {
+  test('a pet with a seed keeps it and its genome', () async {
     final egg = Save(
-      pet: PetState.newEgg(save.lastSeen).copyWith(
+      pet: PetState.newEgg(save.lastSeen, seed: 1).copyWith(
         egg: EggProgress(laidAt: save.lastSeen, warmTaps: 7),
       ),
       lastSeen: save.lastSeen,
@@ -86,7 +90,10 @@ void main() {
     );
     await repository.save(egg);
 
-    expect((await repository.load() as Loaded).save, egg);
+    final loaded = (await repository.load() as Loaded).save;
+    expect(loaded, egg);
+    expect(loaded.pet.seed, 1);
+    expect(loaded.pet.genome, Genome.fromSeed(1));
   });
 
   test('writes the current format version', () async {
@@ -94,7 +101,7 @@ void main() {
 
     final json = jsonDecode(await repository.file.readAsString()) as Map;
     expect(json['formatVersion'], saveFormatVersion);
-    expect(saveFormatVersion, 4);
+    expect(saveFormatVersion, 5);
   });
 
   test('saves in order and leaves no temporary file', () async {
@@ -117,6 +124,7 @@ void main() {
       ('a missing field', _withoutPetField('coins')),
       ('a newer format version', _withVersion(saveFormatVersion + 1)),
       ('no format version', _withVersion(null)),
+      ('an unknown gene', _fixture().replaceFirst('stripes', 'tartan')),
       ('an unknown stage', _fixture().replaceFirst('fledgling', 'dragon')),
     ]) {
       test('with $name is reported and never overwritten', () async {
@@ -163,12 +171,54 @@ void main() {
         expect(pet.careQuality.minutes, 900);
         expect(pet.juvenileCareQuality, isNull);
         expect(pet.egg, isNull);
+        // Written out, so a change to the generator can't change the look of
+        // a pet that is already alive.
+        expect(pet.seed, 1347670528);
+        expect(
+          pet.genome,
+          const Genome(
+            body: BodyGene.tall,
+            eyes: EyesGene.sea,
+            wings: WingsGene.tipped,
+            tail: TailGene.curled,
+            markings: MarkingsGene.stripes,
+            palette: PaletteGene.blossom,
+          ),
+        );
         expect(
           loaded.reminders,
           version == 1 ? ReminderChoice.notAsked : ReminderChoice.accepted,
         );
       });
     }
+
+    test('a saved genome is kept even if its seed would give another', () {
+      final json = jsonDecode(_fixture()) as Map<String, Object?>;
+      ((json['pet']! as Map)['genome'] as Map)['palette'] = 'teal';
+
+      final pet = SaveCodec.decode(json).pet;
+
+      expect(pet.genome.palette, PaletteGene.teal);
+      expect(pet.seed, 1347670528);
+    });
+
+    test('an egg in a version 4 save gets the seed of when it was laid', () {
+      final json = jsonDecode(_fixture(version: 4)) as Map<String, Object?>;
+      (json['pet']! as Map<String, Object?>).addAll({
+        'name': null,
+        'stage': 'egg',
+        'hatchedAt': null,
+        'egg': {'laidAt': '2026-12-20T10:55:00.000Z', 'warmTaps': 3},
+      });
+
+      final pet = SaveCodec.decode(json).pet;
+
+      final laidAt = DateTime.utc(2026, 12, 20, 10, 55);
+      expect(pet.egg, EggProgress(laidAt: laidAt.toLocal(), warmTaps: 3));
+      expect(pet.seed, laidAt.microsecondsSinceEpoch & 0xFFFFFFFF);
+      expect(pet.genome, Genome.fromSeed(pet.seed!));
+      expect(pet.coins, 42);
+    });
 
     for (var version = 1; version < 4; version++) {
       test('an egg in a version $version save counts as laid when last '
@@ -187,6 +237,13 @@ void main() {
         expect(loaded.pet.egg, EggProgress(laidAt: loaded.lastSeen));
         expect(loaded.pet.fullness, 62);
         expect(loaded.pet.coins, 42);
+        // The seed comes from when it was laid, the same at every load.
+        expect(
+          loaded.pet.seed,
+          loaded.lastSeen.microsecondsSinceEpoch & 0xFFFFFFFF,
+        );
+        expect(loaded.pet.genome, Genome.fromSeed(loaded.pet.seed!));
+        expect(SaveCodec.decode(json), loaded);
       });
     }
   });

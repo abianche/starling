@@ -4,7 +4,7 @@ The Riverpod providers shared by the Flame game and the overlays. Today they hol
 
 ## Flows
 
-- Start: with a save, the pet provider starts from the saved pet and catches it up from `lastSeen` to the clock's time; without one it lays a new egg (`PetState.newEgg`) at the clock's time. With an unreadable save there is no pet: the app shows its screen instead of the game.
+- Start: with a save, the pet provider starts from the saved pet and catches it up from `lastSeen` to the clock's time; without one it lays a new egg (`PetState.newEgg`) at the clock's time, with a random seed that gives its genome, and saves it at once. With an unreadable save there is no pet: the app shows its screen instead of the game.
 - Time: while the app is shown, every second the pet provider runs `CatchUp.run` from the last simulated time to the clock's time, with the default sleep hours. A long gap (the app suspended, the clock moved forward) simulates at most its last 48 hours, like the offline catch-up.
 - Player action: warming the egg, naming the hatched pet, a care action (meal, snack, bath, cuddle, medicine), starting a nap or waking from one first brings the pet up to the clock's time, then applies the domain rule at that time. A care action returns the domain's result, so the UI can say why one was refused. Every action then saves the pet, refused or not.
 - Hidden and shown again: ticking stops when the app is hidden. When it's shown again, just before `resumed`, the pet catches up the whole time away and ticking restarts.
@@ -24,6 +24,7 @@ The Riverpod providers shared by the Flame game and the overlays. Today they hol
 - The reminders answer belongs to the player, not the pet: a new egg keeps it.
 - A failed save isn't swallowed: it reaches the app's error handler.
 - The clock provider gives the device clock plus the debug offset, which is always zero outside the development flavor. Only `clock.dart` reads the device clock. In the development flavor, a save with `lastSeen` in the future starts the offset there, so the pet keeps ageing after a jump and a restart; real time spent closed is then absorbed until the device passes `lastSeen`.
+- Tests override the egg seed provider with fixed seeds, as only it draws random numbers.
 - Tests override the clock provider (or the device clock, to test the offset) with a fake clock and move the pet with an explicit tick, or with the periodic timer inside `testWidgets`, where timers run on fake time.
 
 ## Why
@@ -31,6 +32,7 @@ The Riverpod providers shared by the Flame game and the overlays. Today they hol
 - Ticking every second, rather than every minute, keeps the pet within a second of the minute boundary that changes it; a tick that crosses no boundary leaves the same state, so nothing rebuilds.
 - Ticks stop while hidden because the system may let a few run in the background, and each would use up time away that the note is meant to report.
 - The answer is saved before the permission prompt, so it's kept if the app closes there, and the pet is saved again after it, because iOS drops a notification scheduled without permission.
+- A new egg is saved straight away because its look is random: if the app died before the first save, the next start would show another egg.
 - Catching up before each action means the action lands on the pet as it is now, not as it was at the last tick.
 
 ## Related

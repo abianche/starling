@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:starling/domain/care.dart';
 import 'package:starling/domain/catch_up.dart';
+import 'package:starling/domain/genome.dart';
 import 'package:starling/domain/pet_state.dart';
 import 'package:starling/domain/simulator.dart';
 import 'package:starling/domain/sleep.dart';
@@ -12,6 +13,8 @@ PetState _pet({
   bool sick = false,
   int coins = 30,
 }) => PetState(
+  genome: Genome.fromSeed(1),
+  seed: 1,
   name: 'Pip',
   fullness: fullness,
   energy: energy,

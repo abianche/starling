@@ -108,7 +108,7 @@ void main() {
     expect(pet().sick, isFalse);
 
     await press(tester, 'New egg');
-    expect(pet(), PetState.newEgg(DateTime(2026, 12, 20, 12)));
+    expect(pet(), PetState.newEgg(DateTime(2026, 12, 20, 12), seed: 1));
     expect(inPanel(find.byType(PixelBar)), findsNothing);
     expect(find.text('Napping'), findsNothing);
     expect(find.text('Sick'), findsNothing);

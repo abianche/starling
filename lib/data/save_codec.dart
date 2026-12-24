@@ -1,3 +1,4 @@
+import '../domain/genome.dart';
 import '../domain/pet_state.dart';
 import 'migrations.dart';
 import 'save.dart';
@@ -26,6 +27,15 @@ abstract final class SaveCodec {
   }
 
   static Map<String, Object?> _pet(PetState pet) => {
+    'seed': pet.seed,
+    'genome': {
+      'body': pet.genome.body.name,
+      'eyes': pet.genome.eyes.name,
+      'wings': pet.genome.wings.name,
+      'tail': pet.genome.tail.name,
+      'markings': pet.genome.markings.name,
+      'palette': pet.genome.palette.name,
+    },
     'name': pet.name,
     'fullness': pet.fullness,
     'energy': pet.energy,
@@ -83,6 +93,8 @@ abstract final class SaveCodec {
     final sickness = _map(json['sickness']);
     final stage = LifeStage.values.byName(json['stage'] as String);
     return PetState(
+      genome: _readGenome(_map(json['genome'])),
+      seed: json['seed'] as int?,
       name: json['name'] as String?,
       fullness: json['fullness'] as int,
       energy: json['energy'] as int,
@@ -132,6 +144,15 @@ abstract final class SaveCodec {
       ),
     );
   }
+
+  static Genome _readGenome(Map<String, Object?> json) => Genome(
+    body: BodyGene.values.byName(json['body'] as String),
+    eyes: EyesGene.values.byName(json['eyes'] as String),
+    wings: WingsGene.values.byName(json['wings'] as String),
+    tail: TailGene.values.byName(json['tail'] as String),
+    markings: MarkingsGene.values.byName(json['markings'] as String),
+    palette: PaletteGene.values.byName(json['palette'] as String),
+  );
 
   static EggProgress _readEgg(Map<String, Object?> json) => EggProgress(
     laidAt: _readTime(json['laidAt']),

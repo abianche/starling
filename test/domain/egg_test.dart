@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:starling/domain/care.dart';
 import 'package:starling/domain/catch_up.dart';
+import 'package:starling/domain/genome.dart';
 import 'package:starling/domain/growth.dart';
 import 'package:starling/domain/look_ahead.dart';
 import 'package:starling/domain/pet_state.dart';
@@ -10,7 +11,7 @@ import 'package:starling/domain/sleep.dart';
 void main() {
   // Off the minute, so hatching falls inside a simulator step.
   final laid = DateTime(2026, 12, 20, 12, 0, 20);
-  final egg = PetState.newEgg(laid);
+  final egg = PetState.newEgg(laid, seed: 1);
   DateTime after(Duration time) => laid.add(time);
   const second = Duration(seconds: 1);
 
@@ -31,6 +32,38 @@ void main() {
     expect(pet.hatchedAt, due);
     expect(pet.egg, isNull);
     expect(pet.needsName, isTrue);
+  });
+
+  test('a pet keeps its genome for life, and it changes nothing else', () {
+    // Three weeks with some care, from egg to Adult.
+    List<PetState> live(int seed) {
+      var pet = PetState.newEgg(laid, seed: seed);
+      final moments = [pet];
+      for (var day = 0; day < 21; day++) {
+        final from = laid.add(Duration(days: day));
+        pet = Simulator.advance(pet, from, from.add(const Duration(days: 1)));
+        for (final action in CareAction.values) {
+          if (Care.apply(pet, action, from.add(const Duration(days: 1)))
+              case CareDone(pet: final cared)) {
+            pet = cared;
+          }
+        }
+        moments.add(pet);
+      }
+      return moments;
+    }
+
+    final one = live(1), two = live(2);
+
+    expect({for (final pet in one) pet.stage}, hasLength(greaterThan(3)));
+    expect(one.last.stage, LifeStage.adult);
+    expect({for (final pet in one) pet.genome}, {Genome.fromSeed(1)});
+    expect({for (final pet in one) pet.seed}, {1});
+    // Everything but the look is the same.
+    String rest(PetState pet) => '$pet'
+        .replaceFirst('${pet.genome}', '')
+        .replaceFirst('seed: ${pet.seed}', '');
+    expect(two.map(rest), one.map(rest));
   });
 
   test('hatches after 5 minutes with 60 taps, and more taps add nothing', () {
@@ -94,7 +127,7 @@ void main() {
 
   test('stays awake at night, then sleeps once hatched', () {
     final bedtime = DateTime(2026, 12, 20, 22, 30);
-    final late = PetState.newEgg(bedtime);
+    final late = PetState.newEgg(bedtime, seed: 1);
 
     expect(
       Simulator.advance(

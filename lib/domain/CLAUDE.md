@@ -1,10 +1,10 @@
 # Domain
 
-The pure Dart rules of the pet, with no Flutter or Flame. It holds the pet's state (its name, the four needs, the four growth stats, its life stage, the egg's warmth and when it hatched, whether it is awake, napping or asleep for the night, whether it is sick, and its coins), the `Simulator` that moves it through time, the offline catch-up (`CatchUp`), what the away note talks about (`AwayTopic`), when a need will next want the player (`LookAhead`), the sleep rules (`SleepSchedule`, `Sleep`), the care actions (`Care`), the Bond rules (`Bond`), care quality (`CareQuality`), the egg and life stages (`Growth`), the name (`PetName`), sickness (`Sickness`), the coins wallet (`Wallet`), the debug panel's edits (`DebugEdit`), and the genome a seed gives (`Genome`, `SeededRandom`), which no pet carries yet.
+The pure Dart rules of the pet, with no Flutter or Flame. It holds the pet's state (its genome, its name, the four needs, the four growth stats, its life stage, the egg's warmth and when it hatched, whether it is awake, napping or asleep for the night, whether it is sick, and its coins), the `Simulator` that moves it through time, the offline catch-up (`CatchUp`), what the away note talks about (`AwayTopic`), when a need will next want the player (`LookAhead`), the sleep rules (`SleepSchedule`, `Sleep`), the care actions (`Care`), the Bond rules (`Bond`), care quality (`CareQuality`), the egg and life stages (`Growth`), the name (`PetName`), sickness (`Sickness`), the coins wallet (`Wallet`), the debug panel's edits (`DebugEdit`), and the genome a seed gives (`Genome`, `SeededRandom`).
 
 ## Flows
 
-- New game: `PetState.newEgg` lays an unnamed egg with full needs, zero growth stats and 30 coins, awake and well, not yet hatched.
+- New game: `PetState.newEgg` lays an unnamed egg with the genome of a seed it's given, full needs, zero growth stats and 30 coins, awake and well, not yet hatched.
 - Egg: it hatches 10 minutes after it's laid. Each tap (`Growth.warm`) takes 5 seconds off, up to 60 taps, and hatches it at once if that reaches its time. The simulator leaves an egg as it is until it's due, then turns it into a Hatchling hatched at that moment and simulates on from there.
 - Name: once hatched, the pet waits for a name. `PetName` trims it and accepts 1 to 12 characters, counted as the player sees them.
 - Time: `Simulator.advance(state, from, to, schedule:)` takes one step per wall-clock minute boundary between the two times. Each step first applies the minute that just passed at the pet's current rest, then sets its rest for the new minute.
@@ -41,7 +41,7 @@ The pure Dart rules of the pet, with no Flutter or Flame. It holds the pet's sta
 - Age is real time: sickness and time past the catch-up cap count too. After a long absence the first simulated minute brings the pet to its due stage, passing through any in between; a stage with no minutes lived finishes at 100% care quality. A clock moved back never undoes a stage.
 - Life stages run Egg, Hatchling, Fledgling, Juvenile, Adult. The hatch time is empty while the pet is an egg, and the name until the player gives one; once set, neither is ever changed or cleared. The egg's warmth goes when it hatches.
 - A seed always gives the same genome as long as the variants of each gene stay the same, because it picks them by position. They can change freely until the first public release; after it, adding, removing or reordering any gives existing seeds other pets. Each gene has its own random stream, so changing how one is picked leaves the others alone.
-- Genes are cosmetic: no need, stat, care or evolution rule reads them.
+- Genes are cosmetic: no need, stat, care or evolution rule reads them. A pet keeps its genome and seed for life; a crossed pet has no seed.
 
 ## Why
 

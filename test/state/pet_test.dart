@@ -4,6 +4,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:starling/data/save.dart';
 import 'package:starling/domain/care.dart';
 import 'package:starling/domain/catch_up.dart';
+import 'package:starling/domain/genome.dart';
+import 'package:starling/domain/seeded_random.dart';
+import 'package:starling/state/egg_seed.dart';
+import 'package:starling/state/save.dart';
 import 'package:starling/domain/pet_state.dart';
 import 'package:starling/domain/simulator.dart';
 import 'package:starling/state/clock.dart';
@@ -51,8 +55,44 @@ void main() {
       );
     });
 
+    test('each new egg gets its own seed and genome', () {
+      final seeds = [7, 8].iterator;
+      final container = ProviderContainer.test(
+        overrides: [
+          clockProvider.overrideWithValue(fake.clock),
+          saveRepositoryProvider.overrideWithValue(repository),
+          loadedSaveProvider.overrideWithValue(const NoSave()),
+          eggSeedProvider.overrideWithValue(
+            () => (seeds..moveNext()).current,
+          ),
+        ],
+      );
+      final first = container.read(petProvider);
+      expect((first.seed, first.genome), (7, Genome.fromSeed(7)));
+
+      container.read(petProvider.notifier).startOver();
+      final second = container.read(petProvider);
+      expect((second.seed, second.genome), (8, Genome.fromSeed(8)));
+      expect(second.genome, isNot(first.genome));
+      expect(repository.saves.last.pet, second);
+    });
+
+    test('random seeds are in range and differ', () {
+      final next = ProviderContainer.test().read(eggSeedProvider);
+      final seeds = {for (var i = 0; i < 100; i++) next()};
+      expect(seeds, everyElement(inInclusiveRange(0, SeededRandom.maxSeed)));
+      expect(seeds.length, greaterThan(90));
+    });
+
     test('starts with an egg laid now', () {
-      expect(pet(), PetState.newEgg(start));
+      expect(pet(), PetState.newEgg(start, seed: 1));
+    });
+
+    test('saves the new egg at once, so a restart keeps it', () {
+      final egg = pet();
+
+      expect(repository.saves.single.pet, egg);
+      expect(repository.saves.single.lastSeen, start);
     });
 
     test('each tap warms the egg and is saved', () {
@@ -62,7 +102,8 @@ void main() {
         ..warm();
 
       expect(pet().egg!.warmTaps, 2);
-      expect(repository.saves, hasLength(2));
+      // The new egg, then each tap.
+      expect(repository.saves, hasLength(3));
       expect(repository.saves.last.pet, pet());
     });
 

@@ -10,6 +10,7 @@ import '../domain/pet_name.dart';
 import '../domain/pet_state.dart';
 import '../domain/sleep.dart';
 import 'clock.dart';
+import 'egg_seed.dart';
 import 'reminders.dart';
 import 'save.dart';
 
@@ -45,7 +46,7 @@ class Pet extends Notifier<PetState> {
         _simulatedTo = save.lastSeen;
       case NoSave():
         _simulatedTo = _now();
-        start = PetState.newEgg(_simulatedTo);
+        start = _newEgg();
       case Unreadable(:final error):
         throw StateError('No pet to show: the save is unreadable ($error)');
     }
@@ -53,6 +54,9 @@ class Pet extends Notifier<PetState> {
     ref.onDispose(_stopTicking);
     final summary = _catchUp(start);
     _awayAtStart = loaded is Loaded ? summary : null;
+    // Kept from the start, so a crash before the first action can't swap the
+    // egg for another one.
+    if (loaded is NoSave) unawaited(_write(summary.after));
     return summary.after;
   }
 
@@ -77,7 +81,7 @@ class Pet extends Notifier<PetState> {
   /// goes to the background.
   Future<void> save() {
     tick();
-    return _write();
+    return _write(state);
   }
 
   /// Gives [action] at the clock's time. Returns why it was refused, if it
@@ -130,9 +134,13 @@ class Pet extends Notifier<PetState> {
   /// earlier than the old pet's. For the debug tools.
   void startOver() {
     _simulatedTo = _now();
-    state = PetState.newEgg(_simulatedTo);
+    state = _newEgg();
     _saveInBackground();
   }
+
+  /// An egg laid at the clock's time, one of a kind.
+  PetState _newEgg() =>
+      PetState.newEgg(_simulatedTo, seed: ref.read(eggSeedProvider)());
 
   void _startTicking() {
     _stopTicking();
@@ -152,21 +160,21 @@ class Pet extends Notifier<PetState> {
 
   // A failed save isn't caught here: it reaches the zone's error handler, so
   // it is reported rather than lost.
-  void _saveInBackground() => unawaited(_write());
+  void _saveInBackground() => unawaited(_write(state));
 
-  Future<void> _write() {
+  Future<void> _write(PetState pet) {
     final saved = ref
         .read(saveRepositoryProvider)
         .save(
           Save(
-            pet: state,
+            pet: pet,
             lastSeen: _simulatedTo,
             reminders: ref.read(reminderChoiceProvider),
           ),
         );
     // After the save and on its own, so a reminder that can't be set never
     // costs the save.
-    unawaited(ref.read(reminderSchedulerProvider).update(state, _simulatedTo));
+    unawaited(ref.read(reminderSchedulerProvider).update(pet, _simulatedTo));
     return saved;
   }
 

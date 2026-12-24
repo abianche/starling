@@ -1,7 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:starling/domain/genome.dart';
 import 'package:starling/domain/pet_state.dart';
 
 PetState _petWithAll(int value) => PetState(
+  genome: Genome.fromSeed(1),
+  seed: 1,
   name: 'Pip',
   fullness: value,
   energy: value,
@@ -64,7 +67,7 @@ void main() {
   });
 
   group('new egg', () {
-    final egg = PetState.newEgg(_laid);
+    final egg = PetState.newEgg(_laid, seed: 1);
 
     test('has needs at 100', () {
       expect([
@@ -77,6 +80,16 @@ void main() {
 
     test('has growth stats at 0', () {
       expect([egg.agility, egg.smarts, egg.strength, egg.bond], [0, 0, 0, 0]);
+    });
+
+    test('has its seed and the genome it gives', () {
+      expect(egg.seed, 1);
+      expect(egg.genome, Genome.fromSeed(1));
+      expect(
+        PetState.newEgg(_laid, seed: 2).genome,
+        isNot(egg.genome),
+      );
+      expect(PetState.newEgg(_laid, seed: 2), isNot(egg));
     });
 
     test('is an unnamed, unhatched egg, awake and well', () {
@@ -93,7 +106,7 @@ void main() {
   group('copyWith', () {
     test('replaces only the given fields', () {
       final hatched = DateTime.utc(2026, 12, 19, 8);
-      final pet = PetState.newEgg(_laid).copyWith(
+      final pet = PetState.newEgg(_laid, seed: 1).copyWith(
         name: 'Pip',
         stage: LifeStage.hatchling,
         hatchedAt: hatched,
@@ -103,6 +116,8 @@ void main() {
       expect(
         pet,
         PetState(
+          genome: Genome.fromSeed(1),
+          seed: 1,
           name: 'Pip',
           fullness: 100,
           energy: 100,
@@ -123,19 +138,19 @@ void main() {
     });
 
     test('leaves the original unchanged', () {
-      final egg = PetState.newEgg(_laid);
+      final egg = PetState.newEgg(_laid, seed: 1);
       egg.copyWith(fullness: 10, rest: Rest.night);
 
-      expect(egg, PetState.newEgg(_laid));
+      expect(egg, PetState.newEgg(_laid, seed: 1));
     });
 
     test('keeps decay progress unless replaced, and compares it', () {
       const progress = DecayProgress(fullness: 3, mood: 7);
-      final pet = PetState.newEgg(_laid).copyWith(decay: progress);
+      final pet = PetState.newEgg(_laid, seed: 1).copyWith(decay: progress);
 
       expect(pet.decay, progress);
       expect(pet.copyWith(mood: 50).decay, progress);
-      expect(pet, isNot(PetState.newEgg(_laid)));
+      expect(pet, isNot(PetState.newEgg(_laid, seed: 1)));
     });
   });
 

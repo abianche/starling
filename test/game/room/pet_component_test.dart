@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart' show GlobalKey;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:starling/art/creature.dart';
+import 'package:starling/domain/genome.dart';
 import 'package:starling/domain/pet_state.dart';
 import 'package:starling/game/room/pet_component.dart';
 import 'package:starling/game/room/pet_look.dart';
@@ -15,7 +16,6 @@ import 'package:starling/game/starling_game.dart';
 import 'package:starling/state/clock.dart';
 import 'package:starling/state/pet.dart';
 
-import '../../art/genomes.dart';
 import '../../data/fake_save_repository.dart';
 import '../../state/fake_clock.dart';
 import '../../domain/raised_pet.dart';
@@ -41,7 +41,7 @@ void main() {
 
   group('PetLook.of', () {
     test('an egg looks like an egg, whatever its state', () {
-      final egg = PetState.newEgg(DateTime(2026, 12, 20, 12));
+      final egg = PetState.newEgg(DateTime(2026, 12, 20, 12), seed: 1);
       expect(PetLook.of(egg), PetLook.egg);
       expect(
         PetLook.of(egg.copyWith(sick: true, rest: Rest.night)),
@@ -124,6 +124,53 @@ void main() {
       await tester.pump();
     }
 
+    /// Checks that [pet] shows exactly the drawing of [genome] with [look].
+    Future<void> expectDrawn(
+      WidgetTester tester,
+      PetComponent pet,
+      Genome genome,
+      PetLook look,
+    ) async {
+      final (shown, drawn) = (await tester.runAsync(() async {
+        final image = await gridImage(
+          drawPet(genome, CreatureForm.sage, look),
+        );
+        return (
+          await pet.sprite!.image.toByteData(),
+          await image.toByteData(),
+        );
+      }))!;
+      expect(
+        shown!.buffer.asUint8List(),
+        drawn!.buffer.asUint8List(),
+        reason: '$genome, ${look.name}',
+      );
+    }
+
+    room.testGameWidget(
+      'draws another genome when a new pet comes',
+      verify: (game, tester) async {
+        final pet = await petIn(game, tester);
+        await expectDrawn(tester, pet, awake.genome, PetLook.idle);
+
+        // Two in a row: the first is still being drawn when the second comes.
+        final laid = DateTime(2026, 12, 20, 12);
+        await show(tester, PetState.newEgg(laid, seed: 2));
+        final egg = PetState.newEgg(laid, seed: 3);
+        await show(tester, egg);
+        // Each look takes a turn of real time to become an image.
+        for (var i = 0; i < 2 * PetLook.values.length; i++) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 5)),
+          );
+          await tester.pump();
+        }
+
+        expect(egg.genome.palette, isNot(awake.genome.palette));
+        await expectDrawn(tester, pet, egg.genome, PetLook.egg);
+      },
+    );
+
     room.testGameWidget(
       'draws the pet in the middle of the room',
       verify: (game, tester) async {
@@ -140,7 +187,7 @@ void main() {
       verify: (game, tester) async {
         final pet = await petIn(game, tester);
         final pets = {
-          PetLook.egg: PetState.newEgg(DateTime(2026, 12, 20, 12)),
+          PetLook.egg: PetState.newEgg(DateTime(2026, 12, 20, 12), seed: 1),
           PetLook.asleep: awake.copyWith(rest: Rest.night),
           PetLook.sick: awake.copyWith(sick: true),
           PetLook.happy: awake.copyWith(mood: 90),
@@ -152,20 +199,7 @@ void main() {
         for (final MapEntry(key: look, value: state) in pets.entries) {
           await show(tester, state);
           expect(pet.current, look);
-          final (shown, drawn) = (await tester.runAsync(() async {
-            final image = await gridImage(
-              drawPet(plainGenome, CreatureForm.sage, look),
-            );
-            return (
-              await pet.sprite!.image.toByteData(),
-              await image.toByteData(),
-            );
-          }))!;
-          expect(
-            shown!.buffer.asUint8List(),
-            drawn!.buffer.asUint8List(),
-            reason: look.name,
-          );
+          await expectDrawn(tester, pet, state.genome, look);
         }
       },
     );
@@ -187,7 +221,7 @@ void main() {
       'tapping an egg warms and wobbles it, without a cuddle',
       verify: (game, tester) async {
         final pet = await petIn(game, tester);
-        final egg = PetState.newEgg(DateTime(2026, 12, 20, 12));
+        final egg = PetState.newEgg(DateTime(2026, 12, 20, 12), seed: 1);
         await show(tester, egg);
         expect(pet.sprite, same(pet.sprites![PetLook.egg]));
         final rest = pet.x;

@@ -1,3 +1,5 @@
+import 'genome.dart';
+
 /// The life stages a pet goes through, in order.
 enum LifeStage { egg, hatchling, fledgling, juvenile, adult }
 
@@ -208,6 +210,8 @@ class EggProgress {
 /// can add or subtract freely.
 class PetState {
   PetState({
+    required this.genome,
+    required this.seed,
     required this.name,
     required int fullness,
     required int energy,
@@ -239,9 +243,11 @@ class PetState {
        strength = _clamp(strength),
        bond = _clamp(bond);
 
-  /// An egg laid at [laidAt]: unnamed, needs full, growth stats at zero, awake
-  /// and well.
-  factory PetState.newEgg(DateTime laidAt) => PetState(
+  /// An egg laid at [laidAt] with the genome of [seed]: unnamed, needs full,
+  /// growth stats at zero, awake and well.
+  factory PetState.newEgg(DateTime laidAt, {required int seed}) => PetState(
+    genome: Genome.fromSeed(seed),
+    seed: seed,
     name: null,
     fullness: statMax,
     energy: statMax,
@@ -258,6 +264,12 @@ class PetState {
     sick: false,
     coins: startingCoins,
   );
+
+  /// What the pet looks like, fixed for life. Cosmetic: no rule reads it.
+  final Genome genome;
+
+  /// The seed [genome] came from; null for a pet crossed from two others.
+  final int? seed;
 
   /// The name the player gives after hatching ([needsName]); null until then.
   final String? name;
@@ -325,7 +337,8 @@ class PetState {
   ///
   /// [name], [hatchedAt] and [juvenileCareQuality] can only be set, not
   /// cleared: a pet never loses its name, un-hatches or grows younger. [egg]
-  /// goes away when [stage] moves past the egg.
+  /// goes away when [stage] moves past the egg. [genome] and [seed] can't be
+  /// changed.
   PetState copyWith({
     String? name,
     int? fullness,
@@ -349,6 +362,8 @@ class PetState {
     SicknessProgress? sickness,
     int? coins,
   }) => PetState(
+    genome: genome,
+    seed: seed,
     name: name ?? this.name,
     fullness: fullness ?? this.fullness,
     energy: energy ?? this.energy,
@@ -377,6 +392,8 @@ class PetState {
   @override
   bool operator ==(Object other) =>
       other is PetState &&
+      other.genome == genome &&
+      other.seed == seed &&
       other.name == name &&
       other.fullness == fullness &&
       other.energy == energy &&
@@ -401,6 +418,8 @@ class PetState {
 
   @override
   int get hashCode => Object.hashAll([
+    genome,
+    seed,
     name,
     fullness,
     energy,
@@ -426,7 +445,7 @@ class PetState {
 
   @override
   String toString() =>
-      'PetState($name, $stage, fullness: $fullness, energy: $energy, '
+      'PetState($name, $genome, seed: $seed, $stage, fullness: $fullness, energy: $energy, '
       'mood: $mood, hygiene: $hygiene, agility: $agility, smarts: $smarts, '
       'strength: $strength, bond: $bond, egg: $egg, hatchedAt: $hatchedAt, '
       'rest: $rest, napMinutes: $napMinutes, sick: $sick, coins: $coins, '

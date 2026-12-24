@@ -43,7 +43,7 @@ void main() {
   });
 
   test('changes nothing about an egg', () {
-    final egg = PetState.newEgg(now);
+    final egg = PetState.newEgg(now, seed: 1);
 
     expect(DebugEdit.need(egg, Need.mood, 10, now), egg);
     expect(DebugEdit.rest(egg, napping: true), egg);
