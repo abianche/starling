@@ -1,6 +1,6 @@
 # Domain
 
-The pure Dart rules of the pet, with no Flutter or Flame. It holds the pet's state (its name, the four needs, the four growth stats, its life stage, the egg's warmth and when it hatched, whether it is awake, napping or asleep for the night, whether it is sick, and its coins), the `Simulator` that moves it through time, the offline catch-up (`CatchUp`), what the away note talks about (`AwayTopic`), when a need will next want the player (`LookAhead`), the sleep rules (`SleepSchedule`, `Sleep`), the care actions (`Care`), the Bond rules (`Bond`), care quality (`CareQuality`), the egg and life stages (`Growth`), the name (`PetName`), sickness (`Sickness`), the coins wallet (`Wallet`) and the debug panel's edits (`DebugEdit`).
+The pure Dart rules of the pet, with no Flutter or Flame. It holds the pet's state (its name, the four needs, the four growth stats, its life stage, the egg's warmth and when it hatched, whether it is awake, napping or asleep for the night, whether it is sick, and its coins), the `Simulator` that moves it through time, the offline catch-up (`CatchUp`), what the away note talks about (`AwayTopic`), when a need will next want the player (`LookAhead`), the sleep rules (`SleepSchedule`, `Sleep`), the care actions (`Care`), the Bond rules (`Bond`), care quality (`CareQuality`), the egg and life stages (`Growth`), the name (`PetName`), sickness (`Sickness`), the coins wallet (`Wallet`), the debug panel's edits (`DebugEdit`), and the genome a seed gives (`Genome`, `SeededRandom`), which no pet carries yet.
 
 ## Flows
 
@@ -21,6 +21,7 @@ The pure Dart rules of the pet, with no Flutter or Flame. It holds the pet's sta
 - Catch-up: `CatchUp.run(state, lastSeen, now, schedule:)` simulates the gap up to `now`, at most its last 48 hours, and returns an `AwaySummary`: real and simulated time away, the pet before and after, and whether it slept (napped or night) or got sick. An absence of 30 minutes or more deserves the away note.
 - Away note: `AwayTopic.of(pet)` picks the one thing that matters most: sickness (medicine, or rest once given), else the lowest need below 25, else that the pet is well. A sleeping pet that isn't sick has no topic, because its needs can't be cared for until it wakes. The text is built in `lib/ui/`.
 - Look-ahead: `LookAhead.nextNeed(pet, now, schedule:)` simulates up to 48 hours ahead to the first minute a need drops below 20, and returns the need and when to remind the player: that minute, or 07:00 if the pet is asleep for the night then.
+- Genome: `Genome.fromSeed(seed)` picks one variant of each gene (body, eyes, wings, tail, markings, palette), all equally likely, for a seed from 0 to 4,294,967,295; any other seed throws.
 - Debug: `DebugEdit` sets a need, the rest or the health directly, keeping the low-need marks and sickness counts in step and giving no Bond; it leaves an egg unchanged. `SleepSchedule.nextBedtime` and `nextWakeUp` give the times the debug panel jumps to.
 - Change: rules never edit a pet; they build a new state from the old one with the changed values.
 
@@ -39,6 +40,8 @@ The pure Dart rules of the pet, with no Flutter or Flame. It holds the pet's sta
 - The look-ahead skips a need already below 20, and Energy dropping below it at bedtime, because sleep fills it up before 07:00. It finds nothing when no other need gets there, since Energy fills up again at night. Two needs dropping in the same minute give the first in the usual order.
 - Age is real time: sickness and time past the catch-up cap count too. After a long absence the first simulated minute brings the pet to its due stage, passing through any in between; a stage with no minutes lived finishes at 100% care quality. A clock moved back never undoes a stage.
 - Life stages run Egg, Hatchling, Fledgling, Juvenile, Adult. The hatch time is empty while the pet is an egg, and the name until the player gives one; once set, neither is ever changed or cleared. The egg's warmth goes when it hatches.
+- A seed gives the same genome for ever, so the variants of a gene are never added to, removed or reordered: a seed picks them by position. Each gene has its own random stream, so changing how one is picked leaves the others alone.
+- Genes are cosmetic: no need, stat, care or evolution rule reads them.
 
 ## Why
 
@@ -55,6 +58,7 @@ The pure Dart rules of the pet, with no Flutter or Flame. It holds the pet's sta
 - Sickness counts minutes in the state rather than marking a start time, like care quality, so a catch-up makes the pet sick at the exact minute and split advances agree with one long one.
 - The cure adds up sleep across naps because a nap ends at full Energy: a sick pet with high Energy couldn't sleep 60 minutes in one go before night.
 - Steps count minute boundaries rather than whole elapsed minutes, so a caller advancing every few seconds still sees the pet decay.
+- `SeededRandom` (SplitMix64) replaces `dart:math`'s `Random`, whose sequence for a seed can change between Dart releases.
 
 ## Related
 
