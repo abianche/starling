@@ -48,8 +48,9 @@ class PetComponent extends SpriteGroupComponent<PetLook>
   /// Seconds since the wobble started; null while still.
   double? _wobble;
 
-  /// Whether the evolution animation is being drawn or played.
-  bool _growing = false;
+  /// The stage the evolution animation being drawn or played leads to; null
+  /// when there is none.
+  LifeStage? _growingTo;
 
   /// The steps left of the evolution animation, and the seconds spent in the
   /// first of them.
@@ -103,12 +104,13 @@ class PetComponent extends SpriteGroupComponent<PetLook>
     // it ends.
     final growing = pet.grewUnseen && _phase == EvolutionPhase.growing;
     if (!growing) {
-      _growing = false;
+      _growingTo = null;
       _growthSteps = const [];
     }
     final outfit = _outfitOf(pet);
     if (outfit != _outfit) unawaited(_wear(outfit));
-    if (growing && !_growing) unawaited(_grow());
+    // Starts over if the pet grows again meanwhile.
+    if (growing && _growingTo != pet.stage) unawaited(_grow(pet));
   }
 
   /// Shows the pet in [outfit], once its sprites are drawn.
@@ -120,21 +122,17 @@ class PetComponent extends SpriteGroupComponent<PetLook>
     if (_outfit == outfit && _growthSteps.isEmpty) sprites = drawn;
   }
 
-  /// Plays the evolution animation from the form last seen to the pet's own,
+  /// Plays the evolution animation from the form [pet] was last seen in to its own,
   /// once its sprites are drawn.
-  Future<void> _grow() async {
-    _growing = true;
-    final pet = ref.read(petProvider);
+  Future<void> _grow(PetState pet) async {
+    _growingTo = pet.stage;
     final from = petForm(pet, pet.seenStage);
     final to = petForm(pet, pet.stage);
     final before = await petSprites(game.images, pet.genome, from, glow: true);
     final after = await petSprites(game.images, pet.genome, to, glow: true);
     final grown = await petSprites(game.images, pet.genome, to);
-    // A new egg may have replaced the pet in the meantime.
-    if (!_growing || !isMounted || ref.read(petProvider).genome != pet.genome) {
-      _growing = false;
-      return;
-    }
+    // The pet may have grown again, or a new egg replaced it, in the meantime.
+    if (_growingTo != pet.stage) return;
     _growthTime = 0;
     // Under three changes back and forth a second, so it's safe for players
     // sensitive to flashes.

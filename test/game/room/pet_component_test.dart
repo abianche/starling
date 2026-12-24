@@ -276,6 +276,51 @@ void main() {
       },
     );
 
+    for (final phase in EvolutionPhase.values) {
+      room.testGameWidget(
+        'growing again while ${phase.name} plays a new animation, into the '
+        'newest form',
+        verify: (game, tester) async {
+          final pet = await petIn(game, tester);
+          await show(tester, swift);
+          await letDraw(tester, forms: 4);
+          game.update(phase == EvolutionPhase.growing ? 1 : 5);
+          expect(container.read(evolutionMomentProvider), phase);
+
+          await show(
+            tester,
+            swift.copyWith(stage: LifeStage.adult, form: AdultForm.darter),
+          );
+          await letDraw(tester, forms: 6);
+          expect(
+            container.read(evolutionMomentProvider),
+            EvolutionPhase.growing,
+          );
+          await expectDrawn(
+            tester,
+            pet,
+            awake.genome,
+            PetLook.idle,
+            glow: true,
+          );
+
+          game.update(5);
+          await letDraw(tester);
+          expect(
+            container.read(evolutionMomentProvider),
+            EvolutionPhase.announced,
+          );
+          await expectDrawn(
+            tester,
+            pet,
+            awake.genome,
+            PetLook.idle,
+            form: CreatureForm.darter,
+          );
+        },
+      );
+    }
+
     room.testGameWidget(
       'a new egg ends the animation',
       verify: (game, tester) async {

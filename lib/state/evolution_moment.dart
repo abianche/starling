@@ -22,11 +22,15 @@ final evolutionMomentProvider =
 class EvolutionMoment extends Notifier<EvolutionPhase?> {
   @override
   EvolutionPhase? build() {
-    // The seen stage too, so a pet that grew again before the player closed
-    // the last moment gets a new one.
-    final (due, _) = ref.watch(
+    // Both stages too, so a pet that grows again before the player closes the
+    // moment gets a new one.
+    final (due, _, _) = ref.watch(
       petProvider.select(
-        (pet) => (pet.grewUnseen && !pet.needsName, pet.seenStage),
+        (pet) => (
+          pet.grewUnseen && !pet.needsName,
+          pet.stage,
+          pet.seenStage,
+        ),
       ),
     );
     return due ? EvolutionPhase.growing : null;

@@ -82,7 +82,6 @@ void main() {
     final container = start(
       loadedPet(hatched(const Duration(days: 5), LifeStage.fledgling), now),
     );
-    pet(container).edit((pet, _) => pet.copyWith(stage: LifeStage.fledgling));
     fake.advance(const Duration(minutes: 1));
     pet(container).tick();
     final moment = container.read(evolutionMomentProvider.notifier)..announce();
@@ -92,6 +91,27 @@ void main() {
     moment.dismiss(LifeStage.juvenile);
 
     expect(container.read(petProvider).stage, LifeStage.adult);
+    expect(phase(container), EvolutionPhase.growing);
+  });
+
+  test('a pet that grows while the last stage is announced starts over', () {
+    final container = start(
+      loadedPet(hatched(const Duration(days: 5), LifeStage.juvenile), now),
+    );
+    pet(container).edit(
+      (pet, _) => pet.copyWith(
+        line: Line.swift,
+        seenStage: LifeStage.fledgling,
+      ),
+    );
+    container.read(evolutionMomentProvider.notifier).announce();
+    expect(phase(container), EvolutionPhase.announced);
+
+    fake.advance(const Duration(days: 7));
+    pet(container).tick();
+
+    expect(container.read(petProvider).stage, LifeStage.adult);
+    expect(container.read(petProvider).seenStage, LifeStage.fledgling);
     expect(phase(container), EvolutionPhase.growing);
   });
 
