@@ -12,9 +12,9 @@ Draws the pet and its egg as pixel art from the pet's genome, in pure Dart with 
 
 ## Rules and edge cases
 
-- The same parameters always give the same pixels. Tests hold a fingerprint of some creatures, so a change to the drawing shows up as a failed test.
+- The same parameters always give the same pixels. Tests hold a fingerprint of a creature of every form in every look, and of the egg, so a change to the drawing shows up as a failed test.
 - Every combination of genes, form and look stays inside the sprite, with room for the outline.
-- Closed eyes are drawn dark or pale, whichever stands out more from the plumage, mask or eye ring around them. Open eyes on pale plumage get a dark rim, so their white doesn't fade into it.
+- Closed eyes are drawn dark or pale, whichever stands out more from the plumage, mask or eye ring around them. Open eyes on pale plumage or among stripes get a dark rim, so their white doesn't fade into them.
 - Sad brows rise in the middle, which looks worried rather than cross. They are drawn dark or pale in the same way, judged on the pixels they cover. Sage tilts its own brows instead.
 - Every pixel is either clear or solid, except the see-through ground shadow.
 
