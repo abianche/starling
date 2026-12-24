@@ -1,7 +1,8 @@
+import '../domain/evolution.dart';
 import '../domain/genome.dart';
 
 /// The save format version this build writes.
-const int saveFormatVersion = 5;
+const int saveFormatVersion = 6;
 
 /// A step that turns a save of one format version into the next.
 typedef Migration = Map<String, Object?> Function(Map<String, Object?> json);
@@ -14,6 +15,7 @@ const List<Migration> migrations = [
   _addJuvenileCareQuality,
   _addEgg,
   _addGenome,
+  _addEvolution,
 ];
 
 /// Version 2 remembers the player's answer about reminders.
@@ -73,6 +75,40 @@ Map<String, Object?> _addGenome(Map<String, Object?> json) {
         'palette': genome.palette.name,
       },
     },
+  };
+}
+
+/// Version 6 keeps the pet's line and adult form. A Juvenile or Adult from
+/// before it gets the ones its saved growth stats and care quality earn.
+Map<String, Object?> _addEvolution(Map<String, Object?> json) {
+  final pet = json['pet']! as Map;
+  final agility = pet['agility']! as int;
+  final smarts = pet['smarts']! as int;
+  final strength = pet['strength']! as int;
+  final bond = pet['bond']! as int;
+  final adult = pet['stage'] == 'adult';
+  final line = adult || pet['stage'] == 'juvenile'
+      ? Evolution.line(
+          agility: agility,
+          smarts: smarts,
+          strength: strength,
+          bond: bond,
+        )
+      : null;
+  final form = adult
+      ? Evolution.form(
+          line: line!,
+          careQuality: pet['juvenileCareQuality']! as int,
+          agility: agility,
+          smarts: smarts,
+          strength: strength,
+          bond: bond,
+        )
+      : null;
+  return {
+    ...json,
+    'formatVersion': 6,
+    'pet': {...pet, 'line': line?.name, 'form': form?.name},
   };
 }
 

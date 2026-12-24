@@ -55,6 +55,8 @@ void main() {
     ),
     careQuality: const CareQualityProgress(minutes: 900, wellMinutes: 610),
     juvenileCareQuality: 73,
+    line: Line.clever,
+    form: AdultForm.sage,
     sickness: const SicknessProgress(
       zeroMinutes: {Need.fullness: 4},
       medicine: true,
@@ -101,7 +103,7 @@ void main() {
 
     final json = jsonDecode(await repository.file.readAsString()) as Map;
     expect(json['formatVersion'], saveFormatVersion);
-    expect(saveFormatVersion, 5);
+    expect(saveFormatVersion, 6);
   });
 
   test('saves in order and leaves no temporary file', () async {
@@ -170,6 +172,8 @@ void main() {
         expect(pet.rest, Rest.napping);
         expect(pet.careQuality.minutes, 900);
         expect(pet.juvenileCareQuality, isNull);
+        expect(pet.line, isNull);
+        expect(pet.form, isNull);
         expect(pet.egg, isNull);
         // Written out, so a change to the generator can't change the look of
         // a pet that is already alive.
@@ -219,6 +223,32 @@ void main() {
       expect(pet.genome, Genome.fromSeed(pet.seed!));
       expect(pet.coins, 42);
     });
+
+    for (final (stage, quality, line, form) in [
+      ('juvenile', null, Line.gentle, null),
+      ('adult', 60, Line.gentle, AdultForm.lumen),
+      ('adult', 59, Line.gentle, AdultForm.mope),
+    ]) {
+      test('a version 5 $stage with $quality% care quality gets the line and '
+          'form it earned', () {
+        final json = jsonDecode(_fixture(version: 5)) as Map<String, Object?>;
+        (json['pet']! as Map<String, Object?>).addAll({
+          'stage': stage,
+          'juvenileCareQuality': quality,
+        });
+
+        final pet = SaveCodec.decode(json).pet;
+
+        expect(pet.name, 'Pip');
+        expect(pet.stage.name, stage);
+        expect(pet.line, line);
+        expect(pet.form, form);
+        expect(
+          [pet.agility, pet.smarts, pet.strength, pet.bond],
+          [12, 9, 5, 18],
+        );
+      });
+    }
 
     for (var version = 1; version < 4; version++) {
       test('an egg in a version $version save counts as laid when last '
