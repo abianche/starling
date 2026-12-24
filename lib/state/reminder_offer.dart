@@ -11,15 +11,14 @@ final reminderOfferProvider = NotifierProvider<ReminderOffer, bool>(
 );
 
 /// Asks once, when the player closes an away note: a calm moment, after their
-/// first visit. Never asks where notifications can't be scheduled.
+/// first visit.
 class ReminderOffer extends Notifier<bool> {
   @override
   bool build() {
     ref.listen(awayNoteProvider, (previous, next) {
       final closed = previous != null && next == null;
       if (closed &&
-          ref.read(reminderChoiceProvider) == ReminderChoice.notAsked &&
-          ref.read(notificationsProvider).supported) {
+          ref.read(reminderChoiceProvider) == ReminderChoice.notAsked) {
         state = true;
       }
     });
@@ -33,7 +32,7 @@ class ReminderOffer extends Notifier<bool> {
     // Saved before the prompt, so the answer is kept if the app closes there.
     await _answer(ReminderChoice.accepted);
     await notifications.requestPermission();
-    // Apple platforms drop a reminder scheduled before permission is given.
+    // iOS drops a reminder scheduled before permission is given.
     await pet.save();
   }
 

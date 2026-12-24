@@ -22,9 +22,6 @@ class NotificationText {
 
 /// The device's local notifications. The game has at most one.
 abstract interface class Notifications {
-  /// Whether this platform can show a notification at a later time.
-  bool get supported;
-
   /// Shows the system's permission prompt, where there is one. The answer
   /// isn't returned: without permission the system shows nothing.
   Future<void> requestPermission();

@@ -215,15 +215,6 @@ void main() {
       expect(notifications.scheduled, isEmpty);
     });
 
-    test('isn\'t made where notifications can\'t be scheduled', () {
-      notifications = FakeNotifications(supported: false);
-      final container = start();
-      comeBack(container, const Duration(hours: 2));
-      container.read(awayNoteProvider.notifier).dismiss();
-
-      expect(offered(container), isFalse);
-    });
-
     test('a new egg keeps the answer', () async {
       final container = start(
         choice: ReminderChoice.declined,

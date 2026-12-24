@@ -6,11 +6,6 @@ import 'package:starling/ui/reminder_text.dart';
 /// Keeps scheduled notifications in memory. Scheduling adds one without replacing
 /// the last, so a test sees when the last wasn't cancelled.
 class FakeNotifications implements Notifications {
-  FakeNotifications({this.supported = true});
-
-  @override
-  final bool supported;
-
   final List<({String message, DateTime at})> scheduled = [];
   int permissionRequests = 0;
   int cancels = 0;
