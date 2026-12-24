@@ -19,6 +19,7 @@ PetState _pet(
   name: 'Pip',
   stage: stage,
   hatchedAt: _hatch,
+  line: stage.index >= LifeStage.juvenile.index ? Line.gentle : null,
   fullness: fullness,
   rest: rest,
   careQuality: careQuality,

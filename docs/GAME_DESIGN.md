@@ -68,7 +68,7 @@ Evolution tree: play picks the line, care picks the outcome.
 | Sturdy | Highest Strength | Bulwark | Brute |
 | Gentle | Highest Bond | Lumen | Mope |
 
-**Aurora** is the rare form, reachable from any line: Bond 90+ and no growth stat below 40.
+**Aurora** is the rare form, reachable from any line: Bond 90+, no growth stat below 40 on day 11, and well cared for as a Juvenile.
 
 A well-cared-for adult needs 60% care quality or more as a Juvenile; below that it grows up scruffy, still lovable but with a messier look.
 
