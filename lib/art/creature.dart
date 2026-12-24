@@ -93,6 +93,41 @@ const _lightPalettes = {'aurora', 'lumen'};
 
 enum Expression { idle, happy, sad, asleep, sick, lookUp }
 
+/// The adult forms drawn so far: each one's body shape, and the palette it
+/// has of its own.
+enum CreatureForm {
+  darter(slim: 0.86, tufts: 3),
+  sage(slim: 1.0, tufts: 2),
+  bulwark(slim: 1.12, tufts: 1),
+  lumen(slim: 1.0, tufts: 2),
+  aurora(slim: 1.0, tufts: 3),
+  scrapwing(slim: 0.86, tufts: 3, scruffy: true);
+
+  const CreatureForm({
+    required this.slim,
+    required this.tufts,
+    this.scruffy = false,
+  });
+
+  /// Scales the body's width.
+  final double slim;
+
+  /// The number of head feathers, 1 to 3.
+  final int tufts;
+
+  /// Whether it has stray feathers.
+  final bool scruffy;
+
+  /// This form in its own palette.
+  Grid draw(Expression expression) => creature(
+    expression: expression,
+    palette: name,
+    slim: slim,
+    tufts: tufts,
+    scruffy: scruffy,
+  );
+}
+
 const _white = '#FFFFFF';
 const _pupil = '#121019';
 const _iris = '#3A2D5C';

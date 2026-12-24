@@ -4,7 +4,7 @@ library;
 
 import 'dart:math' as math;
 
-import 'pixels.dart';
+import 'package:starling/art/pixels.dart';
 
 final items = <String, Grid Function()>{
   'apple': _apple,

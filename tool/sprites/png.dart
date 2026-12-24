@@ -4,19 +4,19 @@ library;
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'pixels.dart';
+import 'package:starling/art/pixels.dart';
 
 const _signature = [137, 80, 78, 71, 13, 10, 26, 10];
 
 /// Encodes [g] as an 8-bit RGBA PNG.
 Uint8List encodePng(Grid g) {
   final h = g.length, w = g[0].length;
+  final pixels = rgbaBytes(g);
   final raw = BytesBuilder();
-  for (final row in g) {
-    raw.addByte(0); // filter: none
-    for (final c in row) {
-      raw.add(_rgba(c));
-    }
+  for (var y = 0; y < h; y++) {
+    raw
+      ..addByte(0) // filter: none
+      ..add(Uint8List.sublistView(pixels, y * w * 4, (y + 1) * w * 4));
   }
   final header = ByteData(13)
     ..setUint32(0, w)
@@ -31,8 +31,8 @@ Uint8List encodePng(Grid g) {
   return out.takeBytes();
 }
 
-/// Decodes a PNG written by [encodePng] into rows of RGBA pixels.
-List<List<int>> decodePng(Uint8List bytes) {
+/// Decodes a PNG written by [encodePng] into its size and RGBA bytes.
+({int width, int height, Uint8List rgba}) decodePng(Uint8List bytes) {
   final data = ByteData.sublistView(bytes);
   for (var i = 0; i < _signature.length; i++) {
     if (bytes[i] != _signature[i]) throw const FormatException('Not a PNG');
@@ -56,29 +56,13 @@ List<List<int>> decodePng(Uint8List bytes) {
   }
   final raw = ZLibCodec().decode(idat.takeBytes());
   final stride = 1 + w * 4;
-  final rows = <List<int>>[];
+  final rgba = BytesBuilder();
   for (var y = 0; y < h; y++) {
     final start = y * stride;
     if (raw[start] != 0) throw const FormatException('Only filter type none');
-    rows.add([
-      for (var x = 0; x < w; x++)
-        _pack(raw.sublist(start + 1 + x * 4, start + 5 + x * 4)),
-    ]);
+    rgba.add(raw.sublist(start + 1, start + stride));
   }
-  return rows;
-}
-
-/// The pixels of [g] as RGBA values, in the same shape [decodePng] returns.
-List<List<int>> rgbaRows(Grid g) => [
-  for (final row in g) [for (final c in row) _pack(_rgba(c))],
-];
-
-int _pack(List<int> rgba) => rgba.fold(0, (v, byte) => (v << 8) | byte);
-
-List<int> _rgba(String? c) {
-  if (c == null) return const [0, 0, 0, 0];
-  int at(int i) => int.parse(c.substring(i, i + 2), radix: 16);
-  return [at(1), at(3), at(5), c.length == 9 ? at(7) : 255];
+  return (width: w, height: h, rgba: rgba.takeBytes());
 }
 
 Uint8List _chunk(String type, List<int> body) {

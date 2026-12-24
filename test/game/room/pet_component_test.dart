@@ -6,8 +6,11 @@ import 'package:flame_test/flame_test.dart';
 import 'package:flutter/widgets.dart' show GlobalKey;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:starling/art/creature.dart';
 import 'package:starling/domain/pet_state.dart';
 import 'package:starling/game/room/pet_component.dart';
+import 'package:starling/game/room/pet_look.dart';
+import 'package:starling/game/room/pet_sprites.dart';
 import 'package:starling/game/starling_game.dart';
 import 'package:starling/state/clock.dart';
 import 'package:starling/state/pet.dart';
@@ -132,22 +135,35 @@ void main() {
     );
 
     room.testGameWidget(
-      'switches its look as the pet changes',
+      'shows the right sprite for each look',
       verify: (game, tester) async {
         final pet = await petIn(game, tester);
+        final pets = {
+          PetLook.egg: PetState.newEgg(DateTime(2026, 12, 20, 12)),
+          PetLook.asleep: awake.copyWith(rest: Rest.night),
+          PetLook.sick: awake.copyWith(sick: true),
+          PetLook.happy: awake.copyWith(mood: 90),
+          PetLook.sad: awake.copyWith(mood: 10),
+          PetLook.idle: awake,
+        };
+        expect(pets.keys.toSet(), PetLook.values.toSet());
 
-        await show(tester, awake.copyWith(rest: Rest.night));
-        expect(pet.current, PetLook.asleep);
-        expect(pet.sprite, same(pet.sprites![PetLook.asleep]));
-
-        await show(tester, awake.copyWith(sick: true));
-        expect(pet.current, PetLook.sick);
-
-        await show(tester, awake.copyWith(mood: 90));
-        expect(pet.current, PetLook.happy);
-
-        await show(tester, awake.copyWith(mood: 10));
-        expect(pet.current, PetLook.sad);
+        for (final MapEntry(key: look, value: state) in pets.entries) {
+          await show(tester, state);
+          expect(pet.current, look);
+          final (shown, drawn) = (await tester.runAsync(() async {
+            final image = await gridImage(drawPet(CreatureForm.sage, look));
+            return (
+              await pet.sprite!.image.toByteData(),
+              await image.toByteData(),
+            );
+          }))!;
+          expect(
+            shown!.buffer.asUint8List(),
+            drawn!.buffer.asUint8List(),
+            reason: look.name,
+          );
+        }
       },
     );
 
