@@ -209,23 +209,117 @@ void main() {
     }
   });
 
-  test('the same creature keeps its exact pixels', () {
-    expect(
-      [
-        for (final form in CreatureForm.values)
-          _drawn(Genome.fromSeed(form.index), form),
-      ],
-      [
+  test('open eyes stand out from what is drawn around them', () {
+    const white = '#FFFFFF';
+    const inside = {white, '#121019', '#3A2D5C', '#E08A1E', '#1FA39A'};
+    for (final palette in PaletteGene.values) {
+      for (final eyes in EyesGene.values) {
+        for (final markings in MarkingsGene.values) {
+          final genome = plainGenome.copyWith(
+            palette: palette,
+            eyes: eyes,
+            markings: markings,
+          );
+          final grid = creature(genome: genome, form: CreatureForm.sage);
+          // From the middle of the left eye outwards, on the rows across it.
+          const middle = 24;
+          final edges = <double>[];
+          for (var y = 27; y <= 31; y++) {
+            var x = middle;
+            while (inside.contains(grid[y][x])) {
+              x--;
+            }
+            // Further out, the eye would have run into something white.
+            expect(middle - x, lessThanOrEqualTo(6), reason: '$genome');
+            edges.add(contrast(white, grid[y][x]!));
+          }
+          edges.sort();
+          expect(
+            edges[edges.length ~/ 2],
+            greaterThanOrEqualTo(3),
+            reason: '$genome',
+          );
+        }
+      }
+    }
+  });
+
+  test('the same creature keeps its exact pixels in every look', () {
+    // A different genome for each form.
+    const fingerprints = {
+      CreatureForm.darter: [
         '2b1b9219',
-        'b9b53abf',
-        'c11bc25c',
-        '688a5740',
-        '286a4133',
-        'dff6a638',
-        'a61213d0',
-        '466d67ac',
-        'ad769ddb',
+        'f54b8511',
+        '98e00efb',
+        '1a7de342',
+        '0e3ddc5b',
       ],
+      CreatureForm.sage: [
+        'b9b53abf',
+        'a0945e7d',
+        '17618b8d',
+        '603b99d5',
+        '66ef9171',
+      ],
+      CreatureForm.bulwark: [
+        'c11bc25c',
+        '338282a6',
+        'df3649bc',
+        'fa69e98e',
+        'e0774796',
+      ],
+      CreatureForm.lumen: [
+        '688a5740',
+        'c6f9b0ba',
+        '33aba4b5',
+        '4c27817e',
+        'bffce3c0',
+      ],
+      CreatureForm.aurora: [
+        'dda798a9',
+        '63a790f8',
+        '25d543b3',
+        'f6b67c8f',
+        '21ebc1ef',
+      ],
+      CreatureForm.scrapwing: [
+        'dff6a638',
+        '9b1e5fc8',
+        '5d49dcda',
+        '30917fca',
+        'efb62cbf',
+      ],
+      CreatureForm.muddle: [
+        'a61213d0',
+        'cb3a8f5e',
+        '307c1066',
+        'baa23e4e',
+        '19a0bde2',
+      ],
+      CreatureForm.brute: [
+        '466d67ac',
+        'f48a61c6',
+        'ed2a643a',
+        '2572535e',
+        'd66f0820',
+      ],
+      CreatureForm.mope: [
+        'ad769ddb',
+        '496ad01b',
+        '6b9aa677',
+        '718e4133',
+        '8fb9a04b',
+      ],
+    };
+    expect(
+      {
+        for (final form in CreatureForm.values)
+          form: [
+            for (final look in _looks)
+              _drawn(Genome.fromSeed(form.index), form, look),
+          ],
+      },
+      fingerprints,
     );
   });
 }

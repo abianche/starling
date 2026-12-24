@@ -351,8 +351,13 @@ void _drawHeadFeathers(Grid g, Palette p, _Body body, CreatureForm form) {
     final fy = baseY + lift;
     _eachPixel((x, y, u, v) {
       if (!_rotEllipse(u, v, fx, fy, rx, ry, deg)) return;
-      g[y][x] = golden && v < fy
-          ? (v < fy - 0.5 ? _gold : p.dark)
+      g[y][x] = golden && v < fy + 0.5
+          // The dark edge keeps the gold apart from yellow plumage.
+          ? (v >= fy
+                ? ink
+                : u < fx
+                ? _paleGold
+                : _gold)
           : u < fx - 0.3
           ? p.light
           : p.mid;
@@ -614,8 +619,11 @@ void _drawEyes(
       continue;
     }
 
-    // A thin rim keeps the white of the eye apart from pale plumage.
-    if (line == ink) ellipse(eyes.rx + 1, eyes.ry + 1, ink);
+    // A thin rim keeps the white of the eye apart from pale plumage, and from
+    // stripes running into it.
+    if (line == ink || genome.markings == MarkingsGene.stripes) {
+      ellipse(eyes.rx + 1, eyes.ry + 1, ink);
+    }
     ellipse(eyes.rx, eyes.ry, _white);
 
     final (pcx, pcy) = switch (expression) {
