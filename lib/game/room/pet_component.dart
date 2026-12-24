@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../art/creature.dart';
 import '../../domain/care.dart';
+import '../../domain/genome.dart';
 import '../../state/pet.dart';
 import 'pet_look.dart';
 import 'pet_sprites.dart';
@@ -19,6 +20,16 @@ class PetComponent extends SpriteGroupComponent<PetLook>
     with RiverpodComponentMixin, TapCallbacks, HasGameReference<FlameGame> {
   PetComponent({super.position}) : super(anchor: Anchor.center);
 
+  /// Every pet looks the same until each one carries its own genome.
+  static const _genome = Genome(
+    body: BodyGene.round,
+    eyes: EyesGene.round,
+    wings: WingsGene.folded,
+    tail: TailGene.short,
+    markings: MarkingsGene.speckles,
+    palette: PaletteGene.moss,
+  );
+
   /// The sideways steps of a wobble in whole game pixels, so the egg stays on
   /// the pixel grid, and how long each one lasts in seconds.
   static const _wobbleSteps = [-2, 0, 2, 0, -1, 0, 1, 0];
@@ -31,7 +42,7 @@ class PetComponent extends SpriteGroupComponent<PetLook>
 
   @override
   Future<void> onLoad() async {
-    sprites = await petSprites(game.images, CreatureForm.sage);
+    sprites = await petSprites(game.images, _genome, CreatureForm.sage);
     // Mounting needs a sprite; the pet's own look is read once [ref] works,
     // in onMount, before the first frame.
     current = PetLook.idle;

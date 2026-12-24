@@ -89,6 +89,22 @@ class Genome {
   final MarkingsGene markings;
   final PaletteGene palette;
 
+  Genome copyWith({
+    BodyGene? body,
+    EyesGene? eyes,
+    WingsGene? wings,
+    TailGene? tail,
+    MarkingsGene? markings,
+    PaletteGene? palette,
+  }) => Genome(
+    body: body ?? this.body,
+    eyes: eyes ?? this.eyes,
+    wings: wings ?? this.wings,
+    tail: tail ?? this.tail,
+    markings: markings ?? this.markings,
+    palette: palette ?? this.palette,
+  );
+
   @override
   bool operator ==(Object other) =>
       other is Genome &&

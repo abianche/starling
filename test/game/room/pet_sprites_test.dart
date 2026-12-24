@@ -2,14 +2,17 @@ import 'package:flame/cache.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:starling/art/creature.dart';
 import 'package:starling/art/pixels.dart';
+import 'package:starling/domain/genome.dart';
 import 'package:starling/game/room/pet_look.dart';
 import 'package:starling/game/room/pet_sprites.dart';
+
+import '../../art/genomes.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test('every look is its own 64×64 sprite', () async {
-    final sprites = await petSprites(Images(), CreatureForm.sage);
+    final sprites = await petSprites(Images(), plainGenome, CreatureForm.sage);
 
     expect(sprites.keys, PetLook.values);
     final pixels = <String>{};
@@ -22,11 +25,18 @@ void main() {
 
   test('a sprite is drawn once, then reused', () async {
     final images = Images();
-    final first = await petSprites(images, CreatureForm.sage);
-    final second = await petSprites(images, CreatureForm.sage);
-    final other = await petSprites(images, CreatureForm.lumen);
+    final first = await petSprites(images, plainGenome, CreatureForm.sage);
+    final second = await petSprites(images, plainGenome, CreatureForm.sage);
+    final other = await petSprites(images, plainGenome, CreatureForm.lumen);
+
+    final recoloured = await petSprites(
+      images,
+      plainGenome.copyWith(palette: PaletteGene.sky),
+      CreatureForm.sage,
+    );
 
     for (final look in PetLook.values) {
+      expect(recoloured[look]!.image, isNot(same(first[look]!.image)));
       expect(second[look]!.image, same(first[look]!.image));
     }
     expect(other[PetLook.idle]!.image, isNot(same(first[PetLook.idle]!.image)));

@@ -2,6 +2,7 @@
 /// egg and the sprite script's items.
 library;
 
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 /// A sprite as rows of hex colours (`#RRGGBB` or `#RRGGBBAA`); null is
@@ -82,4 +83,22 @@ int _roundHalfEven(double v) {
   if (diff > 0.5) return f.toInt() + 1;
   if (diff < 0.5) return f.toInt();
   return f.toInt().isEven ? f.toInt() : f.toInt() + 1;
+}
+
+/// The WCAG contrast between two `#RRGGBB` colours, from 1 (the same) to 21
+/// (black on white).
+double contrast(String a, String b) {
+  final la = _luminance(a), lb = _luminance(b);
+  return (math.max(la, lb) + 0.05) / (math.min(la, lb) + 0.05);
+}
+
+double _luminance(String c) {
+  double channel(int start) {
+    final v = int.parse(c.substring(start, start + 2), radix: 16) / 255;
+    return v <= 0.04045
+        ? v / 12.92
+        : math.pow((v + 0.055) / 1.055, 2.4).toDouble();
+  }
+
+  return 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5);
 }
