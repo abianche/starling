@@ -142,15 +142,17 @@ void main() {
 
     for (final line in Line.values) {
       test('a ${line.name} Juvenile with Bond 90 and the rest at 40 becomes '
-          'an Aurora, however well kept', () {
-        for (final careQuality in [100, 10]) {
-          final pet = _adult(line, careQuality, enough);
+          'an Aurora at 60%', () {
+        final pet = _adult(line, 60, enough);
 
-          expect(pet.form, AdultForm.aurora);
-          expect(pet.line, line);
-        }
+        expect(pet.form, AdultForm.aurora);
+        expect(pet.line, line);
       });
     }
+
+    test('59% care quality is not enough for an Aurora', () {
+      expect(_adult(Line.gentle, 59, enough).form, AdultForm.mope);
+    });
 
     for (final (name, stats) in [
       ('Bond 89', (agility: 40, smarts: 40, strength: 40, bond: 89)),

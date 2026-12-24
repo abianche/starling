@@ -1,6 +1,7 @@
 import 'pet_state.dart';
 
-/// The Juvenile care quality from which an Adult is well cared for.
+/// The Juvenile care quality from which an Adult is well cared for, which
+/// Aurora needs too.
 const int wellCaredForMark = 60;
 
 /// Aurora's marks: at least this Bond, and no growth stat below the other.
@@ -29,8 +30,8 @@ abstract final class Evolution {
   }
 
   /// The form of a new Adult of [line] that finished its Juvenile stage with
-  /// [careQuality]. The growth stats alone earn Aurora, on any line and with
-  /// any care quality.
+  /// [careQuality]. Aurora can be reached from any line, but only well cared
+  /// for.
   static AdultForm form({
     required Line line,
     required int careQuality,
@@ -39,11 +40,12 @@ abstract final class Evolution {
     required int strength,
     required int bond,
   }) {
-    if (bond >= auroraBond &&
+    final wellCaredFor = careQuality >= wellCaredForMark;
+    if (wellCaredFor &&
+        bond >= auroraBond &&
         [agility, smarts, strength].every((s) => s >= auroraLowestStat)) {
       return AdultForm.aurora;
     }
-    final wellCaredFor = careQuality >= wellCaredForMark;
     return switch (line) {
       Line.swift => wellCaredFor ? AdultForm.darter : AdultForm.scrapwing,
       Line.clever => wellCaredFor ? AdultForm.sage : AdultForm.muddle,
