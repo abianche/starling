@@ -165,6 +165,12 @@ void main() {
     });
   }
 
+  testWidgets('waits for the evolution moment', (tester) async {
+    await pumpNote(tester, pet: well.copyWith(stage: LifeStage.adult));
+
+    expect(find.byType(PixelPanel), findsNothing);
+  });
+
   testWidgets('a sick pet\'s note never says "you"', (tester) async {
     await pumpNote(tester, pet: sick);
 

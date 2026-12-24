@@ -13,6 +13,7 @@ import '../game/room/pet_sprites.dart';
 import '../l10n/app_localizations.dart';
 import '../state/pet_lab.dart';
 import 'debug_section.dart';
+import 'form_name.dart';
 import 'pixel/pixel_theme.dart';
 import 'pixel/pixel_widgets.dart';
 
@@ -130,7 +131,7 @@ class PetLabPanel extends ConsumerWidget {
                   children: [
                     formButton(null, l10n.stageEgg),
                     for (final value in CreatureForm.values)
-                      formButton(value, _formName(l10n, value)),
+                      formButton(value, formName(l10n, value)),
                   ],
                 ),
                 const SizedBox(height: 4),
@@ -158,19 +159,6 @@ class PetLabPanel extends ConsumerWidget {
         Expression.asleep => l10n.petLabAsleep,
         Expression.sick => l10n.petLabSick,
         Expression.lookUp => throw ArgumentError.value(expression),
-      };
-
-  static String _formName(AppLocalizations l10n, CreatureForm form) =>
-      switch (form) {
-        CreatureForm.darter => l10n.formDarter,
-        CreatureForm.sage => l10n.formSage,
-        CreatureForm.bulwark => l10n.formBulwark,
-        CreatureForm.lumen => l10n.formLumen,
-        CreatureForm.aurora => l10n.formAurora,
-        CreatureForm.scrapwing => l10n.formScrapwing,
-        CreatureForm.muddle => l10n.formMuddle,
-        CreatureForm.brute => l10n.formBrute,
-        CreatureForm.mope => l10n.formMope,
       };
 
   static String _geneName(AppLocalizations l10n, Gene gene) => switch (gene) {

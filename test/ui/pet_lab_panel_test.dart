@@ -210,6 +210,21 @@ void main() {
     }
   });
 
+  testWidgets('previews the stages before adult', (tester) async {
+    await pumpLab(tester);
+    for (final (label, form) in [
+      ('Hatchling', CreatureForm.hatchling),
+      ('Fledgling', CreatureForm.fledgling),
+      ('Swift', CreatureForm.swift),
+      ('Clever', CreatureForm.clever),
+      ('Sturdy', CreatureForm.sturdy),
+      ('Gentle', CreatureForm.gentle),
+    ]) {
+      await press(tester, label);
+      expect(preview(tester).form, form);
+    }
+  });
+
   testWidgets('the preview draws the pet shown', (tester) async {
     await pumpLab(tester);
 

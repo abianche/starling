@@ -20,8 +20,12 @@ class _Offered extends ReminderOffer {
 }
 
 class _FixedPet extends Pet {
+  _FixedPet(this._initial);
+
+  final PetState _initial;
+
   @override
-  PetState build() => raisedPet;
+  PetState build() => _initial;
 }
 
 class _FixedNote extends AwayNote {
@@ -37,11 +41,12 @@ void main() {
   Future<void> pumpOffer(
     WidgetTester tester, {
     AwaySummary? note,
+    PetState? pet,
     Locale locale = const Locale('en'),
   }) => tester.pumpWidget(
     ProviderScope(
       overrides: [
-        petProvider.overrideWith(_FixedPet.new),
+        petProvider.overrideWith(() => _FixedPet(pet ?? raisedPet)),
         reminderOfferProvider.overrideWith(_Offered.new),
         awayNoteProvider.overrideWith(() => _FixedNote(note)),
       ],
@@ -53,6 +58,12 @@ void main() {
       ),
     ),
   );
+
+  testWidgets('waits for the evolution moment', (tester) async {
+    await pumpOffer(tester, pet: raisedPet.copyWith(stage: LifeStage.adult));
+
+    expect(find.byType(PixelPanel), findsNothing);
+  });
 
   testWidgets('waits for the away note to be closed', (tester) async {
     final pet = raisedPet;

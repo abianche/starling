@@ -98,5 +98,14 @@
   "formScrapwing": "Spennato",
   "formMuddle": "Pasticcio",
   "formBrute": "Bruto",
-  "formMope": "Musone"
+  "formMope": "Musone",
+  "evolutionTitle": "{name} sta crescendo!",
+  "evolutionJuvenile": "Giovane · {line}",
+  "evolutionDismiss": "OK",
+  "stageHatchling": "Cucciolo",
+  "stageFledgling": "Piccolo",
+  "lineSwift": "Veloce",
+  "lineClever": "Ingegnoso",
+  "lineSturdy": "Robusto",
+  "lineGentle": "Gentile"
 }

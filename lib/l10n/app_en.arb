@@ -482,5 +482,51 @@
   "formMope": "Mope",
   "@formMope": {
     "description": "Name of an adult form."
+  },
+  "evolutionTitle": "{name} is growing up!",
+  "@evolutionTitle": {
+    "description": "Title of the panel shown when the pet has grown into a new stage. The stage or form follows below. In Italian, avoid words that agree with the pet's gender.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "evolutionJuvenile": "Juvenile · {line}",
+  "@evolutionJuvenile": {
+    "description": "What the pet has become on day 4: its stage, then its line.",
+    "placeholders": {
+      "line": {
+        "type": "String"
+      }
+    }
+  },
+  "evolutionDismiss": "OK",
+  "@evolutionDismiss": {
+    "description": "Button that closes the panel about the pet's new stage or form."
+  },
+  "stageHatchling": "Hatchling",
+  "@stageHatchling": {
+    "description": "Name of the second life stage, just hatched."
+  },
+  "stageFledgling": "Fledgling",
+  "@stageFledgling": {
+    "description": "Name of the third life stage."
+  },
+  "lineSwift": "Swift",
+  "@lineSwift": {
+    "description": "Name of a Juvenile line, from Agility."
+  },
+  "lineClever": "Clever",
+  "@lineClever": {
+    "description": "Name of a Juvenile line, from Smarts."
+  },
+  "lineSturdy": "Sturdy",
+  "@lineSturdy": {
+    "description": "Name of a Juvenile line, from Strength."
+  },
+  "lineGentle": "Gentle",
+  "@lineGentle": {
+    "description": "Name of a Juvenile line, from Bond."
   }
 }

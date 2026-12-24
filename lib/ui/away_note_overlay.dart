@@ -6,13 +6,14 @@ import '../domain/catch_up.dart';
 import '../domain/pet_state.dart';
 import '../l10n/app_localizations.dart';
 import '../state/away_note.dart';
+import '../state/evolution_moment.dart';
 import '../state/pet.dart';
 import 'pixel/message_panel.dart';
 import 'pixel/pixel_widgets.dart';
 
 /// The "while you were away" note, over a dimmed room that takes no taps until
 /// the note is dismissed. Shows nothing while there is no note, and waits for a
-/// pet that hatched meanwhile to be named.
+/// pet that hatched meanwhile to be named, and for the evolution moment.
 class AwayNoteOverlay extends ConsumerWidget {
   const AwayNoteOverlay({super.key});
 
@@ -21,7 +22,8 @@ class AwayNoteOverlay extends ConsumerWidget {
     final summary = ref.watch(awayNoteProvider);
     if (summary == null) return const SizedBox.shrink();
     final pet = ref.watch(petProvider);
-    if (pet.needsName) return const SizedBox.shrink();
+    final evolving = ref.watch(evolutionMomentProvider) != null;
+    if (pet.needsName || evolving) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context);
     return MessagePanel(
       children: [
