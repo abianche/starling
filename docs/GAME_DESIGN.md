@@ -83,7 +83,7 @@ Every pet is one of a kind. Its look comes from a **genome**: one gene each for 
 - **Only looks.** Genes never change needs, growth stats, care or evolution, so no pet is born better than another.
 - **Genome and evolution.** The genome makes the individual; play and care still pick its stage and form. Each adult form keeps its own proportions, head feathers and scruffiness, so all nine can be told apart on any genome.
 
-**Crossing.** Two genomes make a new one. Each gene comes whole from one parent or the other, with equal chance, and has a 5% chance of a mutation: a new random variant instead. Name, stats and coins aren't crossed. For now crossing is only in the pet lab: where players meet a second pet is an [open question](#open-questions).
+**Crossing.** Two genomes make a new one. Each gene comes whole from one parent or the other, with equal chance, and has a 5% chance of a mutation: a new random variant instead. Name, stats and coins aren't crossed. In the game, a friend's pet becomes the second parent of the next egg; the player still raises one creature at a time. The details are an [open question](#open-questions), and until sharing exists crossing is only in the pet lab.
 
 ## Minigames
 
@@ -186,5 +186,5 @@ After the MVP: procedural pets and the pet lab (GitHub milestone M8), Elder, gen
 
 ## Open questions
 
-- [ ] Where do players meet a second pet to cross with, given one creature at a time? Ideas: an adult from the Hall of Fame, or a friend's pet once sharing is designed.
+- [ ] How exactly does a friend's pet become the second parent of the next egg? The direction is chosen; the details are settled in [#99](https://github.com/abianche/starling/issues/99).
 - [ ] Is four weeks the right lifespan, or should the first creature grow faster to hook new players? Postponed: not a priority for now.
