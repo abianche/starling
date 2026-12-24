@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/abianche/starling/actions/workflows/ci.yml/badge.svg)](https://github.com/abianche/starling/actions/workflows/ci.yml)
 [![License: PolyForm Shield](https://img.shields.io/badge/license-PolyForm%20Shield-blue)](LICENSE.md)
-[![Platforms](https://img.shields.io/badge/platforms-iOS%20%7C%20Android%20%7C%20macOS%20%7C%20Windows%20%7C%20Linux-lightgrey)](#platforms)
+[![Platforms](https://img.shields.io/badge/platforms-iOS%20%7C%20Android-lightgrey)](#platforms)
 
 [![Flutter](https://img.shields.io/badge/Flutter-02569B?logo=flutter&logoColor=fff)](https://flutter.dev)
 [![Flame](https://img.shields.io/badge/Flame-FF6F00?logo=flutter&logoColor=fff)](https://flame-engine.org)
@@ -21,8 +21,7 @@ Starling is an offline virtual pet game. Hatch an egg and raise your creature ov
 
 ## Platforms
 
-- Android and iOS (main targets)
-- macOS, Windows and Linux
+- Android and iOS, phones and tablets
 
 ## Languages
 

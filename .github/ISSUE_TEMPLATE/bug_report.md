@@ -14,6 +14,6 @@ labels: bug
 
 ## Environment
 
-- Device and OS version (or desktop OS):
+- Device and OS version:
 - Starling version:
 - Pet's stage, if it matters (Egg, Hatchling, ...):

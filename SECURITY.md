@@ -16,7 +16,7 @@ Include what you found, steps to reproduce it, and the impact you expect. You wi
 
 In scope:
 
-- The Starling Flutter app (Android, iOS, macOS, Windows and Linux)
+- The Starling Flutter app (Android and iOS)
 - The GitHub Actions workflows in this repository
 
 Especially relevant: anything that lets another app or person read or change the save on the device, or that sends data off the device. Changing the device clock is handled by the game rules, not treated as a vulnerability (see [GAME_DESIGN.md](docs/GAME_DESIGN.md)).

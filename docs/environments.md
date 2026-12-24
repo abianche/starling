@@ -1,17 +1,11 @@
 # Development and production setup
 
-Starling has no backend and no runtime configuration. The two flavors, `development` and `production`, only give builds distinct app IDs and names, so a development build never touches a real pet. They exist on every platform, and a desktop build without `--flavor` fails.
+Starling has no backend and no runtime configuration. The two flavors, `development` and `production`, only give builds distinct app IDs and names, so a development build never touches a real pet. They exist on Android and iOS, the only platforms.
 
 Run development on a phone or simulator:
 
 ```sh
 flutter run --flavor development
-```
-
-Run on desktop:
-
-```sh
-flutter run -d macos --flavor development   # or windows, linux
 ```
 
 Build production:
@@ -23,7 +17,7 @@ flutter build ipa --flavor production
 
 ## Versioning
 
-`version:` in `pubspec.yaml` is the only source, as `<versionName>+<build number>`. The version name is semver (`MAJOR.MINOR.PATCH`). The build number (Android `versionCode`, iOS `CFBundleVersion`) is one integer shared by all platforms, raised by one for every store upload and never reused.
+`version:` in `pubspec.yaml` is the only source, as `<versionName>+<build number>`. The version name is semver (`MAJOR.MINOR.PATCH`). The build number (Android `versionCode`, iOS `CFBundleVersion`) is one integer shared by both platforms, raised by one for every store upload and never reused.
 
 ## Android
 
@@ -107,17 +101,3 @@ Run in `ios/`:
 ```sh
 bundle exec fastlane beta
 ```
-
-## Desktop
-
-macOS, Windows and Linux are built with `flutter build macos|windows|linux --flavor production`. There is no store upload for them yet.
-
-Flutter can't cross-compile desktop apps, so the `Desktop builds` workflow builds unsigned production releases on GitHub runners on every push to `main`, or on demand from Actions › Desktop builds › Run workflow. Download them from the run's Artifacts section:
-
-- `starling-windows-x64`: the `Release` folder; run `starling.exe`. It also runs on Windows on ARM through emulation.
-- `starling-linux-x64` and `starling-linux-arm64`: `bundle/` in a `.tar.gz`; run `bundle/starling`. It needs a graphical session with GTK 3.
-- `starling-macos`: `starling.app` in a `.zip`. It is not notarized, so macOS blocks it until you run `xattr -dr com.apple.quarantine starling.app`.
-
-- **macOS:** `development` (`com.althenos.starling.dev`, "Starling Dev") and `production` (`com.althenos.starling`, "Starling"), as Xcode schemes and `<Mode>-<flavor>` build configurations. The name is `CFBundleDisplayName`.
-- **Linux:** `linux/CMakeLists.txt` sets the GTK `APPLICATION_ID` (same IDs) and the window title per flavor. `BINARY_NAME` stays unchanged, or `flutter run` cannot find the binary.
-- **Windows:** `windows/CMakeLists.txt` sets the window title and the `ProductName` in `Runner.rc` per flavor ("Starling Dev" / "Starling"). The product name decides the app data folder.

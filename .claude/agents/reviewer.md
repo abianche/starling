@@ -40,7 +40,7 @@ Judge only from: the linked issue, the PR diff, CI results and the repo (`CLAUDE
 - Save format changed → format version bumped by one, migration step added, and a test loading every older version that checks the pet survives. No released version edited.
 - Saves are written after each action and when the app goes to the background.
 - No network access: no HTTP calls, ads, analytics, crash reporting or packages that phone home.
-- New permissions in `AndroidManifest.xml`, `Info.plist` or macOS entitlements are needed and justified.
+- New permissions in `AndroidManifest.xml`, `Info.plist` or iOS entitlements are needed and justified.
 - New packages: maintained, reputable publisher, justified in the PR.
 - No secrets or signing material committed.
 - Nothing that uses the Tamagotchi name or its egg-shaped device.
