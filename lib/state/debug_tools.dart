@@ -25,7 +25,7 @@ class DebugTools {
   /// catches up and the away note shows from 30 minutes.
   void jump(Duration time) {
     _pet.tick();
-    _ref.read(clockOffsetProvider.notifier).jump(time);
+    _ref.read(gameTimeProvider.notifier).jump(time);
     _ref.read(awayNoteProvider.notifier).resume();
     unawaited(_pet.save());
   }
@@ -41,6 +41,14 @@ class DebugTools {
     jump(next(now).difference(now));
   }
 
+  /// Runs time [speed] times as fast. Saves, which also moves the reminder to
+  /// when it's due at that speed.
+  void setSpeed(int speed) {
+    _pet.tick();
+    _ref.read(gameTimeProvider.notifier).setSpeed(speed);
+    unawaited(_pet.save());
+  }
+
   void setNeed(Need need, int value) =>
       _pet.edit((pet, now) => DebugEdit.need(pet, need, value, now));
 
@@ -52,9 +60,9 @@ class DebugTools {
   void setHealth(DebugHealth health) =>
       _pet.edit((pet, _) => DebugEdit.health(pet, health));
 
-  /// Lays a new egg and goes back to the device's time.
+  /// Lays a new egg and goes back to the device's time, at the same speed.
   void reset() {
-    _ref.read(clockOffsetProvider.notifier).reset();
+    _ref.read(gameTimeProvider.notifier).reset();
     _ref.read(awayNoteProvider.notifier).dismiss();
     _pet.startOver();
   }

@@ -141,9 +141,9 @@ Exact numbers for the rules above, so the domain can test them. They are tuned i
 
 Creature rules are pure Dart, with no Flutter imports, so they can be unit tested and fast-forwarded. Flame only draws the creature and runs the minigames. Details are in [ARCHITECTURE.md](ARCHITECTURE.md).
 
-**Debug time speed.** The simulator has a hidden multiplier (×1, ×60, ×1440), so a whole four-week life can be tested in minutes.
+**Debug time speed.** The debug panel can run time at ×1, ×60 or ×1440, so a whole four-week life can be tested in minutes. Production builds always run at ×1.
 
-**Debug panel.** Development builds have a hidden panel, opened with a long press on the need bars. It jumps ahead in time (the pet lives through the jump as time away), sets the needs, coins, rest and health, and lays a new egg. Production builds don't have it.
+**Debug panel.** Development builds have a hidden panel, opened with a long press on the need bars. It jumps ahead in time (the pet lives through the jump as time away), sets the time speed, sets the needs, coins, rest and health, and lays a new egg. Production builds don't have it.
 
 **Pet lab.** Opened from the debug panel, so in development builds only. Type a seed or roll a random one to see its pet in any look and form, change single genes, browse many pets in a gallery, cross two of them and put the result in the room.
 

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:starling/data/save.dart';
@@ -152,6 +154,87 @@ void main() {
     device.advance(const Duration(minutes: 10));
     container.read(petProvider.notifier).tick();
     expect(pet(container).stage, LifeStage.hatchling);
+  });
+
+  group('time speed', () {
+    void tickAfter(ProviderContainer container, Duration time) {
+      device.advance(time);
+      container.read(petProvider.notifier).tick();
+    }
+
+    test('at ×60 a real minute advances the pet one hour', () {
+      final container = start();
+      tools(container).setSpeed(60);
+      tickAfter(container, const Duration(minutes: 1));
+
+      final later = noon.add(const Duration(hours: 1));
+      expect(now(container), later);
+      expect(pet(container), Simulator.advance(raisedPet, noon, later));
+    });
+
+    test('at ×1440 an egg is an Adult in 12 real minutes', () {
+      final container = start(loaded: const NoSave());
+      tools(container).setSpeed(1440);
+      for (var minute = 0; minute < 12; minute++) {
+        tickAfter(container, const Duration(minutes: 1));
+      }
+
+      expect(pet(container).stage, LifeStage.adult);
+      expect(pet(container).form, isNotNull);
+    });
+
+    test('changing it never moves the clock by itself', () {
+      final container = start();
+      tools(container).setSpeed(60);
+      device.advance(const Duration(minutes: 1));
+      tools(container).jump(const Duration(minutes: 10));
+      tools(container).setSpeed(1);
+      expect(now(container), noon.add(const Duration(minutes: 70)));
+
+      device.advance(const Duration(minutes: 1));
+      expect(now(container), noon.add(const Duration(minutes: 71)));
+    });
+
+    test('time away runs at the same speed, and is saved so', () async {
+      final container = start();
+      tools(container).setSpeed(60);
+      container.read(petProvider.notifier).pause();
+      device.advance(const Duration(minutes: 2));
+      container.read(awayNoteProvider.notifier).resume();
+      await container.read(petProvider.notifier).save();
+
+      expect(container.read(awayNoteProvider)?.away, const Duration(hours: 2));
+      expect(
+        repository.saves.last.lastSeen,
+        noon.add(const Duration(hours: 2)),
+      );
+    });
+
+    test('a restart goes on from the save at normal speed', () {
+      final first = start();
+      tools(first).setSpeed(1440);
+      device.advance(const Duration(minutes: 1));
+      unawaited(first.read(petProvider.notifier).save());
+      final saved = repository.saves.last;
+      first.dispose();
+
+      final container = start(loaded: Loaded(saved));
+      expect(container.read(gameTimeProvider).speed, 1);
+      device.advance(const Duration(minutes: 1));
+      expect(now(container), noon.add(const Duration(days: 1, minutes: 1)));
+    });
+
+    test('a new egg starts at the device\'s time and keeps the speed', () {
+      final container = start();
+      tools(container).setSpeed(60);
+      device.advance(const Duration(minutes: 1));
+      tools(container).reset();
+
+      expect(now(container), device.now);
+      expect(pet(container).egg!.laidAt, device.now);
+      tickAfter(container, const Duration(seconds: 10));
+      expect(pet(container).stage, LifeStage.hatchling);
+    });
   });
 
   group('a restart', () {
