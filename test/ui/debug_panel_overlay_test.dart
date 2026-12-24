@@ -44,7 +44,7 @@ void main() {
         ),
       ),
     );
-    await tester.longPressAt(tester.getCenter(find.byType(NeedBar).first));
+    await tester.tap(find.text('Debug'));
     await tester.pump();
     return ProviderScope.containerOf(
       tester.element(find.byType(DebugPanelOverlay)),
@@ -68,16 +68,16 @@ void main() {
       .widget<PixelButton>(inPanel(find.widgetWithText(PixelButton, label)))
       .enabled;
 
-  testWidgets('the opener covers the need bars, which are left visible', (
+  testWidgets('closing it brings back the button, under the need bars', (
     tester,
   ) async {
     await pumpPanel(tester);
     await press(tester, 'Close');
 
-    expect(find.text('Debug'), findsNothing);
+    expect(find.text('Time speed'), findsNothing);
     final bars = tester.getRect(find.byType(PixelPanel));
-    final opener = tester.getRect(inPanel(find.byType(GestureDetector)));
-    expect(opener.expandToInclude(bars), opener);
+    final button = tester.getRect(inPanel(find.byType(PixelButton)));
+    expect(button.top, greaterThanOrEqualTo(bars.bottom));
   });
 
   testWidgets('sets coins, rest and health, dimming the current one', (

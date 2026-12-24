@@ -12,6 +12,7 @@ Do the steps in order. Fix this file in a PR whenever a release shows it is wron
 
 ### 2. Signed build
 
+- [ ] **Stop here for a store release while [#114](https://github.com/abianche/starling/issues/114) is open:** production builds still have the debug tools. Only testers may get such a build; never promote it or submit it for review.
 - [ ] `git switch main && git pull`; `git status` is clean and CI is green on that commit.
 - [ ] Note the commit (`git rev-parse HEAD`); it is the one to tag.
 - [ ] `android/key.properties` points at the upload keystore ([setup](environments.md#release-signing)).
@@ -55,6 +56,7 @@ Follows Flutter's [iOS release guide](https://docs.flutter.dev/deployment/ios). 
 
 ### 2. Build and upload
 
+- [ ] **Stop here for a store release while [#114](https://github.com/abianche/starling/issues/114) is open:** production builds still have the debug tools. Only testers may get such a build; never promote it or submit it for review.
 - [ ] `git switch main && git pull`; `git status` is clean and CI is green on that commit.
 - [ ] Note the commit (`git rev-parse HEAD`); it is the one to tag.
 - [ ] First release only: the App ID `com.althenos.starling` exists (Xcode registers it) and an App Store Connect app record uses it.

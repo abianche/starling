@@ -141,11 +141,11 @@ Exact numbers for the rules above, so the domain can test them. They are tuned i
 
 Creature rules are pure Dart, with no Flutter imports, so they can be unit tested and fast-forwarded. Flame only draws the creature and runs the minigames. Details are in [ARCHITECTURE.md](ARCHITECTURE.md).
 
-**Debug time speed.** The debug panel can run time at ×1, ×60 or ×1440, so a whole four-week life can be tested in minutes. Production builds always run at ×1.
+**Debug time speed.** The debug panel can run time at ×1, ×60 or ×1440, so a whole four-week life can be tested in minutes. From the first store release, production builds always run at ×1.
 
-**Debug panel.** Development builds have a hidden panel, opened with a long press on the need bars. It jumps ahead in time (the pet lives through the jump as time away), sets the time speed, sets the needs, coins, rest and health, and lays a new egg. Production builds don't have it.
+**Debug panel.** A "Debug" button under the need bars opens a panel for testing. It jumps ahead in time (the pet lives through the jump as time away), sets the time speed, sets the needs, coins, rest and health, and lays a new egg. Development builds always have it; production builds have it only until the first store release ([#114](https://github.com/abianche/starling/issues/114)), so players never do.
 
-**Pet lab.** Opened from the debug panel, so in development builds only. Type a seed or roll a random one to see its pet in any look and form, change single genes, browse many pets in a gallery, cross two of them and put the result in the room.
+**Pet lab.** Opened from the debug panel, so only in the builds that have it. Type a seed or roll a random one to see its pet in any look and form, change single genes, browse many pets in a gallery, cross two of them and put the result in the room.
 
 ## MVP scope and milestones
 

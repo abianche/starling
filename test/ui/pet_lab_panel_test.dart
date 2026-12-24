@@ -70,7 +70,7 @@ void main() {
         ),
       ),
     );
-    await tester.longPress(find.byType(GestureDetector));
+    await tester.tap(find.text('Debug'));
     await tester.pump();
     final l10n = lookupAppLocalizations(locale);
     await press(tester, l10n.debugOpenPetLab);
