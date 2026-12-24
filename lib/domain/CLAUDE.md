@@ -40,13 +40,8 @@ The pure Dart rules of the pet, with no Flutter or Flame. It holds the pet's sta
 - The look-ahead skips a need already below 20, and Energy dropping below it at bedtime, because sleep fills it up before 07:00. It finds nothing when no other need gets there, since Energy fills up again at night. Two needs dropping in the same minute give the first in the usual order.
 - Age is real time: sickness and time past the catch-up cap count too. After a long absence the first simulated minute brings the pet to its due stage, passing through any in between; a stage with no minutes lived finishes at 100% care quality. A clock moved back never undoes a stage.
 - Life stages run Egg, Hatchling, Fledgling, Juvenile, Adult. The hatch time is empty while the pet is an egg, and the name until the player gives one; once set, neither is ever changed or cleared. The egg's warmth goes when it hatches.
-<<<<<<< HEAD
-- A seed gives the same genome for ever, so the variants of a gene are never added to, removed or reordered: a seed picks them by position. Each gene has its own random stream, so changing how one is picked leaves the others alone.
-- Genes are cosmetic: no need, stat, care or evolution rule reads them. A pet keeps its genome and seed for life; a crossed pet has no seed.
-=======
 - A seed always gives the same genome as long as the variants of each gene stay the same, because it picks them by position. They can change freely until the first public release; after it, adding, removing or reordering any gives existing seeds other pets. Each gene has its own random stream, so changing how one is picked leaves the others alone.
-- Genes are cosmetic: no need, stat, care or evolution rule reads them.
->>>>>>> feat/88-draw-genome
+- Genes are cosmetic: no need, stat, care or evolution rule reads them. A pet keeps its genome and seed for life; a crossed pet has no seed.
 
 ## Why
 
