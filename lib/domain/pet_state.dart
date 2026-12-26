@@ -91,8 +91,8 @@ class BondProgress {
 
   final Map<Need, DateTime> lowSince;
 
-  /// Midnight of the day [cuddleBond] counts, in the time zone of the action
-  /// that set it; null before the first cuddle.
+  /// The calendar date [cuddleBond] counts, as midnight UTC whatever the
+  /// player's time zone; null before the first cuddle.
   final DateTime? cuddleDay;
 
   final int cuddleBond;

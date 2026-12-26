@@ -6,6 +6,7 @@ import 'package:starling/data/migrations.dart';
 import 'package:starling/data/save.dart';
 import 'package:starling/data/save_codec.dart';
 import 'package:starling/data/save_repository.dart';
+import 'package:starling/domain/bond.dart';
 import 'package:starling/domain/genome.dart';
 import 'package:starling/domain/minigame.dart';
 import 'package:starling/domain/pet_state.dart';
@@ -51,7 +52,7 @@ void main() {
     ),
     bondProgress: BondProgress(
       lowSince: {Need.hygiene: DateTime(2026, 12, 20, 11, 40)},
-      cuddleDay: DateTime(2026, 12, 20),
+      cuddleDay: DateTime.utc(2026, 12, 20),
       cuddleBond: 3,
     ),
     careQuality: const CareQualityProgress(minutes: 900, wellMinutes: 610),
@@ -102,6 +103,28 @@ void main() {
     expect(loaded, egg);
     expect(loaded.pet.seed, 1);
     expect(loaded.pet.genome, Genome.fromSeed(1));
+  });
+
+  test('the daily cuddle limit holds after a restart, until the next '
+      'day', () async {
+    final now = DateTime(2026, 12, 20, 12);
+    var cuddled = pet.copyWith(
+      sick: false,
+      bond: 0,
+      bondProgress: const BondProgress(),
+    );
+    for (var i = 0; i < cuddleBondPerDay; i++) {
+      cuddled = Bond.cuddle(cuddled, now);
+    }
+    await repository.save(
+      Save(pet: cuddled, lastSeen: now, reminders: ReminderChoice.accepted),
+    );
+
+    final loaded = (await repository.load() as Loaded).save.pet;
+
+    expect(loaded.bond, 5);
+    expect(Bond.cuddle(loaded, now).bond, 5);
+    expect(Bond.cuddle(loaded, DateTime(2026, 12, 21)).bond, 6);
   });
 
   test('the daily minigame plays still count after a restart', () async {
@@ -201,6 +224,8 @@ void main() {
         expect(pet.seenStage, LifeStage.fledgling);
         expect(pet.grewUnseen, isFalse);
         expect(pet.egg, isNull);
+        expect(pet.bondProgress.cuddleDay, DateTime.utc(2026, 12, 20));
+        expect(pet.bondProgress.cuddleBond, 3);
         expect(
           pet.minigamePlays,
           version < 8

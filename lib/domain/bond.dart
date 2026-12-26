@@ -1,3 +1,4 @@
+import 'counting_day.dart';
 import 'pet_state.dart';
 
 /// Bond a cuddle gives.
@@ -67,12 +68,12 @@ abstract final class Bond {
   }
 
   /// [pet] after a cuddle at [now]: +[cuddleBond] while cuddles have given
-  /// less than [cuddleBondPerDay] on [now]'s local day. A sick pet gains
+  /// less than [cuddleBondPerDay] on [now]'s day ([countingDay]). A sick pet gains
   /// nothing, and the cuddle doesn't count towards the cap.
   static PetState cuddle(PetState pet, DateTime now) {
     if (pet.sick) return pet;
     final progress = pet.bondProgress;
-    final today = DateTime.utc(now.year, now.month, now.day);
+    final today = countingDay(progress.cuddleDay, now);
     final given = progress.cuddleDay == today ? progress.cuddleBond : 0;
     if (given >= cuddleBondPerDay) return pet;
     return pet.copyWith(

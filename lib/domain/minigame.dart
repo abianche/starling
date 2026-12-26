@@ -1,4 +1,5 @@
 import 'bond.dart';
+import 'counting_day.dart';
 import 'pet_state.dart';
 import 'wallet.dart';
 
@@ -96,7 +97,7 @@ abstract final class Minigames {
     if (pet.stage.index < minigameStage.index) {
       throw StateError('Minigames are locked for a ${pet.stage.name}');
     }
-    final today = DateTime.utc(now.year, now.month, now.day);
+    final today = countingDay(pet.minigamePlays.day, now);
     final counts = pet.minigamePlays.day == today
         ? pet.minigamePlays.counts
         : const <Minigame, int>{};

@@ -114,7 +114,7 @@ The creature never dies from neglect. Neglect costs care quality and the well-ca
 - **Sulking.** After a long absence (over 24 hours) the creature sulks for a while: lower Mood and a few refusals before it's affectionate again. The absence is felt, without harsh punishment.
 - **Holiday mode.** In settings you can send the creature to grandma's for up to 7 days. Needs and growth pause and nothing is lost.
 - **Nights are safe.** Needs drop slowly during sleep, so nobody has to wake up for it.
-- **Clock changes.** Moving the clock backwards is ignored. Moving it forwards counts as a normal absence, with the same 48-hour cap.
+- **Clock changes.** Moving the clock backwards is ignored. Moving it forwards counts as a normal absence, with the same 48-hour cap. If the local date goes back, as when travelling west across midnight, the daily limits (Bond from cuddles, minigame plays) don't start over: they reset once the local date passes the last one they counted.
 
 ## Starting values
 

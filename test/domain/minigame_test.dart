@@ -236,5 +236,18 @@ void main() {
         [6],
       );
     });
+
+    test('a local day that goes back keeps the count', () {
+      final pet = _play(raisedPet, Minigame.catchFruit, 3).pet;
+      final dayBefore = _play(
+        pet,
+        Minigame.catchFruit,
+        3,
+        at: DateTime(2026, 12, 19, 20),
+      );
+
+      expect(dayBefore.growth, [3, 3, 3]);
+      expect(_play(dayBefore.pet, Minigame.catchFruit, 1).growth, [0]);
+    });
   });
 }
