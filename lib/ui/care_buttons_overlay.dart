@@ -5,16 +5,19 @@ import '../domain/care.dart';
 import '../domain/pet_state.dart';
 import '../domain/sickness.dart';
 import '../l10n/app_localizations.dart';
+import '../state/evolution_moment.dart';
+import '../state/minigame_session.dart';
 import '../state/pet.dart';
 import 'pixel/pixel_canvas.dart';
 import 'pixel/pixel_widgets.dart';
 
 /// The coin balance and the care buttons at the bottom of the game: meal,
-/// snack, bath, nap or wake, and medicine while the pet is sick.
+/// snack, bath, nap or wake, play, and medicine while the pet is sick.
 ///
 /// A button is disabled when the pet's state rules its action out: care while
 /// napping or asleep for the night, a nap at night or at full Energy, and
-/// medicine once given for this sickness. Hidden while the pet is an egg.
+/// medicine once given for this sickness. Play waits for the evolution moment to
+/// end. Hidden while the pet is an egg and during a minigame.
 class CareButtonsOverlay extends ConsumerWidget {
   const CareButtonsOverlay({super.key});
 
@@ -22,7 +25,11 @@ class CareButtonsOverlay extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final pet = ref.watch(petProvider);
-    if (pet.isEgg) return const SizedBox.shrink();
+    final playing = ref.watch(
+      minigameSessionProvider.select((session) => session is MinigamePlaying),
+    );
+    if (pet.isEgg || playing) return const SizedBox.shrink();
+    final evolving = ref.watch(evolutionMomentProvider) != null;
     final notifier = ref.read(petProvider.notifier);
 
     VoidCallback? care(CareAction action) =>
@@ -85,6 +92,12 @@ class CareButtonsOverlay extends ConsumerWidget {
                           : null,
                       label: l10n.careNap,
                     ),
+                  PixelButton(
+                    onPressed: evolving
+                        ? null
+                        : ref.read(minigameSessionProvider.notifier).openMenu,
+                    label: l10n.minigamePlay,
+                  ),
                   if (pet.sick)
                     PixelButton(
                       onPressed: pet.sickness.medicine

@@ -6,6 +6,7 @@ import '../domain/pet_state.dart';
 import '../l10n/app_localizations.dart';
 import '../state/clock.dart';
 import '../state/debug_tools.dart';
+import '../state/minigame_session.dart';
 import '../state/pet.dart';
 import 'debug_section.dart';
 import 'need_bars_overlay.dart';
@@ -16,19 +17,19 @@ import 'pixel/pixel_theme.dart';
 import 'pixel/pixel_widgets.dart';
 
 /// The debug panel and the button that opens it, under the need bars. It jumps
-/// in time and speeds it up, sets the pet's state and opens the pet lab. `main`
-/// only adds it when the debug tools are enabled.
-class DebugPanelOverlay extends StatefulWidget {
+/// in time and speeds it up, sets the pet's state and opens the pet lab.
+/// Hidden during a minigame. `main` only adds it when the debug tools are enabled.
+class DebugPanelOverlay extends ConsumerStatefulWidget {
   const DebugPanelOverlay({super.key});
 
   /// Where the need bars end, in game pixels from the top.
   static const double _needBarsBottom = 84;
 
   @override
-  State<DebugPanelOverlay> createState() => _DebugPanelOverlayState();
+  ConsumerState<DebugPanelOverlay> createState() => _DebugPanelOverlayState();
 }
 
-class _DebugPanelOverlayState extends State<DebugPanelOverlay> {
+class _DebugPanelOverlayState extends ConsumerState<DebugPanelOverlay> {
   bool _open = false;
   bool _labOpen = false;
 
@@ -38,6 +39,10 @@ class _DebugPanelOverlayState extends State<DebugPanelOverlay> {
 
   @override
   Widget build(BuildContext context) {
+    final playing = ref.watch(
+      minigameSessionProvider.select((session) => session is MinigamePlaying),
+    );
+    if (playing) return const SizedBox.shrink();
     if (!_open) {
       return PixelCanvas(
         child: Align(
