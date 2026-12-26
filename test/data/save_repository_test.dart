@@ -224,6 +224,8 @@ void main() {
         expect(pet.seenStage, LifeStage.fledgling);
         expect(pet.grewUnseen, isFalse);
         expect(pet.egg, isNull);
+        expect(pet.bondProgress.cuddleDay, DateTime.utc(2026, 12, 20));
+        expect(pet.bondProgress.cuddleBond, 3);
         expect(
           pet.minigamePlays,
           version < 8

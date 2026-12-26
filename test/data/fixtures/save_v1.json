@@ -26,7 +26,7 @@
     },
     "bondProgress": {
       "lowSince": {"hygiene": "2026-12-20T10:40:00.000Z"},
-      "cuddleDay": "2026-12-19T23:00:00.000Z",
+      "cuddleDay": "2026-12-20T00:00:00.000Z",
       "cuddleBond": 3
     },
     "careQuality": {"minutes": 900, "wellMinutes": 610},
