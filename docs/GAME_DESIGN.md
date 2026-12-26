@@ -129,7 +129,7 @@ Exact numbers for the rules above, so the domain can test them. They are tuned i
 - **Sickness:** each need counts its own unbroken time at 0. While sick, no growth stat changes, Bond included.
 - **Sickness cure:** medicine, once per sickness, then 60 minutes of sleep (nap or night) in total, across several naps if needed.
 - **Coins:** a new egg starts with 30 coins; medicine costs 15. A player who can't afford it gets it free.
-- **Minigames:** each play costs 10 Energy and 5 Hygiene and gives +10 Mood. The creature refuses below 20 Energy, below 20 Mood or while sick. The daily play counter resets at local midnight.
+- **Minigames:** each play costs 10 Energy and 5 Hygiene and gives +10 Mood. The creature refuses below 20 Energy, below 20 Mood or while sick, checked only at the start; for now it also plays while napping or asleep at night, and stays asleep. A finished play always gives its coins and Mood, but a creature that got sick during it doesn't grow, and that play doesn't count towards the day's. A play counts on the day it ends; the daily play counter resets at local midnight. Growth and coins round to the nearest whole number.
 - **Egg:** hatches 10 minutes after it's laid; each tap takes 5 seconds off, at most 5 minutes in total. It has no needs, sleep or care, so the room shows only the egg and a hint to warm it. It hatches on time even while the player is away, day or night, and its needs start dropping then.
 - **Name:** asked as soon as the player sees the hatched creature, before the away note, and can't be skipped: 1–12 characters as the player sees them, without the spaces around them.
 - **Line ties on day 4:** Bond wins, then Smarts, then Agility, then Strength.

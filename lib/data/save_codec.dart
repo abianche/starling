@@ -6,7 +6,8 @@ import 'save.dart';
 /// Turns a [Save] into the JSON of the current format version and back.
 ///
 /// Times are stored as UTC instants and read back in local time, so a change
-/// of time zone doesn't change how long the pet was away.
+/// of time zone doesn't change how long the pet was away. The day of the
+/// minigame plays is a plain date, the same in every time zone.
 abstract final class SaveCodec {
   static Map<String, Object?> encode(Save save) => {
     'formatVersion': saveFormatVersion,
@@ -87,6 +88,13 @@ abstract final class SaveCodec {
       'medicine': pet.sickness.medicine,
       'sleptMinutes': pet.sickness.sleptMinutes,
     },
+    'minigamePlays': {
+      'day': _optionalDate(pet.minigamePlays.day),
+      'counts': {
+        for (final MapEntry(:key, :value) in pet.minigamePlays.counts.entries)
+          key.name: value,
+      },
+    },
   };
 
   static PetState _readPet(Map<String, Object?> json) {
@@ -94,6 +102,7 @@ abstract final class SaveCodec {
     final bond = _map(json['bondProgress']);
     final care = _map(json['careQuality']);
     final sickness = _map(json['sickness']);
+    final plays = _map(json['minigamePlays']);
     final stage = LifeStage.values.byName(json['stage'] as String);
     return PetState(
       genome: _readGenome(_map(json['genome'])),
@@ -154,6 +163,13 @@ abstract final class SaveCodec {
         medicine: sickness['medicine'] as bool,
         sleptMinutes: sickness['sleptMinutes'] as int,
       ),
+      minigamePlays: MinigamePlays(
+        day: _readOptionalDate(plays['day']),
+        counts: {
+          for (final MapEntry(:key, :value) in _map(plays['counts']).entries)
+            Minigame.values.byName(key): value as int,
+        },
+      ),
     );
   }
 
@@ -187,4 +203,11 @@ abstract final class SaveCodec {
 
   static DateTime? _readOptionalTime(Object? json) =>
       json == null ? null : _readTime(json);
+
+  /// [day], a date at midnight UTC, as `yyyy-mm-dd`.
+  static String? _optionalDate(DateTime? day) =>
+      day?.toIso8601String().substring(0, 10);
+
+  static DateTime? _readOptionalDate(Object? json) =>
+      json == null ? null : DateTime.parse('${json as String}T00:00:00Z');
 }
