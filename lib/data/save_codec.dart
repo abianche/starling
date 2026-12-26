@@ -6,8 +6,8 @@ import 'save.dart';
 /// Turns a [Save] into the JSON of the current format version and back.
 ///
 /// Times are stored as UTC instants and read back in local time, so a change
-/// of time zone doesn't change how long the pet was away. The day of the
-/// minigame plays is a plain date, the same in every time zone.
+/// of time zone doesn't change how long the pet was away. The days
+/// of the daily limits are calendar dates at midnight UTC and stay in UTC.
 abstract final class SaveCodec {
   static Map<String, Object?> encode(Save save) => {
     'formatVersion': saveFormatVersion,
@@ -135,7 +135,7 @@ abstract final class SaveCodec {
           for (final MapEntry(:key, :value) in _map(bond['lowSince']).entries)
             Need.values.byName(key): _readTime(value),
         },
-        cuddleDay: _readOptionalTime(bond['cuddleDay']),
+        cuddleDay: _readOptionalDay(bond['cuddleDay']),
         cuddleBond: bond['cuddleBond'] as int,
       ),
       careQuality: CareQualityProgress(
@@ -203,6 +203,11 @@ abstract final class SaveCodec {
 
   static DateTime? _readOptionalTime(Object? json) =>
       json == null ? null : _readTime(json);
+
+  /// A calendar date at midnight UTC, not turned into local time: that would
+  /// make it another day, or one that never compares equal.
+  static DateTime? _readOptionalDay(Object? json) =>
+      json == null ? null : DateTime.parse(json as String);
 
   /// [day], a date at midnight UTC, as `yyyy-mm-dd`.
   static String? _optionalDate(DateTime? day) =>
