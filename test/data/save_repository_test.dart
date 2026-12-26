@@ -7,6 +7,7 @@ import 'package:starling/data/save.dart';
 import 'package:starling/data/save_codec.dart';
 import 'package:starling/data/save_repository.dart';
 import 'package:starling/domain/genome.dart';
+import 'package:starling/domain/minigame.dart';
 import 'package:starling/domain/pet_state.dart';
 
 void main() {
@@ -63,6 +64,10 @@ void main() {
       medicine: true,
       sleptMinutes: 14,
     ),
+    minigamePlays: MinigamePlays(
+      day: DateTime.utc(2026, 12, 20),
+      counts: const {Minigame.memorySong: 2},
+    ),
   );
   final save = Save(
     pet: pet,
@@ -99,12 +104,30 @@ void main() {
     expect(loaded.pet.genome, Genome.fromSeed(1));
   });
 
+  test('the daily minigame plays still count after a restart', () async {
+    final now = DateTime(2026, 12, 20, 12);
+    var played = pet.copyWith(sick: false);
+    for (var i = 0; i < 2; i++) {
+      played = Minigames.finish(played, Minigame.catchFruit, 1, now).pet;
+    }
+    await repository.save(
+      Save(pet: played, lastSeen: now, reminders: ReminderChoice.accepted),
+    );
+
+    final loaded = (await repository.load() as Loaded).save.pet;
+    final third = Minigames.finish(loaded, Minigame.catchFruit, 1, now);
+    final fourth = Minigames.finish(third.pet, Minigame.catchFruit, 1, now);
+
+    expect(third.growth, 6);
+    expect(fourth.growth, 3);
+  });
+
   test('writes the current format version', () async {
     await repository.save(save);
 
     final json = jsonDecode(await repository.file.readAsString()) as Map;
     expect(json['formatVersion'], saveFormatVersion);
-    expect(saveFormatVersion, 7);
+    expect(saveFormatVersion, 8);
   });
 
   test('saves in order and leaves no temporary file', () async {
@@ -178,6 +201,15 @@ void main() {
         expect(pet.seenStage, LifeStage.fledgling);
         expect(pet.grewUnseen, isFalse);
         expect(pet.egg, isNull);
+        expect(
+          pet.minigamePlays,
+          version < 8
+              ? const MinigamePlays()
+              : MinigamePlays(
+                  day: DateTime.utc(2026, 12, 20),
+                  counts: const {Minigame.catchFruit: 4, Minigame.tugOfWar: 1},
+                ),
+        );
         // Written out, so a change to the generator can't change the look of
         // a pet that is already alive.
         expect(pet.seed, 1347670528);

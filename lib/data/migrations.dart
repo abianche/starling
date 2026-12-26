@@ -2,7 +2,7 @@ import '../domain/evolution.dart';
 import '../domain/genome.dart';
 
 /// The save format version this build writes.
-const int saveFormatVersion = 7;
+const int saveFormatVersion = 8;
 
 /// A step that turns a save of one format version into the next.
 typedef Migration = Map<String, Object?> Function(Map<String, Object?> json);
@@ -17,6 +17,7 @@ const List<Migration> migrations = [
   _addGenome,
   _addEvolution,
   _addSeenStage,
+  _addMinigamePlays,
 ];
 
 /// Version 2 remembers the player's answer about reminders.
@@ -125,6 +126,17 @@ Map<String, Object?> _addSeenStage(Map<String, Object?> json) {
     'pet': {...pet, 'seenStage': stage == 'egg' ? 'hatchling' : stage},
   };
 }
+
+/// Version 8 keeps the day's plays of each minigame. There were no minigames
+/// before it, so there are none yet.
+Map<String, Object?> _addMinigamePlays(Map<String, Object?> json) => {
+  ...json,
+  'formatVersion': 8,
+  'pet': {
+    ...json['pet']! as Map,
+    'minigamePlays': {'day': null, 'counts': <String, Object?>{}},
+  },
+};
 
 /// [json] brought up to [saveFormatVersion] by running each step from its
 /// own version on. Throws a [FormatException] for a version this build can't
