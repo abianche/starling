@@ -73,9 +73,9 @@ class MainApp extends ConsumerWidget {
   }
 }
 
-/// The Flame game with its overlays. Stops the pet's ticks while the app is
-/// hidden and pauses a minigame, saves the pet when the app goes to the background and catches it up when
-/// the app is shown again.
+/// The Flame game with its overlays. Stops the pet's ticks and pauses a running
+/// minigame when the app is hidden, saves the pet when the app goes to the
+/// background and catches it up when the app is shown again.
 class _Game extends ConsumerStatefulWidget {
   const _Game();
 

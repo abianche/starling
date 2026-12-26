@@ -106,7 +106,7 @@ Each minigame lasts 30–90 seconds, uses some Energy, raises Mood and grows one
 
 **Refusals.** A creature low on Energy or Mood refuses to play, so players learn to care for it before playing (thresholds in [Starting values](#starting-values)).
 
-**Playing.** The Play button opens a menu of the minigames. Locked ones say from which stage they open, and ones not made yet say "Coming soon". A refusal is a gentle line in the menu. The player can leave a game midway: it costs and gives nothing, and doesn't count as a play. A game left in the background stays paused until the player resumes it. At the end, back in the room, the results show the score as a percentage, the stat's growth if there was any, and the coins. The evolution moment and the away note wait until the results are closed.
+**Playing.** The Play button opens a menu of the minigames. Locked ones say from which stage they open, and ones not made yet say "Coming soon". A refusal is a gentle line in the menu. The player can leave a game midway: it costs and gives nothing, and doesn't count as a play. A game left in the background stays paused until the player resumes it. At the end, back in the room, the results show the score as a percentage, the stat's growth if there was any, and the coins. The evolution moment and the away note wait while the menu, a game or its results are open.
 
 ## Neglect, sickness and fairness
 
