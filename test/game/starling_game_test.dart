@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:starling/game/pixel_perfect_viewport.dart';
 import 'package:starling/game/room/room_component.dart';
+import 'package:starling/game/scene_router.dart';
 import 'package:starling/game/starling_game.dart';
 
 import '../data/fake_save_repository.dart';
@@ -37,6 +38,8 @@ void main() {
       );
       await tester.pump();
       await game.ready();
+      // Lets the router's provider subscription register.
+      await tester.pump();
     });
     return game;
   }
