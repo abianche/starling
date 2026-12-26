@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../domain/pet_state.dart';
+import 'minigame_session.dart';
 import 'pet.dart';
 
 /// The parts of the moment the pet grows into a new stage.
@@ -17,7 +18,8 @@ final evolutionMomentProvider =
     NotifierProvider<EvolutionMoment, EvolutionPhase?>(EvolutionMoment.new);
 
 /// Starts when the pet has grown into a stage the player hasn't seen
-/// ([PetState.grewUnseen]) and has a name. What was seen is part of the pet, so
+/// ([PetState.grewUnseen]) and has a name,
+/// once the player is in the room, out of the minigames. What was seen is part of the pet, so
 /// a moment cut short by closing the app plays at the next start.
 class EvolutionMoment extends Notifier<EvolutionPhase?> {
   @override
@@ -33,7 +35,10 @@ class EvolutionMoment extends Notifier<EvolutionPhase?> {
         ),
       ),
     );
-    return due ? EvolutionPhase.growing : null;
+    final inRoom = ref.watch(
+      minigameSessionProvider.select((session) => session == null),
+    );
+    return due && inRoom ? EvolutionPhase.growing : null;
   }
 
   /// The animation has ended.
