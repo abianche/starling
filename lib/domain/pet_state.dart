@@ -35,6 +35,9 @@ enum Rest { awake, napping, night }
 /// The four needs, which drop over time.
 enum Need { fullness, energy, mood, hygiene }
 
+/// The minigames, each growing one stat: Agility, Smarts and Strength.
+enum Minigame { catchFruit, memorySong, tugOfWar }
+
 /// Progress a pet has made towards its next change in each need.
 ///
 /// The drop counters are in quarter minutes, so a sleeping pet can decay at a
@@ -186,6 +189,35 @@ class SicknessProgress {
       'sleptMinutes: $sleptMinutes)';
 }
 
+/// How often each minigame was played on the local day [day].
+class MinigamePlays {
+  const MinigamePlays({this.day, this.counts = const {}});
+
+  /// The calendar date, as midnight UTC whatever the player's time zone; null
+  /// before the first play.
+  final DateTime? day;
+
+  final Map<Minigame, int> counts;
+
+  @override
+  bool operator ==(Object other) =>
+      other is MinigamePlays &&
+      other.day == day &&
+      other.counts.length == counts.length &&
+      counts.entries.every((e) => other.counts[e.key] == e.value);
+
+  @override
+  int get hashCode => Object.hash(
+    day,
+    Object.hashAllUnordered(
+      counts.entries.map((e) => Object.hash(e.key, e.value)),
+    ),
+  );
+
+  @override
+  String toString() => 'MinigamePlays(day: $day, counts: $counts)';
+}
+
 /// How long an egg takes to hatch without any help.
 const Duration eggHatchTime = Duration(minutes: 10);
 
@@ -252,6 +284,7 @@ class PetState {
     this.form,
     this.seenStage = LifeStage.hatchling,
     this.sickness = const SicknessProgress(),
+    this.minigamePlays = const MinigamePlays(),
     int coins = 0,
   }) : coins = coins < 0 ? 0 : coins,
        fullness = _clamp(fullness),
@@ -355,6 +388,9 @@ class PetState {
   /// What the sickness rules remember: neglect so far, or the cure.
   final SicknessProgress sickness;
 
+  /// Today's plays of each minigame, for the diminishing returns.
+  final MinigamePlays minigamePlays;
+
   /// The coins the player has to spend; never below 0, with no upper limit.
   final int coins;
 
@@ -396,6 +432,7 @@ class PetState {
     AdultForm? form,
     LifeStage? seenStage,
     SicknessProgress? sickness,
+    MinigamePlays? minigamePlays,
     int? coins,
   }) => PetState(
     genome: genome,
@@ -423,6 +460,7 @@ class PetState {
     form: form ?? this.form,
     seenStage: seenStage ?? this.seenStage,
     sickness: sickness ?? this.sickness,
+    minigamePlays: minigamePlays ?? this.minigamePlays,
     coins: coins ?? this.coins,
   );
 
@@ -456,6 +494,7 @@ class PetState {
       other.form == form &&
       other.seenStage == seenStage &&
       other.sickness == sickness &&
+      other.minigamePlays == minigamePlays &&
       other.coins == coins;
 
   @override
@@ -485,6 +524,7 @@ class PetState {
     form,
     seenStage,
     sickness,
+    minigamePlays,
     coins,
   ]);
 
@@ -496,5 +536,5 @@ class PetState {
       'rest: $rest, napMinutes: $napMinutes, sick: $sick, coins: $coins, '
       '$decay, $bondProgress, $careQuality, '
       'juvenileCareQuality: $juvenileCareQuality, line: $line, form: $form, '
-      'seenStage: $seenStage)';
+      'seenStage: $seenStage, $minigamePlays)';
 }
