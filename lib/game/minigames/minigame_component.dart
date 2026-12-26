@@ -22,7 +22,10 @@ abstract class MinigameComponent extends PositionComponent
   MinigameComponent() : super(size: gameResolution.toVector2());
 
   /// Ends the run with [score], from 0 to 1, and goes back to the room. Only
-  /// the first call of a run counts.
-  void finish(double score) =>
-      ref.read(minigameSessionProvider.notifier).finish(score);
+  /// the first call of a run counts, and one after the player left does nothing.
+  void finish(double score) {
+    // [ref] works only while mounted, and a delayed callback may come later.
+    if (!isMounted) return;
+    ref.read(minigameSessionProvider.notifier).finish(score);
+  }
 }

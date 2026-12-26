@@ -424,6 +424,19 @@ void main() {
       expect(minigameOf(game), isNot(same(first)));
     });
 
+    testWidgets('a score that comes after leaving is ignored', (tester) async {
+      final game = await startCatch(tester);
+      final minigame = minigameOf(game);
+      await tap(tester, 'Leave');
+      expect(minigame.isMounted, isFalse);
+
+      minigame.finish(1);
+      await tester.pump();
+
+      expect(game.ref.read(petProvider), raisedPet);
+      expect(find.text('Score 100%'), findsNothing);
+    });
+
     testWidgets('pause in the background until the player resumes', (
       tester,
     ) async {
