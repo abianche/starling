@@ -41,7 +41,7 @@ Each area with real logic gets a `CLAUDE.md` with its flows, rules and reasons, 
 - [lib/domain](../lib/domain/CLAUDE.md): the pure Dart pet state and game rules.
 - [lib/game](../lib/game/CLAUDE.md): the Flame game, its pixel-perfect camera and scene routes.
 - [lib/services](../lib/services/CLAUDE.md): the local notifications.
-- [lib/state](../lib/state/CLAUDE.md): the Riverpod providers for the pet, its save, the away note, the reminder, the clock and the pet lab.
+- [lib/state](../lib/state/CLAUDE.md): the Riverpod providers for the pet, its save, the away note, the evolution moment, the reminder, the clock and the pet lab.
 - [lib/ui](../lib/ui/CLAUDE.md): the overlays and their shared pixel-art theme.
 
 ## Code rules

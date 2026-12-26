@@ -11,29 +11,40 @@ import '../../art/pixels.dart';
 import '../../domain/genome.dart';
 import 'pet_look.dart';
 
-/// The sprite of [genome] as [form] for every look, the egg included.
+/// The sprite of [genome] as [form] for every look, the egg included, with a
+/// golden halo around the creature if [glow].
 ///
 /// Each one is drawn the first time it's asked for, then kept in [images].
 Future<Map<PetLook, Sprite>> petSprites(
   Images images,
   Genome genome,
-  CreatureForm form,
-) async => {
+  CreatureForm form, {
+  bool glow = false,
+}) async => {
   for (final look in PetLook.values)
     look: Sprite(
       await images.fetchOrGenerate(
         look == PetLook.egg
             ? 'egg/${genome.palette.name}'
-            : 'creature/$genome/${form.name}/${look.name}',
-        () => gridImage(drawPet(genome, form, look)),
+            : 'creature/$genome/${form.name}/${look.name}${glow ? '/glow' : ''}',
+        () => gridImage(drawPet(genome, form, look, glow: glow)),
       ),
     ),
 };
 
-/// The pixels of [genome] as [form] with [look].
-Grid drawPet(Genome genome, CreatureForm form, PetLook look) {
-  Grid draw(Expression expression) =>
-      creature(genome: genome, form: form, expression: expression);
+/// The pixels of [genome] as [form] with [look], and a golden halo if [glow].
+Grid drawPet(
+  Genome genome,
+  CreatureForm form,
+  PetLook look, {
+  bool glow = false,
+}) {
+  Grid draw(Expression expression) => creature(
+    genome: genome,
+    form: form,
+    expression: expression,
+    glow: glow,
+  );
   return switch (look) {
     PetLook.egg => egg(genome.palette),
     PetLook.idle => draw(Expression.idle),

@@ -2,7 +2,7 @@ import '../domain/evolution.dart';
 import '../domain/genome.dart';
 
 /// The save format version this build writes.
-const int saveFormatVersion = 6;
+const int saveFormatVersion = 7;
 
 /// A step that turns a save of one format version into the next.
 typedef Migration = Map<String, Object?> Function(Map<String, Object?> json);
@@ -16,6 +16,7 @@ const List<Migration> migrations = [
   _addEgg,
   _addGenome,
   _addEvolution,
+  _addSeenStage,
 ];
 
 /// Version 2 remembers the player's answer about reminders.
@@ -109,6 +110,19 @@ Map<String, Object?> _addEvolution(Map<String, Object?> json) {
     ...json,
     'formatVersion': 6,
     'pet': {...pet, 'line': line?.name, 'form': form?.name},
+  };
+}
+
+/// Version 7 keeps the latest stage the player has seen the pet grow into. A
+/// pet from before it counts as seen as it is; hatching doesn't count, so an
+/// egg starts from Hatchling.
+Map<String, Object?> _addSeenStage(Map<String, Object?> json) {
+  final pet = json['pet']! as Map;
+  final stage = pet['stage'];
+  return {
+    ...json,
+    'formatVersion': 7,
+    'pet': {...pet, 'seenStage': stage == 'egg' ? 'hatchling' : stage},
   };
 }
 

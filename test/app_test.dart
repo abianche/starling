@@ -308,6 +308,41 @@ void main() {
     });
   });
 
+  testWidgets('an evolution while away plays, is announced, and only then the '
+      'away note shows', (tester) async {
+    final game = await pumpApp(
+      tester,
+      loaded: loadedPet(
+        raisedPet.copyWith(
+          bond: 50,
+          hatchedAt: fake.now.subtract(const Duration(days: 5)),
+        ),
+        fake.now.subtract(const Duration(days: 2)),
+      ),
+    );
+    expect(find.text('Pip is growing up!'), findsNothing);
+    expect(find.text('Welcome back!'), findsNothing);
+
+    // The sprites need real time to be drawn, then the animation game time.
+    for (var i = 0; i < 40; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 5)),
+      );
+      await tester.pump(Duration.zero);
+    }
+    game.update(5);
+    await tester.pump();
+    expect(find.text('Pip is growing up!'), findsOneWidget);
+    expect(find.text('Juvenile · Gentle'), findsOneWidget);
+    expect(find.text('Welcome back!'), findsNothing);
+
+    await tester.tap(find.text('OK'));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('Pip is growing up!'), findsNothing);
+    expect(find.text('Welcome back!'), findsOneWidget);
+    expect(repository.saves.last.pet.seenStage, LifeStage.juvenile);
+  });
+
   group('debug panel', () {
     Future<void> press(WidgetTester tester, String label) async {
       await tester.ensureVisible(find.text(label));

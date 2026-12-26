@@ -1,6 +1,6 @@
 # State
 
-The Riverpod providers shared by the Flame game and the overlays. Today they hold the pet, kept moving with the clock and saved after each change the player makes, the away note waiting to be shown, the player's answer about reminders and the scheduled reminder, the clock itself, the debug tools, the pet lab, the build's flavor, the save repository and what loading the save found at start. They call the rules in `lib/domain/` and decide none of their own.
+The Riverpod providers shared by the Flame game and the overlays. Today they hold the pet, kept moving with the clock and saved after each change the player makes, the away note waiting to be shown, the evolution moment, the player's answer about reminders and the scheduled reminder, the clock itself, the debug tools, the pet lab, the build's flavor, the save repository and what loading the save found at start. They call the rules in `lib/domain/` and decide none of their own.
 
 ## Flows
 
@@ -9,6 +9,7 @@ The Riverpod providers shared by the Flame game and the overlays. Today they hol
 - Player action: warming the egg, naming the hatched pet, a care action (meal, snack, bath, cuddle, medicine), starting a nap or waking from one first brings the pet up to the clock's time, then applies the domain rule at that time. A care action returns the domain's result, so the UI can say why one was refused. Every action then saves the pet, refused or not.
 - Hidden and shown again: ticking stops when the app is hidden. When it's shown again, just before `resumed`, the pet catches up the whole time away and ticking restarts.
 - Away note: a start from a save or a return after 30 minutes or more keeps the catch-up's summary for the note until the player dismisses it. A shorter absence leaves a note that is still open as it is; a longer one replaces it.
+- Evolution moment: starts when the named pet has grown into a stage the player hasn't seen, first while the room plays the animation, then while the new stage is announced. Closing it marks that stage as seen and saves. A pet that grew again in the meantime gets another moment.
 - Background: when the app goes to `paused`, the pet is caught up to the clock's time and saved. Ticks alone don't save.
 - Reminder: when the player has said yes, every save looks ahead for the next need to drop below 20 and replaces the one scheduled notification with it. With no such need, the old one is just cancelled.
 - Reminder offer: closing the first away note offers reminders, once. The answer is saved; a yes then opens the system's permission prompt and schedules. Closing the app without answering asks again after the next away note.
@@ -36,6 +37,7 @@ The Riverpod providers shared by the Flame game and the overlays. Today they hol
 - Ticks stop while hidden because the system may let a few run in the background, and each would use up time away that the note is meant to report.
 - The answer is saved before the permission prompt, so it's kept if the app closes there, and the pet is saved again after it, because iOS drops a notification scheduled without permission.
 - A new egg is saved straight away because its look is random: if the app died before the first save, the next start would show another egg.
+- The stage last seen is saved with the pet, so a moment cut short by closing the app plays at the next start.
 - Catching up before each action means the action lands on the pet as it is now, not as it was at the last tick.
 
 ## Related

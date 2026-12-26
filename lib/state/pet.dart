@@ -108,6 +108,14 @@ class Pet extends Notifier<PetState> {
     _saveInBackground();
   }
 
+  /// Remembers that the player saw the pet grow into [stage]. If it has grown
+  /// further since, that is still to be seen.
+  void markSeen(LifeStage stage) {
+    tick();
+    state = state.copyWith(seenStage: stage);
+    _saveInBackground();
+  }
+
   /// Starts a nap ([Sleep.startNap]).
   void startNap() {
     tick();

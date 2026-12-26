@@ -65,7 +65,7 @@ class PetLabState {
   /// The genome shown: the one [seed] gives, unless genes were changed by hand.
   final Genome genome;
 
-  /// The adult form shown, or null for the egg.
+  /// The form shown, or null for the egg.
   final CreatureForm? form;
 
   /// The creature's look. The egg has none, but keeps it for the next form.
@@ -159,7 +159,7 @@ class PetLab extends Notifier<PetLabState> {
     );
   }
 
-  /// Shows the adult [form], or the egg for null.
+  /// Shows the pet as [form], or the egg for null.
   void showForm(CreatureForm? form) => state = state._with(form: form);
 
   void showExpression(Expression expression) =>

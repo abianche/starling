@@ -210,4 +210,17 @@ void main() {
       expect(pet.energy, 66);
     });
   });
+
+  test('a new stage is unseen until marked, and hatching never is', () {
+    final egg = PetState.newEgg(DateTime.utc(2026, 12, 1), seed: 1);
+    expect(egg.grewUnseen, isFalse);
+    final hatchling = Growth.hatch(egg, DateTime.utc(2026, 12, 1, 0, 10));
+    expect(hatchling.grewUnseen, isFalse);
+
+    final adult = Growth.track(hatchling, DateTime.utc(2026, 12, 20));
+    expect(adult.stage, LifeStage.adult);
+    expect(adult.seenStage, LifeStage.hatchling);
+    expect(adult.grewUnseen, isTrue);
+    expect(adult.copyWith(seenStage: LifeStage.adult).grewUnseen, isFalse);
+  });
 }

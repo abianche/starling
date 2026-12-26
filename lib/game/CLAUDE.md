@@ -4,10 +4,11 @@ The Flame side of Starling: draws the pet in its room and, later, runs each mini
 
 ## Flows
 
-- Start: `main.dart` shows `StarlingGame` in a `RiverpodAwareGameWidget` inside the app's `ProviderScope`, with the need bars, care buttons, egg hint, reminder offer, away note and naming overlays active → the game adds its router to the world → the router opens the room → the room adds the `PetComponent` in its centre.
+- Start: `main.dart` shows `StarlingGame` in a `RiverpodAwareGameWidget` inside the app's `ProviderScope`, with the need bars, care buttons, egg hint, reminder offer, away note, evolution and naming overlays active → the game adds its router to the world → the router opens the room → the room adds the `PetComponent` in its centre.
 - App state: a component with `RiverpodComponentMixin` registers `ref.listen` through `addToGameWidgetBuild` before `super.onMount`, then reads the current value after it (`ref` works only once mounted). Today only the pet does this.
 - Pet look: the pet component listens to `PetLook.of` of the pet provider and shows the matching sprite, drawn by `lib/art/`: the egg until it hatches, then sick first, then asleep (nap or night), then happy at Mood 75 or more, sad below 25, idle otherwise.
-- Sprites: when the pet loads, every look of its genome is drawn once into the game's image cache; after that a change of look only switches sprite. When a new egg replaces the pet, the old sprites stay until the new ones are drawn.
+- Sprites: when the pet loads, every look of its genome in its current stage or form is drawn once into the game's image cache; after that a change of look only switches sprite. When the pet grows or a new egg replaces it, the old sprites stay until the new ones are drawn.
+- Evolution moment: a pet that grew into a stage the player hasn't seen keeps its old form, behind the naming panel too. Once it has a name, it flickers between the old and new form with a golden halo for about 2 seconds, stays in the new form for a moment, and the overlay then names it. However many stages passed, there is one animation, from the last form seen to the current one. If the pet grows again before the player closes the overlay, the animation starts over into the newest form. Taps on the pet do nothing meanwhile, and a new egg ends it.
 - Cuddle: a tap on the pet calls the pet provider's `care(CareAction.cuddle)`; a refusal (asleep) changes nothing on screen.
 - Egg: a tap on the egg warms it instead, and it wobbles sideways in whole game pixels, so it stays on the pixel grid. Taps past the last one that counts still wobble it.
 - Resize (rotation or multitasking on iPad, a large Android screen, moving to a display with another pixel density): the viewport picks the largest whole scale that fits, in physical pixels, re-centres the game and zooms the camera to that scale. The overlays compute the same grid, so they sit exactly over the game (see [lib/ui](../ui/CLAUDE.md)).
@@ -19,13 +20,13 @@ The Flame side of Starling: draws the pet in its room and, later, runs each mini
 - The scale counts physical pixels, so a phone at a fractional pixel ratio (e.g. 2.625) still gets an even grid.
 - Sprites draw with no smoothing (`FilterQuality.none`, `Paint`'s default). Flame's parallax defaults to `low`, so a parallax needs `none` passed in.
 - Every Android device (tablets and foldables too) and iPhones are locked to portrait; newer Android versions ignore the lock on large screens. iPad keeps every orientation, which multitasking requires, and letterboxes.
-- Every stage after the egg draws the pet's genome in the same placeholder adult form, a Sage, until the stages get their own sprites ([#42](https://github.com/abianche/starling/issues/42)).
 - Every scene is a route of one `RouterComponent`: the room is the initial route, and each minigame will be its own route.
 - The game owns only what is on screen (positions, animation, physics, a minigame's running score). Pet state lives in providers in `lib/state/` (see [ARCHITECTURE.md](../../docs/ARCHITECTURE.md) › State).
 - Widget tests that load the game wrap it in a `ProviderScope` and a `RiverpodAwareGameWidget` (a plain `GameWidget` crashes the Riverpod mixin), find it by that exact type, run it in `tester.runAsync` and use `pump`, not `pumpAndSettle`, because the game loop never settles. Pump once more after `game.ready()` so the game widget rebuilds and registers the components' listeners, and pump past Flame's tap recogniser countdown (about 40 ms) after a tap. With `flame_test`, give `FlameTester` a `createGameWidget` that returns the `RiverpodAwareGameWidget` and a `pumpWidget` that wraps it in the scope (see `test/game/room/pet_component_test.dart`).
 
 ## Why
 
+- The evolution flicker stays under three flashes a second, for players sensitive to them.
 - Components use `ref.listen`, not `ref.watch`: a watch rebuilds the whole `GameWidget` on each change.
 - Flame's own fixed-resolution viewport scales by fractions, which makes some game pixels wider than others. See the [decisions log](../../docs/DECISIONS.md) for the resolution and orientation.
 

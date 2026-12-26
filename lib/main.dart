@@ -20,6 +20,7 @@ import 'ui/away_note_overlay.dart';
 import 'ui/care_buttons_overlay.dart';
 import 'ui/debug_panel_overlay.dart';
 import 'ui/egg_hint_overlay.dart';
+import 'ui/evolution_overlay.dart';
 import 'ui/naming_overlay.dart';
 import 'ui/need_bars_overlay.dart';
 import 'ui/reminder_offer_overlay.dart';
@@ -119,6 +120,7 @@ class _GameState extends ConsumerState<_Game> {
           Overlays.debugPanel: (context, game) => const DebugPanelOverlay(),
         Overlays.reminderOffer: (context, game) => const ReminderOfferOverlay(),
         Overlays.awayNote: (context, game) => const AwayNoteOverlay(),
+        Overlays.evolution: (context, game) => const EvolutionOverlay(),
         Overlays.naming: (context, game) => const NamingOverlay(),
       },
       initialActiveOverlays: [
@@ -129,6 +131,7 @@ class _GameState extends ConsumerState<_Game> {
         Overlays.reminderOffer,
         // Last, so they show over the debug panel after a jump.
         Overlays.awayNote,
+        Overlays.evolution,
         Overlays.naming,
       ],
     );

@@ -47,6 +47,17 @@ double _eyeContrast(Grid grid, String line) {
   return contrasts[contrasts.length ~/ 2];
 }
 
+/// The row across the middle of [form]'s eyes.
+int _eyeRow(CreatureForm form) => switch (form) {
+  CreatureForm.hatchling => 41,
+  CreatureForm.fledgling => 36,
+  CreatureForm.swift ||
+  CreatureForm.clever ||
+  CreatureForm.sturdy ||
+  CreatureForm.gentle => 32,
+  _ => 29,
+};
+
 void main() {
   test('each variant of each gene changes the drawing, in every look', () {
     final variants = <String, List<Genome>>{
@@ -190,17 +201,20 @@ void main() {
             // Outside the open eyes, which are where closing them changes
             // something, only the brows set a sad creature apart up here.
             var clear = 0;
-            for (var y = 12; y <= 28; y++) {
+            for (var y = 12; y < _eyeRow(form); y++) {
               for (var x = 0; x < 64; x++) {
                 final (under, over) = (idle[y][x], sad[y][x]);
                 if (under == over || under != asleep[y][x]) continue;
-                if (contrast(under!, over!) >= 3) clear++;
+                // A dark brow at the edge of the head joins the outline.
+                if (under == null || over == null) continue;
+                if (contrast(under, over) >= 3) clear++;
               }
             }
-            // Of 28 brow pixels: markings a brow crosses can hide some.
+            // Of 28 brow pixels, or 20 on a Hatchling's smaller face: markings a
+            // brow crosses can hide some, more easily on a young face.
             expect(
               clear,
-              greaterThanOrEqualTo(12),
+              greaterThanOrEqualTo(_eyeRow(form) > 29 ? 10 : 12),
               reason: '$genome, ${form.name}',
             );
           }
@@ -245,7 +259,7 @@ void main() {
   });
 
   test('the same creature keeps its exact pixels in every look', () {
-    // A different genome for each form.
+    // A different genome for each form, by its position here.
     const fingerprints = {
       CreatureForm.darter: [
         '2b1b9219',
@@ -310,16 +324,59 @@ void main() {
         '718e4133',
         '8fb9a04b',
       ],
+      CreatureForm.hatchling: [
+        'f9e4d3ac',
+        '2a5918f0',
+        '0b5d66ec',
+        '829fde05',
+        '5d554672',
+      ],
+      CreatureForm.fledgling: [
+        '9e84bbb1',
+        '2e63ac06',
+        '2f24f65d',
+        '43aacb55',
+        '519e5acd',
+      ],
+      CreatureForm.swift: [
+        '5d2a2b5d',
+        'f3c3b749',
+        'a07c989f',
+        '2a42b981',
+        '970081dd',
+      ],
+      CreatureForm.clever: [
+        'ac73c47f',
+        '728cf71c',
+        '0a1d8a24',
+        '98ec0ef7',
+        '294990c8',
+      ],
+      CreatureForm.sturdy: [
+        'b556b31b',
+        '4cd14d11',
+        '4d6938fb',
+        'ce86c341',
+        '60b03753',
+      ],
+      CreatureForm.gentle: [
+        '52111c5e',
+        'e997bff3',
+        'b1625edd',
+        '0eee9574',
+        '66fe82c8',
+      ],
     };
     expect(
       {
-        for (final form in CreatureForm.values)
+        for (final (seed, form) in fingerprints.keys.indexed)
           form: [
             for (final look in _looks)
-              _drawn(Genome.fromSeed(form.index), form, look),
+              _drawn(Genome.fromSeed(seed), form, look),
           ],
       },
       fingerprints,
     );
+    expect(fingerprints.keys.toSet(), CreatureForm.values.toSet());
   });
 }

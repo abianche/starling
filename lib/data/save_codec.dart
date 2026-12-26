@@ -77,6 +77,7 @@ abstract final class SaveCodec {
     'juvenileCareQuality': pet.juvenileCareQuality,
     'line': pet.line?.name,
     'form': pet.form?.name,
+    'seenStage': pet.seenStage.name,
     'sickness': {
       'zeroMinutes': {
         for (final MapEntry(:key, :value) in pet.sickness.zeroMinutes.entries)
@@ -141,6 +142,7 @@ abstract final class SaveCodec {
         final form? => AdultForm.values.byName(form as String),
         null => null,
       },
+      seenStage: LifeStage.values.byName(json['seenStage'] as String),
       sickness: SicknessProgress(
         zeroMinutes: {
           for (final MapEntry(:key, :value) in _map(

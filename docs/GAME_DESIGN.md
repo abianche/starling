@@ -72,6 +72,8 @@ Evolution tree: play picks the line, care picks the outcome.
 
 A well-cared-for adult needs 60% care quality or more as a Juvenile; below that it grows up scruffy, still lovable but with a messier look.
 
+**The moment.** When the creature grows into a new stage it flickers into its new form with a golden halo, then a panel names the stage, line or form. If it grew while the player was away, the moment plays on their return, before the away note; several stages missed give one moment, straight to the current form. Hatching has no such moment: naming the creature marks it. The words are the same for every form, scruffy ones included.
+
 **Generations.** The Elder's egg starts with +10 in the parent's highest growth stat, and inherits its genome and its name. A Hall of Fame keeps every adult you raised, so filling all nine slots is the long-term goal.
 
 ## Procedural pets
@@ -82,7 +84,7 @@ Every pet is one of a kind. Its look comes from a **genome**: one gene each for 
 - **Variants.** 6 bodies, 8 eyes, 6 wings, 6 tails, 8 markings and 24 palettes, all equally likely: 331,776 looks. The lists can change freely until the first public release; after it, a change gives existing seeds other pets.
 - **For life.** The genome never changes, from egg to Elder. The egg already shows its palette.
 - **Only looks.** Genes never change needs, growth stats, care or evolution, so no pet is born better than another.
-- **Genome and evolution.** The genome makes the individual; play and care still pick its stage and form. Each adult form keeps its own proportions, head feathers and scruffiness, so all nine can be told apart on any genome. Forms with the same proportions also have a mark of their own: Sage long pale brows, Lumen a golden star, Aurora golden feather tips, Muddle tousled head feathers and Mope drooping ones.
+- **Genome and evolution.** The genome makes the individual; play and care still pick its stage and form. Each adult form keeps its own proportions, head feathers and scruffiness, so all nine can be told apart on any genome. The young are smaller, with bigger faces and shorter wings, and each Juvenile line hints at its adults: Swift is slim with swept-back head feathers, Clever has short pale brows, Sturdy is broad with one feather and Gentle has a curled one. Forms with the same proportions also have a mark of their own: Sage long pale brows, Lumen a golden star, Aurora golden feather tips, Muddle tousled head feathers and Mope drooping ones.
 
 **Crossing.** Two genomes make a new one. Each gene comes whole from one parent or the other, with equal chance, and has a 5% chance of a mutation: a new random variant instead. Name, stats and coins aren't crossed. In the game, a friend's pet becomes the second parent of the next egg; the player still raises one creature at a time. The details are an [open question](#open-questions), and until sharing exists crossing is only in the pet lab.
 

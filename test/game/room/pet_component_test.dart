@@ -14,6 +14,7 @@ import 'package:starling/game/room/pet_look.dart';
 import 'package:starling/game/room/pet_sprites.dart';
 import 'package:starling/game/starling_game.dart';
 import 'package:starling/state/clock.dart';
+import 'package:starling/state/evolution_moment.dart';
 import 'package:starling/state/pet.dart';
 
 import '../../data/fake_save_repository.dart';
@@ -124,16 +125,30 @@ void main() {
       await tester.pump();
     }
 
-    /// Checks that [pet] shows exactly the drawing of [genome] with [look].
+    /// Gives sprites real time to be drawn: each look takes a turn of it to
+    /// become an image.
+    Future<void> letDraw(WidgetTester tester, {int forms = 2}) async {
+      for (var i = 0; i < forms * PetLook.values.length; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 5)),
+        );
+        await tester.pump(Duration.zero);
+      }
+    }
+
+    /// Checks that [pet] shows exactly the drawing of [genome] as [form] with
+    /// [look].
     Future<void> expectDrawn(
       WidgetTester tester,
       PetComponent pet,
       Genome genome,
-      PetLook look,
-    ) async {
+      PetLook look, {
+      CreatureForm form = CreatureForm.fledgling,
+      bool glow = false,
+    }) async {
       final (shown, drawn) = (await tester.runAsync(() async {
         final image = await gridImage(
-          drawPet(genome, CreatureForm.sage, look),
+          drawPet(genome, form, look, glow: glow),
         );
         return (
           await pet.sprite!.image.toByteData(),
@@ -143,7 +158,7 @@ void main() {
       expect(
         shown!.buffer.asUint8List(),
         drawn!.buffer.asUint8List(),
-        reason: '$genome, ${look.name}',
+        reason: '$genome, ${form.name}, ${look.name}',
       );
     }
 
@@ -158,13 +173,7 @@ void main() {
         await show(tester, PetState.newEgg(laid, seed: 2));
         final egg = PetState.newEgg(laid, seed: 3);
         await show(tester, egg);
-        // Each look takes a turn of real time to become an image.
-        for (var i = 0; i < 2 * PetLook.values.length; i++) {
-          await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 5)),
-          );
-          await tester.pump();
-        }
+        await letDraw(tester);
 
         expect(egg.genome.palette, isNot(awake.genome.palette));
         await expectDrawn(tester, pet, egg.genome, PetLook.egg);
@@ -201,6 +210,131 @@ void main() {
           expect(pet.current, look);
           await expectDrawn(tester, pet, state.genome, look);
         }
+      },
+    );
+
+    final swift = awake.copyWith(stage: LifeStage.juvenile, line: Line.swift);
+
+    room.testGameWidget(
+      'the sprite changes when the stage changes, after one animation',
+      verify: (game, tester) async {
+        final pet = await petIn(game, tester);
+        EvolutionPhase? phase() => container.read(evolutionMomentProvider);
+        await expectDrawn(tester, pet, awake.genome, PetLook.idle);
+
+        await show(tester, swift);
+        expect(phase(), EvolutionPhase.growing);
+        await letDraw(tester, forms: 4);
+        await expectDrawn(
+          tester,
+          pet,
+          awake.genome,
+          PetLook.idle,
+          glow: true,
+        );
+
+        // Every sprite the animation shows, in order.
+        final shown = [pet.sprite!];
+        for (var i = 0; i < 100 && phase() == EvolutionPhase.growing; i++) {
+          game.update(0.05);
+          if (pet.sprite != shown.last) shown.add(pet.sprite!);
+        }
+        expect(shown, hasLength(7));
+        expect(phase(), EvolutionPhase.announced);
+        await letDraw(tester);
+        await expectDrawn(
+          tester,
+          pet,
+          awake.genome,
+          PetLook.idle,
+          form: CreatureForm.swift,
+        );
+
+        container
+            .read(evolutionMomentProvider.notifier)
+            .dismiss(LifeStage.juvenile);
+        await tester.pump();
+        final still = pet.sprite;
+        for (var i = 0; i < 100; i++) {
+          game.update(0.05);
+          expect(pet.sprite, same(still));
+        }
+        expect(phase(), isNull);
+      },
+    );
+
+    room.testGameWidget(
+      'a tap while the pet grows does nothing',
+      verify: (game, tester) async {
+        await petIn(game, tester);
+        await show(tester, swift);
+
+        await tester.tapAt(Offset(screen.width / 2, screen.height / 2));
+        await tester.pump(const Duration(milliseconds: 100));
+
+        expect(container.read(petProvider).mood, 50);
+      },
+    );
+
+    for (final phase in EvolutionPhase.values) {
+      room.testGameWidget(
+        'growing again while ${phase.name} plays a new animation, into the '
+        'newest form',
+        verify: (game, tester) async {
+          final pet = await petIn(game, tester);
+          await show(tester, swift);
+          await letDraw(tester, forms: 4);
+          game.update(phase == EvolutionPhase.growing ? 1 : 5);
+          expect(container.read(evolutionMomentProvider), phase);
+
+          await show(
+            tester,
+            swift.copyWith(stage: LifeStage.adult, form: AdultForm.darter),
+          );
+          await letDraw(tester, forms: 6);
+          expect(
+            container.read(evolutionMomentProvider),
+            EvolutionPhase.growing,
+          );
+          await expectDrawn(
+            tester,
+            pet,
+            awake.genome,
+            PetLook.idle,
+            glow: true,
+          );
+
+          game.update(5);
+          await letDraw(tester);
+          expect(
+            container.read(evolutionMomentProvider),
+            EvolutionPhase.announced,
+          );
+          await expectDrawn(
+            tester,
+            pet,
+            awake.genome,
+            PetLook.idle,
+            form: CreatureForm.darter,
+          );
+        },
+      );
+    }
+
+    room.testGameWidget(
+      'a new egg ends the animation',
+      verify: (game, tester) async {
+        final pet = await petIn(game, tester);
+        await show(tester, swift);
+        await letDraw(tester, forms: 4);
+
+        final egg = PetState.newEgg(DateTime(2026, 12, 20, 12), seed: 3);
+        await show(tester, egg);
+        await letDraw(tester);
+        game.update(5);
+
+        expect(container.read(evolutionMomentProvider), isNull);
+        await expectDrawn(tester, pet, egg.genome, PetLook.egg);
       },
     );
 
