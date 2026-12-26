@@ -38,6 +38,7 @@ The pure Dart rules of the pet, with no Flutter or Flame. It holds the pet's sta
 - A napping or sleeping pet refuses every care action but medicine (`CareRejection.asleep`); the player can wake a nap first. Medicine is refused for a well pet (`notSick`) and once given for this sickness (`medicineGiven`).
 - While sick, no growth stat changes: Bond rewards and cuddles give nothing, and cuddles don't count towards the daily cap. Sleep before medicine doesn't count towards the cure, and a sick pet never gets worse.
 - A need answered once stays unmarked until it climbs back to 30 and drops again, so one drop pays once. A need back at 30 or above, even through sleep, loses its mark without paying. Time passing never gives Bond.
+- The daily limits (cuddle Bond, minigame plays) count on the later of `now`'s local day and the day they last counted (`countingDay`), so a local day that goes back, as when travelling west, doesn't start them over.
 - Coins are a whole number of 0 or more with no upper limit; a negative balance is clamped to 0 when a state is built. A negative earn or spend amount is a bug and throws.
 - A napping or sleeping pet plays minigames for now, and stays asleep. A refusal only stops a play from starting: a pet that got sick or tired during it still gets the coins and Mood. While sick it doesn't grow and the play doesn't count towards the day's.
 - Play raises Mood, so it can answer a low Mood for Bond like care does. A score outside 0 to 1, or a play finished before Fledgling, is a bug and throws.
@@ -63,7 +64,7 @@ The pure Dart rules of the pet, with no Flutter or Flame. It holds the pet's sta
 - The minute that reaches a stage boundary counts for the old stage, because it was lived in it.
 - Sickness counts minutes in the state rather than marking a start time, like care quality, so a catch-up makes the pet sick at the exact minute and split advances agree with one long one.
 - The cure adds up sleep across naps because a nap ends at full Energy: a sick pet with high Energy couldn't sleep 60 minutes in one go before night.
-- The day of the minigame plays is kept as a calendar date at midnight UTC, so it compares equal after a save and load and in any time zone.
+- The days of the cuddle Bond and the minigame plays are kept as calendar dates at midnight UTC, so they compare equal after a save and load and in any time zone.
 - Steps count minute boundaries rather than whole elapsed minutes, so a caller advancing every few seconds still sees the pet decay.
 - `SeededRandom` (SplitMix64) replaces `dart:math`'s `Random`, whose sequence for a seed can change between Dart releases.
 

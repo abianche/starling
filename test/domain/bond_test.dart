@@ -66,6 +66,18 @@ void main() {
       expect(_care(pet, CareAction.cuddle, _at(0, 0, 20)).bond, 16);
     });
 
+    test('a local day that goes back keeps the count', () {
+      var pet = _pet();
+      for (var i = 0; i < 5; i++) {
+        pet = _care(pet, CareAction.cuddle, _at(0, i, 20));
+      }
+
+      pet = _care(pet, CareAction.cuddle, _at(20));
+      expect(pet.bond, 15);
+      expect(_care(pet, CareAction.cuddle, _at(9, 0, 20)).bond, 15);
+      expect(_care(pet, CareAction.cuddle, _at(0, 0, 21)).bond, 16);
+    });
+
     test('a capped cuddle still raises Mood', () {
       var pet = _pet(mood: 10);
       for (var i = 0; i < 6; i++) {
