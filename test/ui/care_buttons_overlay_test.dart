@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:starling/domain/pet_state.dart';
 import 'package:starling/l10n/app_localizations.dart';
 import 'package:starling/state/clock.dart';
+import 'package:starling/state/evolution_moment.dart';
+import 'package:starling/state/minigame_session.dart';
 import 'package:starling/state/pet.dart';
 import 'package:starling/ui/care_buttons_overlay.dart';
 import 'package:starling/ui/pixel/pixel_canvas.dart';
@@ -193,6 +195,32 @@ void main() {
     expect(enabled(tester, 'Meal'), isFalse);
   });
 
+  testWidgets('Play opens the minigame menu, asleep too', (tester) async {
+    final container = await pumpOverlay(
+      tester,
+      pet: raisedPet.copyWith(rest: Rest.napping),
+    );
+
+    await tester.tap(find.text('Play'));
+    await tester.pump();
+
+    expect(container.read(minigameSessionProvider), isA<MinigameMenu>());
+  });
+
+  testWidgets('Play waits for the evolution moment to end', (tester) async {
+    final container = await pumpOverlay(
+      tester,
+      pet: raisedPet.copyWith(seenStage: LifeStage.hatchling),
+    );
+    expect(enabled(tester, 'Play'), isFalse);
+
+    container
+        .read(evolutionMomentProvider.notifier)
+        .dismiss(LifeStage.fledgling);
+    await tester.pump();
+    expect(enabled(tester, 'Play'), isTrue);
+  });
+
   testWidgets('shows the coin balance', (tester) async {
     await pumpOverlay(tester);
 
@@ -239,6 +267,7 @@ void main() {
       'Spuntino',
       'Bagno',
       'Sveglia',
+      'Gioca',
       'Medicina · 15 monete',
     ];
     final game = tester.getRect(
@@ -279,7 +308,7 @@ void main() {
   ) async {
     await pumpOverlay(tester);
 
-    expect(find.byType(PixelButton), findsNWidgets(4));
+    expect(find.byType(PixelButton), findsNWidgets(5));
     expect(styleOf(tester, find.text('Meal')).fontFamily, PixelText.fontFamily);
     expect(styleOf(tester, find.text('30')).fontFamily, PixelText.fontFamily);
     expect(

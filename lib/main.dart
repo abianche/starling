@@ -13,6 +13,7 @@ import 'l10n/app_localizations.dart';
 import 'services/local_notifications.dart';
 import 'state/away_note.dart';
 import 'state/flavor.dart';
+import 'state/minigame_session.dart';
 import 'state/pet.dart';
 import 'state/reminders.dart';
 import 'state/save.dart';
@@ -21,6 +22,7 @@ import 'ui/care_buttons_overlay.dart';
 import 'ui/debug_panel_overlay.dart';
 import 'ui/egg_hint_overlay.dart';
 import 'ui/evolution_overlay.dart';
+import 'ui/minigame_overlay.dart';
 import 'ui/naming_overlay.dart';
 import 'ui/need_bars_overlay.dart';
 import 'ui/reminder_offer_overlay.dart';
@@ -71,9 +73,9 @@ class MainApp extends ConsumerWidget {
   }
 }
 
-/// The Flame game with its overlays. Stops the pet's ticks while the app is
-/// hidden, saves it when the app goes to the background and catches it up when
-/// the app is shown again.
+/// The Flame game with its overlays. Stops the pet's ticks and pauses a running
+/// minigame when the app is hidden, saves the pet when the app goes to the
+/// background and catches it up when the app is shown again.
 class _Game extends ConsumerStatefulWidget {
   const _Game();
 
@@ -92,7 +94,10 @@ class _GameState extends ConsumerState<_Game> {
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(
-      onHide: () => ref.read(petProvider.notifier).pause(),
+      onHide: () {
+        ref.read(petProvider.notifier).pause();
+        ref.read(minigameSessionProvider.notifier).pause();
+      },
       // Always comes before `resumed`; also covers a window shown again
       // without focus.
       onShow: () => ref.read(awayNoteProvider.notifier).resume(),
@@ -109,31 +114,36 @@ class _GameState extends ConsumerState<_Game> {
   @override
   Widget build(BuildContext context) {
     final debugTools = ref.watch(debugToolsEnabledProvider);
-    return RiverpodAwareGameWidget<StarlingGame>(
-      key: _gameWidgetKey,
-      game: _game,
-      overlayBuilderMap: {
-        Overlays.needBars: (context, game) => const NeedBarsOverlay(),
-        Overlays.careButtons: (context, game) => const CareButtonsOverlay(),
-        Overlays.eggHint: (context, game) => const EggHintOverlay(),
-        if (debugTools)
-          Overlays.debugPanel: (context, game) => const DebugPanelOverlay(),
-        Overlays.reminderOffer: (context, game) => const ReminderOfferOverlay(),
-        Overlays.awayNote: (context, game) => const AwayNoteOverlay(),
-        Overlays.evolution: (context, game) => const EvolutionOverlay(),
-        Overlays.naming: (context, game) => const NamingOverlay(),
-      },
-      initialActiveOverlays: [
-        Overlays.needBars,
-        Overlays.careButtons,
-        Overlays.eggHint,
-        if (debugTools) Overlays.debugPanel,
-        Overlays.reminderOffer,
-        // Last, so they show over the debug panel after a jump.
-        Overlays.awayNote,
-        Overlays.evolution,
-        Overlays.naming,
-      ],
+    return MinigameBackScope(
+      child: RiverpodAwareGameWidget<StarlingGame>(
+        key: _gameWidgetKey,
+        game: _game,
+        overlayBuilderMap: {
+          Overlays.needBars: (context, game) => const NeedBarsOverlay(),
+          Overlays.careButtons: (context, game) => const CareButtonsOverlay(),
+          Overlays.eggHint: (context, game) => const EggHintOverlay(),
+          if (debugTools)
+            Overlays.debugPanel: (context, game) => const DebugPanelOverlay(),
+          Overlays.minigame: (context, game) => const MinigameOverlay(),
+          Overlays.reminderOffer: (context, game) =>
+              const ReminderOfferOverlay(),
+          Overlays.awayNote: (context, game) => const AwayNoteOverlay(),
+          Overlays.evolution: (context, game) => const EvolutionOverlay(),
+          Overlays.naming: (context, game) => const NamingOverlay(),
+        },
+        initialActiveOverlays: [
+          Overlays.needBars,
+          Overlays.careButtons,
+          Overlays.eggHint,
+          if (debugTools) Overlays.debugPanel,
+          Overlays.minigame,
+          Overlays.reminderOffer,
+          // Last, so they show over the debug panel after a jump.
+          Overlays.awayNote,
+          Overlays.evolution,
+          Overlays.naming,
+        ],
+      ),
     );
   }
 }

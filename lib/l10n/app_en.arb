@@ -528,5 +528,136 @@
   "lineGentle": "Gentle",
   "@lineGentle": {
     "description": "Name of a Juvenile line, from Bond."
+  },
+  "minigamePlay": "Play",
+  "@minigamePlay": {
+    "description": "Button in the room that opens the menu of minigames."
+  },
+  "minigameMenuTitle": "What shall we play?",
+  "@minigameMenuTitle": {
+    "description": "Title of the menu of minigames."
+  },
+  "minigameCatch": "Catch",
+  "@minigameCatch": {
+    "description": "Name of the minigame where the player catches falling fruit."
+  },
+  "minigameMemorySong": "Memory Song",
+  "@minigameMemorySong": {
+    "description": "Name of the minigame where the player repeats a sequence of notes."
+  },
+  "minigameTugOfWar": "Tug of War",
+  "@minigameTugOfWar": {
+    "description": "Name of the tug of war minigame."
+  },
+  "minigameLocked": "From {stage}",
+  "@minigameLocked": {
+    "description": "Minigame menu: under a locked minigame, the life stage it unlocks at.",
+    "placeholders": {
+      "stage": {
+        "type": "String",
+        "example": "Fledgling"
+      }
+    }
+  },
+  "minigameComingSoon": "Coming soon",
+  "@minigameComingSoon": {
+    "description": "Minigame menu: under a minigame that isn't in the game yet."
+  },
+  "minigameMenuClose": "Close",
+  "@minigameMenuClose": {
+    "description": "Button that closes the menu of minigames."
+  },
+  "minigameRefusalSick": "{name} is feeling poorly. Rest comes first.",
+  "@minigameRefusalSick": {
+    "description": "Shown when a sick pet won't play. Gentle, never blames the player. In Italian, avoid words that agree with the pet's gender.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Pip"
+      }
+    }
+  },
+  "minigameRefusalEnergy": "{name} is a bit tired. Some rest first?",
+  "@minigameRefusalEnergy": {
+    "description": "Shown when a pet with low Energy won't play. Gentle, never blames the player. In Italian, avoid words that agree with the pet's gender.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Pip"
+      }
+    }
+  },
+  "minigameRefusalMood": "{name} isn't in the mood. A cuddle first?",
+  "@minigameRefusalMood": {
+    "description": "Shown when a pet with low Mood won't play. Gentle, never blames the player. In Italian, avoid words that agree with the pet's gender.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Pip"
+      }
+    }
+  },
+  "minigameLeave": "Leave",
+  "@minigameLeave": {
+    "description": "Button that leaves a running minigame and goes back to the room."
+  },
+  "minigamePaused": "Paused",
+  "@minigamePaused": {
+    "description": "Title of the panel over a paused minigame."
+  },
+  "minigameResume": "Resume",
+  "@minigameResume": {
+    "description": "Button that goes on with a paused minigame."
+  },
+  "minigameResultsTitle": "Well played!",
+  "@minigameResultsTitle": {
+    "description": "Title of the panel shown after a minigame, whatever the score."
+  },
+  "minigameScore": "Score {percent}%",
+  "@minigameScore": {
+    "description": "Minigame results: the score out of 100.",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "minigameGrowth": "{stat} +{points}",
+  "@minigameGrowth": {
+    "description": "Minigame results: how much a growth stat went up.",
+    "placeholders": {
+      "stat": {
+        "type": "String",
+        "example": "Agility"
+      },
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "minigameCoins": "{coins, plural, =1{+1 coin} other{+{coins} coins}}",
+  "@minigameCoins": {
+    "description": "Minigame results: the coins earned.",
+    "placeholders": {
+      "coins": {
+        "type": "int"
+      }
+    }
+  },
+  "minigameResultsDismiss": "OK",
+  "@minigameResultsDismiss": {
+    "description": "Button that closes the minigame results."
+  },
+  "statAgility": "Agility",
+  "@statAgility": {
+    "description": "Name of the growth stat raised by Catch."
+  },
+  "statSmarts": "Smarts",
+  "@statSmarts": {
+    "description": "Name of the growth stat raised by Memory Song."
+  },
+  "statStrength": "Strength",
+  "@statStrength": {
+    "description": "Name of the growth stat raised by Tug of War."
   }
 }

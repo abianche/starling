@@ -6,6 +6,7 @@ import '../data/save.dart';
 import '../domain/care.dart';
 import '../domain/catch_up.dart';
 import '../domain/growth.dart';
+import '../domain/minigame.dart';
 import '../domain/pet_name.dart';
 import '../domain/pet_state.dart';
 import '../domain/sleep.dart';
@@ -128,6 +129,23 @@ class Pet extends Notifier<PetState> {
     tick();
     state = Sleep.wake(state);
     _saveInBackground();
+  }
+
+  /// Why the pet won't start a minigame at the clock's time, or null if it will
+  /// ([Minigames.refusal]).
+  MinigameRefusal? refuseMinigame() {
+    tick();
+    return Minigames.refusal(state);
+  }
+
+  /// Rewards the pet for a play of [game] that has just ended with [score]
+  /// ([Minigames.finish]).
+  MinigameReward finishMinigame(Minigame game, double score) {
+    tick();
+    final reward = Minigames.finish(state, game, score, _simulatedTo);
+    state = reward.pet;
+    _saveInBackground();
+    return reward;
   }
 
   /// Changes the pet directly, for the debug tools: [change] gets the pet and

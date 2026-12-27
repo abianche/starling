@@ -4,19 +4,24 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../domain/pet_state.dart';
 import '../domain/simulator.dart';
 import '../l10n/app_localizations.dart';
+import '../state/minigame_session.dart';
 import '../state/pet.dart';
 import 'pixel/pixel_canvas.dart';
 import 'pixel/pixel_theme.dart';
 import 'pixel/pixel_widgets.dart';
 
 /// Shows the pet's four needs as bars on a panel at the top of the game.
-/// Hidden while it's an egg, which has no needs yet.
+/// Hidden while it's an egg, which has no needs yet, and during a
+/// minigame.
 class NeedBarsOverlay extends ConsumerWidget {
   const NeedBarsOverlay({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (ref.watch(petProvider.select((pet) => pet.isEgg))) {
+    final playing = ref.watch(
+      minigameSessionProvider.select((session) => session is MinigamePlaying),
+    );
+    if (playing || ref.watch(petProvider.select((pet) => pet.isEgg))) {
       return const SizedBox.shrink();
     }
     return PixelCanvas(

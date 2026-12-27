@@ -6,8 +6,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/widgets.dart';
 import 'package:starling/data/save.dart';
 import 'package:starling/domain/pet_state.dart';
+import 'package:starling/game/minigames/minigame_component.dart';
 import 'package:starling/game/room/pet_component.dart';
 import 'package:starling/game/room/pet_look.dart';
+import 'package:starling/game/scene_router.dart';
 import 'package:starling/game/starling_game.dart';
 import 'package:starling/main.dart';
 import 'package:starling/state/clock.dart';
@@ -17,6 +19,7 @@ import 'package:starling/ui/care_buttons_overlay.dart';
 import 'package:starling/ui/need_bars_overlay.dart';
 import 'package:starling/ui/unreadable_save_screen.dart';
 
+import 'game/minigames/fake_minigame.dart';
 import 'services/fake_notifications.dart';
 import 'state/fake_clock.dart';
 import 'domain/raised_pet.dart';
@@ -50,6 +53,9 @@ void main() {
               loaded: loaded ?? loadedPet(raisedPet, fake.now),
             ),
             ...reminderOverrides(notifications),
+            minigamesProvider.overrideWithValue({
+              Minigame.catchFruit: FakeMinigame.new,
+            }),
           ],
           child: const MainApp(),
         ),
@@ -305,6 +311,189 @@ void main() {
       );
 
       expect(find.text('Welcome back!'), findsOneWidget);
+    });
+  });
+
+  group('minigames', () {
+    final screen = find.byType(RiverpodAwareGameWidget<StarlingGame>);
+
+    /// Taps [label] and gives the game two frames to switch scene.
+    Future<void> tap(WidgetTester tester, String label) async {
+      await tester.tap(find.text(label));
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+
+    Future<StarlingGame> startCatch(
+      WidgetTester tester, {
+      PetState? pet,
+    }) async {
+      final game = await pumpApp(
+        tester,
+        loaded: loadedPet(pet ?? raisedPet, fake.now),
+      );
+      await tap(tester, 'Play');
+      await tap(tester, 'Catch');
+      return game;
+    }
+
+    FakeMinigame minigameOf(StarlingGame game) =>
+        game.descendants().whereType<FakeMinigame>().single;
+
+    void send(WidgetTester tester, List<AppLifecycleState> states) =>
+        states.forEach(tester.binding.handleAppLifecycleStateChanged);
+
+    const hide = [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+    ];
+    const show = [
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ];
+
+    testWidgets('run on their own route, without the room around them', (
+      tester,
+    ) async {
+      final game = await startCatch(tester);
+
+      expect(
+        game.router.currentRoute.name,
+        Routes.minigame(Minigame.catchFruit),
+      );
+      expect(minigameOf(game).played, greaterThan(0));
+      for (final label in ['Meal', 'Fullness', 'Debug', 'Catch']) {
+        expect(find.text(label), findsNothing, reason: label);
+      }
+      expect(find.text('Leave'), findsOneWidget);
+    });
+
+    testWidgets('finishing twice reports one result and returns to the room', (
+      tester,
+    ) async {
+      final game = await startCatch(tester);
+
+      minigameOf(game)
+        ..finish(1)
+        ..finish(1);
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.pump(const Duration(milliseconds: 50));
+
+      final pet = game.ref.read(petProvider);
+      expect((pet.agility, pet.coins, pet.energy), (6, 50, 90));
+      expect(repository.saves.last.pet, pet);
+      expect(game.router.currentRoute.name, Routes.room);
+      expect(game.descendants().whereType<FakeMinigame>(), isEmpty);
+      expect(find.text('Score 100%'), findsOneWidget);
+
+      await tap(tester, 'OK');
+      expect(find.text('Score 100%'), findsNothing);
+      expect(find.text('Meal'), findsOneWidget);
+    });
+
+    testWidgets('a tired pet refuses and the game does not start', (
+      tester,
+    ) async {
+      final game = await startCatch(
+        tester,
+        pet: raisedPet.copyWith(energy: 19),
+      );
+
+      expect(
+        find.text('Pip is a bit tired. Some rest first?'),
+        findsOneWidget,
+      );
+      expect(game.router.currentRoute.name, Routes.room);
+      expect(game.descendants().whereType<FakeMinigame>(), isEmpty);
+    });
+
+    testWidgets('leaving gives nothing, and the next run starts anew', (
+      tester,
+    ) async {
+      final game = await startCatch(tester);
+      final first = minigameOf(game);
+
+      await tap(tester, 'Leave');
+      expect(game.router.currentRoute.name, Routes.room);
+      expect(game.ref.read(petProvider), raisedPet);
+
+      await tap(tester, 'Play');
+      await tap(tester, 'Catch');
+      expect(minigameOf(game), isNot(same(first)));
+    });
+
+    testWidgets('a score that comes after leaving is ignored', (tester) async {
+      final game = await startCatch(tester);
+      final minigame = minigameOf(game);
+      await tap(tester, 'Leave');
+      expect(minigame.isMounted, isFalse);
+
+      minigame.finish(1);
+      await tester.pump();
+
+      expect(game.ref.read(petProvider), raisedPet);
+      expect(find.text('Score 100%'), findsNothing);
+    });
+
+    testWidgets('pause in the background until the player resumes', (
+      tester,
+    ) async {
+      final game = await startCatch(tester);
+      final minigame = minigameOf(game);
+
+      send(tester, hide);
+      final played = minigame.played;
+      send(tester, show);
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.text('Paused'), findsOneWidget);
+      expect(minigame.played, played);
+
+      await tap(tester, 'Resume');
+      expect(find.text('Paused'), findsNothing);
+      expect(minigame.played, greaterThan(played));
+    });
+
+    testWidgets('can be left while paused, and played again', (tester) async {
+      final game = await startCatch(tester);
+      send(tester, [...hide, ...show]);
+      await tester.pump();
+
+      await tap(tester, 'Leave');
+      expect(game.descendants().whereType<FakeMinigame>(), isEmpty);
+
+      await tap(tester, 'Play');
+      await tap(tester, 'Catch');
+      expect(minigameOf(game).played, greaterThan(0));
+    });
+
+    testWidgets('the away note waits until the player is back in the room', (
+      tester,
+    ) async {
+      await startCatch(tester);
+      send(tester, hide);
+      fake.advance(const Duration(hours: 2));
+      send(tester, show);
+      await tester.pump();
+      expect(find.text('Paused'), findsOneWidget);
+      expect(find.text('Welcome back!'), findsNothing);
+
+      await tap(tester, 'Leave');
+      expect(find.text('Welcome back!'), findsOneWidget);
+    });
+
+    testWidgets("Android's back button goes back to the room", (tester) async {
+      final game = await startCatch(tester);
+
+      expect(await tester.binding.handlePopRoute(), isTrue);
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.pump(const Duration(milliseconds: 50));
+
+      expect(game.router.currentRoute.name, Routes.room);
+      expect(screen, findsOneWidget);
+      expect(find.text('Play'), findsOneWidget);
     });
   });
 

@@ -106,6 +106,8 @@ Each minigame lasts 30–90 seconds, uses some Energy, raises Mood and grows one
 
 **Refusals.** A creature low on Energy or Mood refuses to play, so players learn to care for it before playing (thresholds in [Starting values](#starting-values)).
 
+**Playing.** The Play button opens a menu of the minigames. Locked ones say from which stage they open, and ones not made yet say "Coming soon". A refusal is a gentle line in the menu. The player can leave a game midway: it costs and gives nothing, and doesn't count as a play. A game left in the background stays paused until the player resumes it. At the end, back in the room, the results show the score as a percentage, the stat's growth if there was any, and the coins. The evolution moment and the away note wait while the menu, a game or its results are open.
+
 ## Neglect, sickness and fairness
 
 The creature never dies from neglect. Neglect costs care quality and the well-cared-for adult form, never the save. This is a fixed rule, with no permadeath option.
@@ -137,7 +139,7 @@ Exact numbers for the rules above, so the domain can test them. They are tuned i
 - **Reminders:** one notification, when the next need drops below 20; at night it waits for 07:00. A need already below 20 gets none, nor does Energy dropping below 20 at bedtime, because sleep fills it up. The game offers them once, when the player closes the first away note, and doesn't ask again after a no.
 - **Looks:** the creature looks sick while sick, else asleep while it naps or sleeps at night, else happy at Mood 75 or more and sad below 25.
 - **Need bars:** each need shows as a bar with an icon and a label; a bar below 25 is highlighted.
-- **Care buttons:** meal, snack, bath and nap (wake while napping) sit under the coin balance; medicine shows only while sick, with its price or "free". A button is disabled when its action can't happen: care while napping or asleep at night, a nap at night or at full Energy, medicine once given.
+- **Care buttons:** meal, snack, bath and nap (wake while napping) sit under the coin balance; play is always there; medicine shows only while sick, with its price or "free". A button is disabled when its action can't happen: care while napping or asleep at night, a nap at night or at full Energy, medicine once given, play during the evolution moment.
 
 ## Architecture overview
 
