@@ -49,6 +49,45 @@ void main() {
     });
   });
 
+  group('stages to come', () {
+    test('are the ones the pet is too young for, with when they are due', () {
+      expect(
+        Growth.stagesToCome(
+          _pet(LifeStage.fledgling),
+          _day(2, const Duration(hours: 3)),
+        ),
+        [
+          (stage: LifeStage.juvenile, due: _day(4)),
+          (stage: LifeStage.adult, due: _day(11)),
+        ],
+      );
+    });
+
+    test('leave out a stage from the moment it is due', () {
+      List<LifeStage> stagesAt(DateTime now) => [
+        for (final (:stage, due: _) in Growth.stagesToCome(
+          _pet(LifeStage.fledgling),
+          now,
+        ))
+          stage,
+      ];
+
+      expect(stagesAt(_day(4, const Duration(seconds: -1))), [
+        LifeStage.juvenile,
+        LifeStage.adult,
+      ]);
+      expect(stagesAt(_day(4)), [LifeStage.adult]);
+    });
+
+    test('are none for an Adult or an egg', () {
+      expect(Growth.stagesToCome(_pet(LifeStage.adult), _day(11)), isEmpty);
+      expect(
+        Growth.stagesToCome(PetState.newEgg(_hatch, seed: 1), _hatch),
+        isEmpty,
+      );
+    });
+  });
+
   group('growing up', () {
     for (final (days, before, after) in [
       (1, LifeStage.hatchling, LifeStage.fledgling),

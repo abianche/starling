@@ -1,4 +1,5 @@
 import '../art/creature.dart';
+import '../domain/pet_state.dart';
 import '../l10n/app_localizations.dart';
 
 /// The name of [form]: its stage, Juvenile line or adult form.
@@ -18,4 +19,13 @@ String formName(AppLocalizations l10n, CreatureForm form) => switch (form) {
   CreatureForm.muddle => l10n.formMuddle,
   CreatureForm.brute => l10n.formBrute,
   CreatureForm.mope => l10n.formMope,
+};
+
+/// The name of [stage].
+String stageName(AppLocalizations l10n, LifeStage stage) => switch (stage) {
+  LifeStage.egg => l10n.stageEgg,
+  LifeStage.hatchling => l10n.stageHatchling,
+  LifeStage.fledgling => l10n.stageFledgling,
+  LifeStage.juvenile => l10n.stageJuvenile,
+  LifeStage.adult => l10n.stageAdult,
 };

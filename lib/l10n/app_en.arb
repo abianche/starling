@@ -228,6 +228,61 @@
   "@debugClose": {
     "description": "Button that closes the debug panel."
   },
+  "debugAge": "Age: {time}",
+  "@debugAge": {
+    "description": "Debug panel: how long ago the pet hatched. The time is debugDuration.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "debugHatchesIn": "Hatches in {minutes} min",
+  "@debugHatchesIn": {
+    "description": "Debug panel: the time left until the egg hatches.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "debugStageIn": "{stage} in {time}",
+  "@debugStageIn": {
+    "description": "Debug panel: the time left until the pet grows into a stage. The time is debugDuration.",
+    "placeholders": {
+      "stage": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "debugStageDue": "on {due}",
+  "@debugStageDue": {
+    "description": "Debug panel: the local date and time a stage is due, under debugStageIn.",
+    "placeholders": {
+      "due": {
+        "type": "DateTime",
+        "format": "MMMd+Hm"
+      }
+    }
+  },
+  "debugDuration": "{days} d {hours} h {minutes} min",
+  "@debugDuration": {
+    "description": "Debug panel: a length of time, with short units.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "debugJump": "Jump in time",
   "@debugJump": {
     "description": "Debug panel: title of the buttons that move the clock ahead."
@@ -512,6 +567,14 @@
   "stageFledgling": "Fledgling",
   "@stageFledgling": {
     "description": "Name of the third life stage."
+  },
+  "stageJuvenile": "Juvenile",
+  "@stageJuvenile": {
+    "description": "Name of the fourth life stage."
+  },
+  "stageAdult": "Adult",
+  "@stageAdult": {
+    "description": "Name of the fifth life stage."
   },
   "lineSwift": "Swift",
   "@lineSwift": {
