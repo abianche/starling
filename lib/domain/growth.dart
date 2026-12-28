@@ -7,6 +7,13 @@ const Duration fledglingAge = Duration(days: 1);
 const Duration juvenileAge = Duration(days: 4);
 const Duration adultAge = Duration(days: 11);
 
+/// The age each stage after Hatchling starts at, in order.
+const Map<LifeStage, Duration> stageAges = {
+  LifeStage.fledgling: fledglingAge,
+  LifeStage.juvenile: juvenileAge,
+  LifeStage.adult: adultAge,
+};
+
 /// The life stages: warming and hatching the egg, then growing up in real time since the hatch.
 abstract final class Growth {
   /// The egg [pet] warmed by a tap at [now], which makes it hatch
@@ -82,10 +89,25 @@ abstract final class Growth {
     return grown;
   }
 
-  static LifeStage _stageAt(Duration age) => switch (age) {
-    >= adultAge => LifeStage.adult,
-    >= juvenileAge => LifeStage.juvenile,
-    >= fledglingAge => LifeStage.fledgling,
-    _ => LifeStage.hatchling,
-  };
+  /// The stages [pet] is still too young for at [now], in order, and when each
+  /// is due. Empty for an egg, as they count from the hatch.
+  static List<({LifeStage stage, DateTime due})> stagesToCome(
+    PetState pet,
+    DateTime now,
+  ) {
+    final hatchedAt = pet.hatchedAt;
+    if (hatchedAt == null) return const [];
+    return [
+      for (final MapEntry(key: stage, value: age) in stageAges.entries)
+        if (hatchedAt.add(age) case final due when due.isAfter(now))
+          (stage: stage, due: due),
+    ];
+  }
+
+  static LifeStage _stageAt(Duration age) => stageAges.entries
+      .lastWhere(
+        (entry) => age >= entry.value,
+        orElse: () => const MapEntry(LifeStage.hatchling, Duration.zero),
+      )
+      .key;
 }

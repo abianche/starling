@@ -8,6 +8,7 @@ import '../state/clock.dart';
 import '../state/debug_tools.dart';
 import '../state/minigame_session.dart';
 import '../state/pet.dart';
+import 'debug_growth.dart';
 import 'debug_section.dart';
 import 'need_bars_overlay.dart';
 import 'pet_lab_panel.dart';
@@ -16,8 +17,9 @@ import 'pixel/pixel_canvas.dart';
 import 'pixel/pixel_theme.dart';
 import 'pixel/pixel_widgets.dart';
 
-/// The debug panel and the button that opens it, under the need bars. It jumps
-/// in time and speeds it up, sets the pet's state and opens the pet lab.
+/// The debug panel and the button that opens it, under the need bars. It shows
+/// the pet's age and next stages, jumps in time and speeds it up, sets the
+/// pet's state and opens the pet lab.
 /// Hidden during a minigame. `main` only adds it when the debug tools are enabled.
 class DebugPanelOverlay extends ConsumerStatefulWidget {
   const DebugPanelOverlay({super.key});
@@ -120,6 +122,7 @@ class _Panel extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                const DebugGrowth(),
                 DebugSection(
                   title: l10n.debugJump,
                   children: [

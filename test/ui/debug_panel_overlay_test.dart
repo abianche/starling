@@ -16,24 +16,35 @@ import 'pixel/fits.dart';
 import '../domain/raised_pet.dart';
 
 void main() {
+  final start = DateTime(2026, 12, 20, 12);
   late FakeSaveRepository repository;
+  late FakeClock device;
 
-  setUp(() => repository = FakeSaveRepository());
+  setUp(() {
+    repository = FakeSaveRepository();
+    device = FakeClock(start);
+  });
+
+  PetState hatched(Duration age, {LifeStage stage = LifeStage.fledgling}) =>
+      raisedPet.copyWith(
+        hatchedAt: start.subtract(age),
+        stage: stage,
+        seenStage: stage,
+      );
 
   Future<ProviderContainer> pumpPanel(
     WidgetTester tester, {
     Locale locale = const Locale('en'),
+    PetState? pet,
   }) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           flavorProvider.overrideWithValue('development'),
-          deviceClockProvider.overrideWithValue(
-            FakeClock(DateTime(2026, 12, 20, 12)).clock,
-          ),
+          deviceClockProvider.overrideWithValue(device.clock),
           ...saveOverrides(
             repository: repository,
-            loaded: loadedPet(raisedPet, DateTime(2026, 12, 20, 12)),
+            loaded: loadedPet(pet ?? raisedPet, start),
           ),
         ],
         child: MaterialApp(
@@ -108,7 +119,7 @@ void main() {
     expect(pet().sick, isFalse);
 
     await press(tester, 'New egg');
-    expect(pet(), PetState.newEgg(DateTime(2026, 12, 20, 12), seed: 1));
+    expect(pet(), PetState.newEgg(start, seed: 1));
     expect(inPanel(find.byType(PixelBar)), findsNothing);
     expect(find.text('Napping'), findsNothing);
     expect(find.text('Sick'), findsNothing);
@@ -153,19 +164,108 @@ void main() {
     expect(repository.saves, hasLength(2));
   });
 
-  for (final locale in AppLocalizations.supportedLocales) {
-    testWidgets('every label fits in ${locale.languageCode}', (tester) async {
-      await pumpPanel(tester, locale: locale);
+  testWidgets('shows the age and the stages to come, also after a jump', (
+    tester,
+  ) async {
+    await pumpPanel(tester, pet: hatched(const Duration(days: 2, hours: 3)));
 
-      final panel = tester.getRect(inPanel(find.byType(PixelPanel)));
-      final texts = inPanel(find.byType(RichText));
-      expect(texts, findsAtLeastNWidgets(25));
-      for (var i = 0; i < texts.evaluate().length; i++) {
-        expect(fits(tester, texts.at(i)), isTrue);
-        final rect = tester.getRect(texts.at(i));
-        expect(rect.left, greaterThan(panel.left));
-        expect(rect.right, lessThan(panel.right));
-      }
-    });
+    expect(find.text('Age: 2 d 3 h 0 min'), findsOneWidget);
+    expect(find.textContaining('Fledgling in'), findsNothing);
+    expect(find.text('Juvenile in 1 d 21 h 0 min'), findsOneWidget);
+    expect(find.text('on Dec 22 09:00'), findsOneWidget);
+    expect(find.text('Adult in 8 d 21 h 0 min'), findsOneWidget);
+    expect(find.text('on Dec 29 09:00'), findsOneWidget);
+
+    await press(tester, '+12 h');
+
+    expect(find.text('Age: 2 d 15 h 0 min'), findsOneWidget);
+    expect(find.text('Juvenile in 1 d 9 h 0 min'), findsOneWidget);
+    expect(find.text('on Dec 22 09:00'), findsOneWidget);
+    expect(find.text('Adult in 8 d 9 h 0 min'), findsOneWidget);
+  });
+
+  testWidgets('the age and times left follow the clock at every speed', (
+    tester,
+  ) async {
+    await pumpPanel(tester, pet: hatched(const Duration(days: 2)));
+    Future<void> pass(Duration time) async {
+      device.advance(time);
+      await tester.pump(petTickInterval);
+    }
+
+    // The time left rounds up, the age down.
+    await pass(const Duration(seconds: 30));
+    expect(find.text('Age: 2 d 0 h 0 min'), findsOneWidget);
+    expect(find.text('Juvenile in 2 d 0 h 0 min'), findsOneWidget);
+    await pass(const Duration(seconds: 30));
+    expect(find.text('Age: 2 d 0 h 1 min'), findsOneWidget);
+    expect(find.text('Juvenile in 1 d 23 h 59 min'), findsOneWidget);
+
+    await press(tester, '×60');
+    await pass(const Duration(seconds: 1));
+    expect(find.text('Age: 2 d 0 h 2 min'), findsOneWidget);
+
+    await press(tester, '×1440');
+    await pass(const Duration(seconds: 1));
+    expect(find.text('Age: 2 d 0 h 26 min'), findsOneWidget);
+    expect(find.text('Juvenile in 1 d 23 h 34 min'), findsOneWidget);
+  });
+
+  testWidgets('an Adult shows its age only', (tester) async {
+    await pumpPanel(
+      tester,
+      pet: hatched(const Duration(days: 12), stage: LifeStage.adult),
+    );
+
+    expect(find.text('Age: 12 d 0 h 0 min'), findsOneWidget);
+    expect(find.textContaining(RegExp(r' in \d')), findsNothing);
+  });
+
+  testWidgets('an egg shows the time to hatching, shortened by taps', (
+    tester,
+  ) async {
+    final container = await pumpPanel(
+      tester,
+      pet: PetState.newEgg(start, seed: 1),
+    );
+    expect(find.text('Hatches in 10 min'), findsOneWidget);
+    expect(find.textContaining('Age'), findsNothing);
+
+    for (var i = 0; i < 12; i++) {
+      container.read(petProvider.notifier).warm();
+    }
+    await tester.pump();
+    expect(find.text('Hatches in 9 min'), findsOneWidget);
+  });
+
+  for (final locale in AppLocalizations.supportedLocales) {
+    for (final (name, pet, count) in [
+      // Every stage to come, with the widest times.
+      (
+        'Hatchling',
+        hatched(
+          const Duration(hours: 1, minutes: 1),
+          stage: LifeStage.hatchling,
+        ),
+        32,
+      ),
+      ('egg', PetState.newEgg(start, seed: 1), 15),
+    ]) {
+      testWidgets('every label fits in ${locale.languageCode}, $name', (
+        tester,
+      ) async {
+        await pumpPanel(tester, locale: locale, pet: pet);
+
+        final panel = tester.getRect(inPanel(find.byType(PixelPanel)));
+        final texts = inPanel(find.byType(RichText));
+        expect(texts, findsAtLeastNWidgets(count));
+        for (var i = 0; i < texts.evaluate().length; i++) {
+          expect(fits(tester, texts.at(i)), isTrue);
+          final rect = tester.getRect(texts.at(i));
+          expect(rect.left, greaterThan(panel.left));
+          expect(rect.right, lessThan(panel.right));
+        }
+      });
+    }
   }
 }
