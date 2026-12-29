@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/widgets.dart';
 import 'package:starling/data/save.dart';
 import 'package:starling/domain/pet_state.dart';
-import 'package:starling/game/minigames/minigame_component.dart';
+import 'package:starling/game/minigames/minigames.dart';
 import 'package:starling/game/room/pet_component.dart';
 import 'package:starling/game/room/pet_look.dart';
 import 'package:starling/game/scene_router.dart';

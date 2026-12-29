@@ -1,17 +1,9 @@
 import 'package:flame/components.dart';
 import 'package:flame/extensions.dart';
 import 'package:flame_riverpod/flame_riverpod.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../domain/pet_state.dart';
 import '../../state/minigame_session.dart';
 import '../pixel_grid.dart';
-
-/// How to build each playable minigame. One that isn't here yet shows as
-/// coming soon in the menu.
-final minigamesProvider = Provider<Map<Minigame, MinigameComponent Function()>>(
-  (ref) => const {},
-);
 
 /// A minigame scene, filling the game. Built anew for each run; its time stops
 /// while the run is paused.

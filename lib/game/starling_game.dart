@@ -4,7 +4,7 @@ import 'package:flame/game.dart';
 import 'package:flame_riverpod/flame_riverpod.dart';
 import 'package:flutter/widgets.dart' show WidgetsBinding;
 
-import 'minigames/minigame_component.dart';
+import 'minigames/minigames.dart';
 import 'pixel_grid.dart';
 import 'pixel_perfect_viewport.dart';
 import 'scene_router.dart';
