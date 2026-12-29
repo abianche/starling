@@ -10,10 +10,12 @@ import 'data/save.dart';
 import 'data/save_repository.dart';
 import 'game/starling_game.dart';
 import 'l10n/app_localizations.dart';
+import 'services/device_motion.dart';
 import 'services/local_notifications.dart';
 import 'state/away_note.dart';
 import 'state/flavor.dart';
 import 'state/minigame_session.dart';
+import 'state/motion.dart';
 import 'state/pet.dart';
 import 'state/reminders.dart';
 import 'state/save.dart';
@@ -40,6 +42,7 @@ Future<void> main() async {
         saveRepositoryProvider.overrideWithValue(repository),
         loadedSaveProvider.overrideWithValue(loaded),
         notificationsProvider.overrideWithValue(LocalNotifications()),
+        motionProvider.overrideWithValue(DeviceMotion()),
         reminderTextProvider.overrideWithValue(reminderText),
       ],
       child: const MainApp(),
