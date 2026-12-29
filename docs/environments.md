@@ -1,6 +1,6 @@
 # Development and production setup
 
-Starling has no backend and no runtime configuration. The two flavors, `development` and `production`, only give builds distinct app IDs and names, so a development build never touches a real pet. They exist on Android and iOS, the only platforms.
+Starling has no backend and no runtime configuration. The two flavors, `development` and `production`, only give builds distinct app IDs, names and icons (development's has a "DEV" band), so a development build never touches a real pet. They exist on Android and iOS, the only platforms.
 
 Run development on a phone or simulator:
 
@@ -72,7 +72,7 @@ The Play app must exist in Play Console, with one bundle uploaded by hand, befor
 
 ## iOS
 
-Xcode schemes are `development` (`com.althenos.starling.dev`, "Starling Dev") and `production` (`com.althenos.starling`, "Starling"), each with Debug, Release and Profile configurations (`Debug-development`, `Release-production`, ...). Bundle ID and display name are set per configuration in the Runner target.
+Xcode schemes are `development` (`com.althenos.starling.dev`, "Starling Dev") and `production` (`com.althenos.starling`, "Starling"), each with Debug, Release and Profile configurations (`Debug-development`, `Release-production`, ...). Bundle ID, display name and icon are set per configuration in the Runner target.
 
 ### Release signing
 
