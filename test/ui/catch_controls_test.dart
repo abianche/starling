@@ -11,11 +11,16 @@ void main() {
   late ProviderContainer container;
   Steer? held() => container.read(steeringProvider);
 
-  Future<void> pump(WidgetTester tester, {String locale = 'en'}) {
+  Future<void> pump(
+    WidgetTester tester, {
+    String locale = 'en',
+    double systemBar = 0,
+  }) {
     // Exactly the game's grid at 2 logical pixels per game pixel.
     tester.view
       ..devicePixelRatio = 1
-      ..physicalSize = const Size(360, 640);
+      ..physicalSize = const Size(360, 640)
+      ..padding = FakeViewPadding(bottom: systemBar);
     addTearDown(tester.view.reset);
     container = ProviderContainer.test();
     return tester.pumpWidget(
@@ -64,19 +69,51 @@ void main() {
     expect(held(), isNull);
   });
 
-  testWidgets('sit under the play area', (tester) async {
+  testWidgets("a screen reader's tap steers for a moment", (tester) async {
     await pump(tester);
-    for (final symbol in ['<', '>']) {
-      final button = find.ancestor(
-        of: find.text(symbol),
-        matching: find.byType(CustomPaint),
-      );
-      expect(
-        tester.getTopLeft(button.first).dy / 2,
-        greaterThanOrEqualTo(CatchRun.groundY),
-      );
+    for (final (label, steer) in [
+      ('Move left', Steer.left),
+      ('Move right', Steer.right),
+    ]) {
+      tester.semantics.tap(find.semantics.byLabel(label));
+      expect(held(), steer);
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(held(), isNull);
     }
   });
+
+  testWidgets("a screen reader's tap doesn't let go of a held button", (
+    tester,
+  ) async {
+    await pump(tester);
+    final finger = await tester.startGesture(tester.getCenter(find.text('<')));
+    tester.semantics.tap(find.semantics.byLabel('Move left'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(held(), Steer.left);
+    await finger.up();
+    expect(held(), isNull);
+  });
+
+  // The game draws the play area higher by the same inset (see
+  // catch_minigame_test.dart).
+  for (final (systemBar, inset) in [(0.0, 0), (48.0, 24)]) {
+    testWidgets('sit under the play area with a system bar of $systemBar', (
+      tester,
+    ) async {
+      await pump(tester, systemBar: systemBar);
+      for (final symbol in ['<', '>']) {
+        final button = find.ancestor(
+          of: find.text(symbol),
+          matching: find.byType(CustomPaint),
+        );
+        expect(
+          tester.getTopLeft(button.first).dy / 2,
+          // A missed drop is drawn down to 8 pixels under the ground line.
+          greaterThanOrEqualTo(CatchRun.groundY + 8 - inset),
+        );
+      }
+    });
+  }
 
   for (final (locale, left, right) in [
     ('en', 'Move left', 'Move right'),

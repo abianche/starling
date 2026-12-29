@@ -1,5 +1,6 @@
 import 'dart:math';
-import 'dart:ui';
+
+import 'package:flutter/painting.dart';
 
 /// The game's logical size in game pixels.
 const Size gameResolution = Size(180, 320);
@@ -49,6 +50,21 @@ class PixelGrid {
 
   /// Logical pixels per game pixel.
   double get pixel => scale / devicePixelRatio;
+
+  /// The part of each edge of the game under a notch or system bar, in whole
+  /// game pixels, when they cover [covered] of [canvas] (both in logical
+  /// pixels). Usually the letterbox already sits under them.
+  EdgeInsets insets({required Size canvas, required EdgeInsets covered}) {
+    final game = origin & (gameResolution * pixel);
+    double inset(double overlap) =>
+        max(0, (overlap / pixel - 1e-6).ceilToDouble());
+    return EdgeInsets.fromLTRB(
+      inset(covered.left - game.left),
+      inset(covered.top - game.top),
+      inset(covered.right - (canvas.width - game.right)),
+      inset(covered.bottom - (canvas.height - game.bottom)),
+    );
+  }
 
   // The canvas is a whole number of physical pixels; rounding removes the
   // float error of converting it back from logical pixels.

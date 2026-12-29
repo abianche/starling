@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -35,7 +37,7 @@ class CatchControls extends StatelessWidget {
 }
 
 /// Steers for as long as a finger that landed on it stays down, even if it
-/// slides off.
+/// slides off. A screen reader can't hold it, so its tap steers for a moment.
 class _SteerButton extends ConsumerStatefulWidget {
   const _SteerButton(this.steer, {required this.symbol, required this.label});
 
@@ -52,6 +54,25 @@ class _SteerButton extends ConsumerStatefulWidget {
 class _SteerButtonState extends ConsumerState<_SteerButton> {
   /// The fingers holding it.
   final Set<int> _fingers = {};
+
+  /// How long a screen reader's tap steers: about a basket's width.
+  static const _nudgeTime = Duration(milliseconds: 250);
+
+  Timer? _nudge;
+
+  @override
+  void dispose() {
+    _nudge?.cancel();
+    super.dispose();
+  }
+
+  void _nudgeOnce() {
+    final steering = ref.read(steeringProvider.notifier)..press(widget.steer);
+    _nudge?.cancel();
+    _nudge = Timer(_nudgeTime, () {
+      if (_fingers.isEmpty) steering.release(widget.steer);
+    });
+  }
 
   void _press(PointerDownEvent event) {
     setState(() => _fingers.add(event.pointer));
@@ -70,6 +91,7 @@ class _SteerButtonState extends ConsumerState<_SteerButton> {
     final held = _fingers.isNotEmpty;
     return Semantics(
       button: true,
+      onTap: _nudgeOnce,
       child: Listener(
         behavior: HitTestBehavior.opaque,
         onPointerDown: _press,

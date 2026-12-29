@@ -115,6 +115,27 @@ void main() {
   );
 
   tester.testGameWidget(
+    "a run leaves no rival in the game's image cache",
+    verify: (game, tester) async {
+      Set<String> creatures() => {
+        for (final key in game.images.keys)
+          if (key.startsWith('creature/')) key,
+      };
+      await tester.runAsync(game.ready);
+      final before = creatures();
+      expect(before, isNotEmpty);
+
+      for (var i = 0; i < 2; i++) {
+        await start(game, tester);
+        expect(creatures(), before);
+        session().close();
+        await tester.pump();
+      }
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  tester.testGameWidget(
     'waits a second after a pause',
     verify: (game, tester) async {
       final run = await start(game, tester);
