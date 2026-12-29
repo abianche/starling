@@ -622,10 +622,6 @@
       }
     }
   },
-  "minigameComingSoon": "Coming soon",
-  "@minigameComingSoon": {
-    "description": "Minigame menu: under a minigame that isn't in the game yet."
-  },
   "minigameMenuClose": "Close",
   "@minigameMenuClose": {
     "description": "Button that closes the menu of minigames."
