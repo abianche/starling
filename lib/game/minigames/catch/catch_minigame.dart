@@ -12,8 +12,8 @@ import '../minigame_component.dart';
 import 'catch_run.dart';
 import 'tilt.dart';
 
-/// Catch: the player leans the device, or holds on-screen buttons, to move a basket under falling fruit and
-/// away from rocks.
+/// Catch: the player leans the device, or holds on-screen buttons, to move a
+/// basket under falling fruit and away from rocks.
 class CatchMinigame extends MinigameComponent {
   CatchMinigame({math.Random? random})
     : run = CatchRun(random ?? math.Random());
@@ -112,8 +112,13 @@ class CatchMinigame extends MinigameComponent {
   @override
   void render(Canvas canvas) {
     canvas.drawRect(size.toRect(), _sky);
+    // Above a system bar, like the buttons, so they never cover the play.
+    final lift = bottomInset;
+    canvas
+      ..save()
+      ..translate(0, -lift);
     canvas.drawRect(
-      Rect.fromLTRB(0, CatchRun.groundY - 4, width, height),
+      Rect.fromLTRB(0, CatchRun.groundY - 4, width, height + lift),
       _grass,
     );
     for (final drop in run.falling) {
@@ -126,6 +131,7 @@ class CatchMinigame extends MinigameComponent {
     if ((run.sinceCatch ?? double.infinity) < _sparkleTime) {
       _draw(canvas, _sparkle, basketX, CatchRun.rimY - 8);
     }
+    canvas.restore();
     _drawTimeLeft(canvas);
   }
 
