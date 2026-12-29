@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../domain/minigame.dart';
 import '../domain/pet_state.dart';
-import '../game/minigames/minigame_component.dart';
+import '../game/minigames/minigames.dart';
 import '../l10n/app_localizations.dart';
 import '../state/minigame_session.dart';
 import '../state/pet.dart';

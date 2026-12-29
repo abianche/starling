@@ -11,6 +11,7 @@ Starling is offline first: the pet lives on the device, with no accounts, server
 - **State management:** Riverpod (`flutter_riverpod`), hand-written providers without code generation; `flame_riverpod` lets Flame components read them
 - **Save storage:** one JSON file in the app support directory from `path_provider` (see Saving)
 - **Notifications:** `flutter_local_notifications`, with `timezone` for its scheduling API (see Notifications)
+- **Tilt controls:** `sensors_plus` for the accelerometer, `wakelock_plus` to keep the screen on meanwhile
 - **Not decided yet:** audio, chosen in its own issue and logged in [DECISIONS.md](DECISIONS.md).
 
 ## Folder structure
@@ -25,7 +26,7 @@ lib/
   state/       # Riverpod providers: app state shared by the game and the overlays
   game/        # Flame: StarlingGame, PetComponent, one component per minigame
   ui/          # Flutter widgets shown as Flame overlays: need bars, care buttons, menus
-  services/    # platform services such as local notifications
+  services/    # platform services: local notifications, motion
 test/          # mirrors lib/; test/tool/ covers tool/
 tool/sprites/  # the sprite script: exports the item and icon PNGs in assets/images/ (see its README)
 assets/images/ # exported items and icons, committed
@@ -40,8 +41,8 @@ Each area with real logic gets a `CLAUDE.md` with its flows, rules and reasons, 
 - [lib/data](../lib/data/CLAUDE.md): the save file, its format versions and migrations.
 - [lib/domain](../lib/domain/CLAUDE.md): the pure Dart pet state and game rules.
 - [lib/game](../lib/game/CLAUDE.md): the Flame game, its pixel-perfect camera and scene routes.
-- [lib/services](../lib/services/CLAUDE.md): the local notifications.
-- [lib/state](../lib/state/CLAUDE.md): the Riverpod providers for the pet, its save, the away note, the evolution moment, the minigame session, the reminder, the clock and the pet lab.
+- [lib/services](../lib/services/CLAUDE.md): the local notifications, and the accelerometer for tilt controls.
+- [lib/state](../lib/state/CLAUDE.md): the Riverpod providers for the pet, its save, the away note, the evolution moment, the minigame session, the reminder, the device's motion, the clock and the pet lab.
 - [lib/ui](../lib/ui/CLAUDE.md): the overlays and their shared pixel-art theme.
 
 ## Code rules

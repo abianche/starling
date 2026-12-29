@@ -1,6 +1,6 @@
 # State
 
-The Riverpod providers shared by the Flame game and the overlays. Today they hold the pet, kept moving with the clock and saved after each change the player makes, the away note waiting to be shown, the evolution moment, the minigame session, the player's answer about reminders and the scheduled reminder, the clock itself, the debug tools, the pet lab, the build's flavor, the save repository and what loading the save found at start. They call the rules in `lib/domain/` and decide none of their own.
+The Riverpod providers shared by the Flame game and the overlays. Today they hold the pet, kept moving with the clock and saved after each change the player makes, the away note waiting to be shown, the evolution moment, the minigame session, the player's answer about reminders and the scheduled reminder, the clock itself, the debug tools, the pet lab, the build's flavor, the device's motion, the save repository and what loading the save found at start. They call the rules in `lib/domain/` and decide none of their own.
 
 ## Flows
 
@@ -21,7 +21,7 @@ The Riverpod providers shared by the Flame game and the overlays. Today they hol
 
 - The pet provider is the single source of truth for the pet; widgets and components only read it and call its actions.
 - A clock moved backwards adds no time: the pet waits until the clock passes the latest time it was simulated to, so no minute counts twice. Actions in the meantime happen at that latest time.
-- The save repository and the load result have no default: `main` provides them, and tests override them with a fake repository, so no code path can start a new pet by accident.
+- The save repository, the load result and the motion have no default: `main` provides them, and tests override them with fakes, so no code path can start a new pet by accident.
 - Reminder updates run one at a time, so two quick saves leave one notification. A failed update doesn't fail the save; it reaches the app's error handler.
 - The reminder's time is given in the device's time, without the debug offset and speed. One already due by the time it would be set, which only happens sped up, is skipped. Its text comes from `lib/ui/`, provided by `main`.
 - The reminders answer belongs to the player, not the pet: a new egg keeps it.
@@ -45,5 +45,5 @@ The Riverpod providers shared by the Flame game and the overlays. Today they hol
 
 - [Domain](../domain/CLAUDE.md): the rules these providers run.
 - [Art](../art/CLAUDE.md): the forms and expressions the pet lab picks from.
-- [Services](../services/CLAUDE.md): the notifications the reminder is scheduled with.
+- [Services](../services/CLAUDE.md): the notifications the reminder is scheduled with, and the motion tilt controls read.
 - [Game](../game/CLAUDE.md): reads the providers from Flame components.

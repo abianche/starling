@@ -14,7 +14,7 @@ dart run tool/sprites/export.dart
 
 ## Files
 
-- `items.dart`: the items and icons (apple, pear, pebble, coin, drop, ball, moon, bowl, sparkle).
+- `items.dart`: the items and icons (apple, pear, pebble, coin, drop, ball, moon, bowl, sparkle, basket).
 - `catalog.dart`: every exported sprite and the file it goes to.
 - `png.dart`: a dependency-free RGBA PNG writer, and the reader the test uses.
 

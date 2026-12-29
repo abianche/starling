@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:starling/domain/minigame.dart';
 import 'package:starling/domain/pet_state.dart';
-import 'package:starling/game/minigames/minigame_component.dart';
+import 'package:starling/game/minigames/minigames.dart';
 import 'package:starling/l10n/app_localizations.dart';
 import 'package:starling/state/minigame_session.dart';
 import 'package:starling/state/pet.dart';
