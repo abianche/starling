@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:starling/data/save.dart';
 import 'package:starling/data/save_repository.dart';
@@ -12,11 +14,17 @@ class FakeSaveRepository implements SaveRepository {
   final LoadResult loadResult;
   final List<Save> saves = [];
 
+  /// Makes every save fail while true, like a full disk.
+  bool full = false;
+
   @override
   Future<LoadResult> load() async => loadResult;
 
   @override
-  Future<void> save(Save save) async => saves.add(save);
+  Future<void> save(Save save) async {
+    if (full) throw const FileSystemException('No space left on device');
+    saves.add(save);
+  }
 }
 
 /// A save of [pet] made at [lastSeen], for tests that need a hatched pet

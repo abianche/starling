@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderException;
 import 'package:flutter_test/flutter_test.dart';
@@ -12,6 +15,7 @@ import 'package:starling/domain/pet_state.dart';
 import 'package:starling/domain/simulator.dart';
 import 'package:starling/state/clock.dart';
 import 'package:starling/state/pet.dart';
+import 'package:starling/state/save_warning.dart';
 
 import '../data/fake_save_repository.dart';
 import 'fake_clock.dart';
@@ -258,6 +262,73 @@ void main() {
           reminders: ReminderChoice.notAsked,
         ),
       );
+    });
+  });
+
+  group('a failed save', () {
+    late List<Object> reported;
+    bool warned() => container.read(saveWarningProvider);
+
+    setUp(() {
+      reported = [];
+      final previous = FlutterError.onError;
+      FlutterError.onError = (details) => reported.add(details.exception);
+      addTearDown(() => FlutterError.onError = previous);
+      pet();
+      repository.full = true;
+    });
+
+    test('warns, is reported and keeps the pet in memory', () async {
+      fake.advance(const Duration(minutes: 60));
+      notifier().care(CareAction.meal);
+      final fed = pet();
+      await pumpEventQueue();
+
+      expect(warned(), isTrue);
+      expect(reported.single, isA<FileSystemException>());
+      expect(pet(), fed);
+      expect(pet().fullness, 100);
+      expect(repository.saves, isEmpty);
+    });
+
+    test('is retried by the next save, which takes the warning back', () async {
+      notifier().care(CareAction.cuddle);
+      await pumpEventQueue();
+      repository.full = false;
+      notifier().startNap();
+      await pumpEventQueue();
+
+      expect(repository.saves.single.pet, pet());
+      expect(repository.saves.single.pet.bond, 1);
+      expect(warned(), isFalse);
+    });
+
+    test('warns once until a save works', () async {
+      await notifier().save();
+      container.read(saveWarningProvider.notifier).dismiss();
+      await notifier().save();
+      expect(warned(), isFalse);
+      expect(reported, hasLength(2));
+
+      repository.full = false;
+      await notifier().save();
+      repository.full = true;
+      await notifier().save();
+      expect(warned(), isTrue);
+    });
+
+    test('of a new egg warns too', () async {
+      final container = ProviderContainer.test(
+        overrides: [
+          clockProvider.overrideWithValue(fake.clock),
+          ...saveOverrides(repository: repository),
+        ],
+      );
+      final egg = container.read(petProvider);
+      await pumpEventQueue();
+
+      expect(container.read(saveWarningProvider), isTrue);
+      expect(container.read(petProvider), egg);
     });
   });
 

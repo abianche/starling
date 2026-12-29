@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/save.dart';
@@ -14,6 +15,7 @@ import 'clock.dart';
 import 'egg_seed.dart';
 import 'reminders.dart';
 import 'save.dart';
+import 'save_warning.dart';
 
 /// How often the pet is moved forward to the clock's time.
 const Duration petTickInterval = Duration(seconds: 1);
@@ -184,11 +186,11 @@ class Pet extends Notifier<PetState> {
     return summary;
   }
 
-  // A failed save isn't caught here: it reaches the zone's error handler, so
-  // it is reported rather than lost.
   void _saveInBackground() => unawaited(_write(state));
 
-  Future<void> _write(PetState pet) {
+  /// Saves [pet]. Never throws: a failed save warns the player
+  /// ([SaveWarning]), and the next one tries again with the pet as it is then.
+  Future<void> _write(PetState pet) async {
     final saved = ref
         .read(saveRepositoryProvider)
         .save(
@@ -198,10 +200,24 @@ class Pet extends Notifier<PetState> {
             reminders: ref.read(reminderChoiceProvider),
           ),
         );
-    // After the save and on its own, so a reminder that can't be set never
-    // costs the save.
+    // On its own, so a reminder that can't be set never costs the save.
     unawaited(ref.read(reminderSchedulerProvider).update(pet, _simulatedTo));
-    return saved;
+    try {
+      await saved;
+    } on Object catch (error, stack) {
+      // Reported too, so the cause shows in the device's log.
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          exception: error,
+          stack: stack,
+          library: 'starling',
+          context: ErrorDescription('while saving the pet'),
+        ),
+      );
+      if (ref.mounted) ref.read(saveWarningProvider.notifier).saveFailed();
+      return;
+    }
+    if (ref.mounted) ref.read(saveWarningProvider.notifier).saveWorked();
   }
 
   DateTime _now() => ref.read(clockProvider)();

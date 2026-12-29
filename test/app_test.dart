@@ -1,4 +1,4 @@
-import 'data/fake_save_repository.dart';
+import 'dart:io';
 
 import 'package:flame_riverpod/flame_riverpod.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,6 +19,7 @@ import 'package:starling/ui/care_buttons_overlay.dart';
 import 'package:starling/ui/need_bars_overlay.dart';
 import 'package:starling/ui/unreadable_save_screen.dart';
 
+import 'data/fake_save_repository.dart';
 import 'game/minigames/fake_minigame.dart';
 import 'services/fake_notifications.dart';
 import 'state/fake_clock.dart';
@@ -312,6 +313,34 @@ void main() {
 
       expect(find.text('Welcome back!'), findsOneWidget);
     });
+  });
+
+  testWidgets('a failed save tells the player once, and the game goes on', (
+    tester,
+  ) async {
+    final game = await pumpApp(tester);
+    repository.full = true;
+
+    await tester.tap(find.text('Meal'));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(tester.takeException(), isA<FileSystemException>());
+    expect(find.text("Couldn't save"), findsOneWidget);
+
+    await tester.tap(find.text('OK'));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text("Couldn't save"), findsNothing);
+
+    final mood = game.ref.read(petProvider).mood;
+    await tester.tap(find.text('Snack'));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(tester.takeException(), isA<FileSystemException>());
+    expect(find.text("Couldn't save"), findsNothing);
+    expect(game.ref.read(petProvider).mood, greaterThanOrEqualTo(mood));
+
+    repository.full = false;
+    await tester.tap(find.text('Bath'));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(repository.saves.last.pet, game.ref.read(petProvider));
   });
 
   group('minigames', () {

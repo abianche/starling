@@ -16,6 +16,7 @@ abstract final class Overlays {
   static const eggHint = 'eggHint';
   static const debugPanel = 'debugPanel';
   static const minigame = 'minigame';
+  static const saveWarning = 'saveWarning';
   static const reminderOffer = 'reminderOffer';
   static const awayNote = 'awayNote';
   static const evolution = 'evolution';
