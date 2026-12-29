@@ -16,6 +16,7 @@ final items = <String, Grid Function()>{
   'moon': _moon,
   'bowl': _bowl,
   'sparkle': _sparkle,
+  'basket': _basket,
 };
 
 Grid _shadedCircle(
@@ -162,4 +163,22 @@ Grid _sparkle() {
   }
   g[4][4] = '#FFFFFF';
   return g;
+}
+
+/// An open wicker basket: a rim over a weave that narrows towards the bottom.
+Grid _basket() {
+  final g = blank(32, 18);
+  for (var y = 1; y < 5; y++) {
+    for (var x = 1; x < 31; x++) {
+      g[y][x] = y < 3 ? '#E0A93A' : '#B87A12';
+    }
+  }
+  for (var y = 5; y < 17; y++) {
+    final inset = 2 + (y - 5) ~/ 3;
+    for (var x = inset; x < 32 - inset; x++) {
+      final over = (x ~/ 4 + y ~/ 3).isEven;
+      g[y][x] = over ? '#D98530' : '#94491F';
+    }
+  }
+  return outline(g);
 }
