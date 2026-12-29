@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
+import 'package:flame/cache.dart';
 import 'package:flame/components.dart';
 import 'package:flame/events.dart';
 import 'package:flame_riverpod/flame_riverpod.dart';
@@ -29,6 +30,10 @@ class TugOfWarMinigame extends MinigameComponent with TapCallbacks {
 
   late final Map<PetLook, Sprite> _pet;
   late final Map<PetLook, Sprite> _rival;
+
+  /// The rival's own cache, freed with the run: the next one has another rival.
+  final Images _rivalImages = Images();
+
   late final Sprite _sparkle;
 
   /// The rope as drawn, which follows the run's smoothly.
@@ -41,7 +46,7 @@ class TugOfWarMinigame extends MinigameComponent with TapCallbacks {
     final pet = game.ref.read(petProvider);
     _pet = await petSprites(game.images, pet.genome, petForm(pet, pet.stage));
     _rival = await petSprites(
-      game.images,
+      _rivalImages,
       _rivalOf(pet.genome),
       CreatureForm.fledgling,
     );
@@ -68,6 +73,12 @@ class TugOfWarMinigame extends MinigameComponent with TapCallbacks {
       }),
     );
     super.onMount();
+  }
+
+  @override
+  void onRemove() {
+    _rivalImages.clearCache();
+    super.onRemove();
   }
 
   @override

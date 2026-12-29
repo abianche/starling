@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:starling/domain/minigame.dart';
 import 'package:starling/domain/pet_state.dart';
-import 'package:starling/game/minigames/minigames.dart';
 import 'package:starling/l10n/app_localizations.dart';
 import 'package:starling/state/minigame_session.dart';
 import 'package:starling/state/pet.dart';
@@ -12,7 +11,6 @@ import 'package:starling/ui/pixel/pixel_canvas.dart';
 import 'package:starling/ui/pixel/pixel_widgets.dart';
 
 import '../domain/raised_pet.dart';
-import '../game/minigames/fake_minigame.dart';
 import 'pixel/fits.dart';
 
 class _FixedPet extends Pet {
@@ -38,7 +36,6 @@ void main() {
     WidgetTester tester,
     MinigameSession session, {
     PetState? pet,
-    Set<Minigame> playable = const {},
     Locale locale = const Locale('en'),
   }) => tester.pumpWidget(
     ProviderScope(
@@ -46,9 +43,6 @@ void main() {
       overrides: [
         petProvider.overrideWith(() => _FixedPet(pet ?? raisedPet)),
         minigameSessionProvider.overrideWith(() => _FixedSession(session)),
-        minigamesProvider.overrideWithValue({
-          for (final game in playable) game: FakeMinigame.new,
-        }),
       ],
       child: MaterialApp(
         locale: locale,
@@ -75,7 +69,6 @@ void main() {
         stage: LifeStage.hatchling,
         seenStage: LifeStage.hatchling,
       ),
-      playable: {Minigame.catchFruit},
     );
 
     expect(find.text('From Fledgling'), findsNWidgets(3));
@@ -84,14 +77,12 @@ void main() {
     }
   });
 
-  testWidgets('a game that is not in the app yet is coming soon', (
-    tester,
-  ) async {
-    await pump(tester, const MinigameMenu(), playable: {Minigame.catchFruit});
+  testWidgets('a Fledgling can start every game', (tester) async {
+    await pump(tester, const MinigameMenu());
 
-    expect(enabled(tester, 'Catch'), isTrue);
-    expect(enabled(tester, 'Memory Song'), isFalse);
-    expect(find.text('Coming soon'), findsNWidgets(2));
+    for (final game in ['Catch', 'Memory Song', 'Tug of War']) {
+      expect(enabled(tester, game), isTrue, reason: game);
+    }
   });
 
   testWidgets('Close goes back to the room', (tester) async {

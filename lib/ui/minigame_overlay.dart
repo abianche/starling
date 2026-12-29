@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../domain/minigame.dart';
 import '../domain/pet_state.dart';
-import '../game/minigames/minigames.dart';
 import '../l10n/app_localizations.dart';
 import '../state/minigame_session.dart';
 import '../state/pet.dart';
@@ -63,7 +62,6 @@ class _Menu extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final session = ref.read(minigameSessionProvider.notifier);
-    final playable = ref.watch(minigamesProvider);
     final (name, locked) = ref.watch(
       petProvider.select(
         (pet) => (
@@ -78,12 +76,12 @@ class _Menu extends ConsumerWidget {
       children: [
         Semantics(header: true, child: Text(l10n.minigameMenuTitle)),
         for (final game in Minigame.values)
-          if (locked || !playable.containsKey(game))
+          if (locked)
             Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 PixelButton(onPressed: null, label: _nameOf(l10n, game)),
-                Text(locked ? lockedText : l10n.minigameComingSoon),
+                Text(lockedText),
               ],
             )
           else
