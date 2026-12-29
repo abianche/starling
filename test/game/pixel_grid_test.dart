@@ -1,5 +1,4 @@
-import 'dart:ui';
-
+import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:starling/game/pixel_grid.dart';
 
@@ -31,6 +30,26 @@ void main() {
 
     test('never goes below 1 on tiny screens', () {
       expect(gridFor(100, 100, 1).scale, 1);
+    });
+  });
+
+  group('insets', () {
+    const covered = EdgeInsets.only(top: 24, bottom: 47);
+
+    test('are whole game pixels where the game fills the screen', () {
+      const canvas = Size(360, 640);
+      expect(
+        gridFor(360, 640, 3).insets(canvas: canvas, covered: covered),
+        const EdgeInsets.only(top: 12, bottom: 24),
+      );
+    });
+
+    test('are zero where the letterbox sits under the bars', () {
+      const canvas = Size(390, 844);
+      expect(
+        gridFor(390, 844, 3).insets(canvas: canvas, covered: covered),
+        EdgeInsets.zero,
+      );
     });
   });
 

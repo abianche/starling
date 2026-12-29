@@ -1,5 +1,5 @@
 import 'dart:math' as math;
-import 'dart:ui' show Size;
+import 'dart:ui' show Canvas, Color, PictureRecorder, Size;
 
 import 'package:flame_riverpod/flame_riverpod.dart';
 import 'package:flame_test/flame_test.dart';
@@ -149,6 +149,44 @@ void main() {
       expect(run.basketX, right);
     },
   );
+
+  for (final (systemBar, inset) in [(0.0, 0), (48.0, 24)]) {
+    tester.testGameWidget(
+      'draws the play area above a system bar of $systemBar',
+      verify: (game, tester) async {
+        final minigame = await start(game, tester);
+        // In physical pixels, two to a logical one.
+        tester.view.padding = FakeViewPadding(bottom: systemBar * 2);
+        await tester.pump();
+
+        final recorder = PictureRecorder();
+        minigame.render(Canvas(recorder));
+        final pixels = (await tester.runAsync(() async {
+          final image = await recorder.endRecording().toImage(180, 320);
+          return image.toByteData();
+        }))!;
+        Color at(int x, int y) {
+          final i = (y * 180 + x) * 4;
+          return Color.fromARGB(
+            pixels.getUint8(i + 3),
+            pixels.getUint8(i),
+            pixels.getUint8(i + 1),
+            pixels.getUint8(i + 2),
+          );
+        }
+
+        const sky = Color(0xFFBFE6FA);
+        const grass = Color(0xFF5FB36A);
+        final top = CatchRun.groundY.toInt() - 4 - inset;
+        expect(at(2, top - 1), sky);
+        expect(at(2, top), grass);
+        expect(at(2, 319), grass);
+        // The basket, in the middle, moves along with the ground.
+        expect(at(90, CatchRun.rimY.toInt() + 4 - inset), isNot(sky));
+        expect(at(90, CatchRun.rimY.toInt() - 4 - inset), sky);
+      },
+    );
+  }
 
   tester.testGameWidget(
     'ends at 45 seconds and reports its score',
