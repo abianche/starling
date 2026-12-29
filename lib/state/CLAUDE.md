@@ -1,6 +1,6 @@
 # State
 
-The Riverpod providers shared by the Flame game and the overlays. Today they hold the pet, kept moving with the clock and saved after each change the player makes, the away note waiting to be shown, the evolution moment, the minigame session, the player's answer about reminders and the scheduled reminder, the clock itself, the debug tools, the pet lab, the build's flavor, the device's motion, the save repository and what loading the save found at start. They call the rules in `lib/domain/` and decide none of their own.
+The Riverpod providers shared by the Flame game and the overlays. Today they hold the pet, kept moving with the clock and saved after each change the player makes, the away note waiting to be shown, the evolution moment, the minigame session, the on-screen steering of a minigame, the player's answer about reminders and the scheduled reminder, the clock itself, the debug tools, the pet lab, the build's flavor, the device's motion, the save repository and what loading the save found at start. They call the rules in `lib/domain/` and decide none of their own.
 
 ## Flows
 
@@ -11,6 +11,7 @@ The Riverpod providers shared by the Flame game and the overlays. Today they hol
 - Away note: a start from a save or a return after 30 minutes or more keeps the catch-up's summary for the note until the player dismisses it. A shorter absence leaves a note that is still open as it is; a longer one replaces it.
 - Evolution moment: starts when the named pet has grown into a stage the player hasn't seen, first while the room plays the animation, then while the new stage is announced. Closing it marks that stage as seen and saves. A pet that grew again in the meantime gets another moment. It waits while the player is in the minigame menu, a minigame or its results.
 - Minigame: the session goes from the menu to a run, then its results, then back to the room. Picking a game brings the pet up to date and asks the domain whether it refuses; a refusal stays in the menu. Finishing rewards the pet and saves it, once per run. Leaving midway gives and costs nothing. Hiding the app pauses a run until the player resumes it.
+- Steering: the on-screen controls of a minigame report which way is held; with two held, the last pressed counts. Any change of the minigame session, such as a pause, lets go of them, because the controls disappear without hearing the finger lift.
 - Background: when the app goes to `paused`, the pet is caught up to the clock's time and saved. Ticks alone don't save.
 - Reminder: when the player has said yes, every save looks ahead for the next need to drop below 20 and replaces the one scheduled notification with it. With no such need, the old one is just cancelled.
 - Reminder offer: closing the first away note offers reminders, once. The answer is saved; a yes then opens the system's permission prompt and schedules. Closing the app without answering asks again after the next away note.

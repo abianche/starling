@@ -35,10 +35,10 @@ class CatchRun {
   static const length = 45.0;
 
   /// The height of the basket's rim, where drops are caught.
-  static const rimY = 284.0;
+  static const rimY = 252.0;
 
   /// The height at which a missed drop hits the ground and is gone.
-  static const groundY = 300.0;
+  static const groundY = 268.0;
 
   /// The lean that takes the basket all the way to a side, in radians (20°).
   static const _fullTilt = math.pi / 9;
@@ -48,6 +48,13 @@ class CatchRun {
 
   /// How quickly the basket follows the tilt; higher is quicker and shakier.
   static const _follow = 12.0;
+
+  /// How fast the buttons move the basket, in game pixels a second.
+  static const _steerSpeed = 160.0;
+
+  /// How far the player has to lean, from where the device was when a button was
+  /// last held, for the tilt to move the basket again (10°).
+  static const _deliberateLean = math.pi / 18;
 
   /// How far from the basket's centre a drop can land in it. Wider for fruit
   /// than for rocks, so a close call goes the player's way.
@@ -69,6 +76,10 @@ class CatchRun {
 
   double _time = 0;
   double _basketX = _centre;
+
+  /// The tilt when a button was last held, or null while the tilt is in charge.
+  double? _steeredAt;
+
   int _caught = 0;
   int _hit = 0;
   double? _lastCatch;
@@ -103,18 +114,41 @@ class CatchRun {
   }
 
   /// Moves the run on by [dt] seconds with the device leaning by [tilt] radians
-  /// to the right.
-  void update(double dt, double tilt) {
+  /// to the right, and the player pressing the buttons towards [steer]: -1 for
+  /// left, 1 for right and 0 for neither.
+  ///
+  /// A button moves the basket from where it is, and there it stays until the
+  /// player leans the device on purpose.
+  void update(double dt, double tilt, {int steer = 0}) {
     _time = math.min(_time + dt, length);
 
     final reach = _centre - _basketMargin;
-    final target = _centre + (tilt / _fullTilt).clamp(-1.0, 1.0) * reach;
-    _basketX += (target - _basketX) * (1 - math.exp(-_follow * dt));
+    if (steer != 0) {
+      _steeredAt = tilt;
+      _basketX = (_basketX + steer * _steerSpeed * dt).clamp(
+        _centre - reach,
+        _centre + reach,
+      );
+    } else if (_tiltInCharge(tilt)) {
+      _steeredAt = null;
+      final target = _centre + (tilt / _fullTilt).clamp(-1.0, 1.0) * reach;
+      _basketX += (target - _basketX) * (1 - math.exp(-_follow * dt));
+    }
 
     while (_landed < drops.length && drops[_landed].landsAt <= _time) {
       _land(drops[_landed++]);
     }
     _missed.removeWhere((drop) => drop.yAt(_time) >= groundY);
+  }
+
+  bool _tiltInCharge(double tilt) => switch (_steeredAt) {
+    null => true,
+    final steeredAt => (tilt - steeredAt).abs() > _deliberateLean,
+  };
+
+  /// Tells the run that the tilt is measured from a new angle, which is 0 now.
+  void tiltRestarted() {
+    if (_steeredAt != null) _steeredAt = 0;
   }
 
   void _land(Drop drop) {

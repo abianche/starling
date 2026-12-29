@@ -7,11 +7,12 @@ import 'package:flame/components.dart';
 import '../../../services/motion.dart';
 import '../../../state/minigame_session.dart';
 import '../../../state/motion.dart';
+import '../../../state/steering.dart';
 import '../minigame_component.dart';
 import 'catch_run.dart';
 import 'tilt.dart';
 
-/// Catch: the player leans the device to move a basket under falling fruit and
+/// Catch: the player leans the device, or holds on-screen buttons, to move a basket under falling fruit and
 /// away from rocks.
 class CatchMinigame extends MinigameComponent {
   CatchMinigame({math.Random? random})
@@ -68,6 +69,7 @@ class CatchMinigame extends MinigameComponent {
     if (_readings != null) return;
     // The player may hold the device another way after a pause.
     _tilt = Tilt();
+    run.tiltRestarted();
     _readings = _motion.gravity.listen((gravity) => _tilt.add(gravity));
     unawaited(_motion.keepScreenOn(true));
   }
@@ -83,7 +85,15 @@ class CatchMinigame extends MinigameComponent {
   void update(double dt) {
     super.update(dt);
     if (run.over) return;
-    run.update(dt, _tilt.angle);
+    run.update(
+      dt,
+      _tilt.angle,
+      steer: switch (ref.read(steeringProvider)) {
+        Steer.left => -1,
+        Steer.right => 1,
+        null => 0,
+      },
+    );
     if (run.over) finish(run.score);
   }
 

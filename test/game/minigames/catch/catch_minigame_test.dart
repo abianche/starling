@@ -14,6 +14,7 @@ import 'package:starling/game/starling_game.dart';
 import 'package:starling/state/clock.dart';
 import 'package:starling/state/minigame_session.dart';
 import 'package:starling/state/motion.dart';
+import 'package:starling/state/steering.dart';
 
 import '../../../data/fake_save_repository.dart';
 import '../../../domain/raised_pet.dart';
@@ -119,6 +120,33 @@ void main() {
       motion.lean(5);
       game.update(1);
       expect(run.basketX, lessThan(80));
+    },
+  );
+
+  tester.testGameWidget(
+    'the buttons move the basket, and a pause lets go of them',
+    verify: (game, tester) async {
+      final run = (await start(game, tester)).run;
+      final steering = container.read(steeringProvider.notifier);
+
+      steering.press(Steer.left);
+      game.update(0.25);
+      final left = run.basketX;
+      expect(left, lessThan(60));
+
+      steering
+        ..release(Steer.left)
+        ..press(Steer.right);
+      game.update(0.1);
+      final right = run.basketX;
+      expect(right, greaterThan(left));
+
+      session().pause();
+      await tester.pump();
+      session().resume();
+      await tester.pump();
+      game.update(0.5);
+      expect(run.basketX, right);
     },
   );
 

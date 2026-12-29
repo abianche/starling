@@ -127,6 +127,8 @@
   "minigameRefusalEnergy": "{name} ha poca energia. Prima un po' di riposo?",
   "minigameRefusalMood": "{name} non ha voglia di giocare. Prima una coccola?",
   "minigameLeave": "Esci",
+  "catchMoveLeft": "Sposta a sinistra",
+  "catchMoveRight": "Sposta a destra",
   "minigamePaused": "In pausa",
   "minigameResume": "Riprendi",
   "minigameResultsTitle": "Bella partita!",

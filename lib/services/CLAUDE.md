@@ -26,5 +26,5 @@ Wraps the platform services the game uses. Today that is local notifications, fo
 ## Related
 
 - [lib/state](../state/CLAUDE.md): schedules the reminder after each save and asks the player about it.
-- [lib/game](../game/CLAUDE.md): Catch, played by tilting.
+- [lib/game](../game/CLAUDE.md): Catch, which can be played by tilting.
 - [Architecture](../../docs/ARCHITECTURE.md) › Notifications: the behaviour per platform.
