@@ -9,6 +9,7 @@ import '../../../state/minigame_session.dart';
 import '../../../state/motion.dart';
 import '../../../state/steering.dart';
 import '../minigame_component.dart';
+import '../time_bar.dart';
 import 'catch_run.dart';
 import 'tilt.dart';
 
@@ -99,8 +100,6 @@ class CatchMinigame extends MinigameComponent {
 
   static final _sky = Paint()..color = const Color(0xFFBFE6FA);
   static final _grass = Paint()..color = const Color(0xFF5FB36A);
-  static final _ink = Paint()..color = const Color(0xFF1E1633);
-  static final _timeLeft = Paint()..color = const Color(0xFFF7C948);
 
   /// The sideways steps of the basket after a rock, in whole game pixels, and
   /// how long each one lasts in seconds.
@@ -126,7 +125,7 @@ class CatchMinigame extends MinigameComponent {
     if ((run.sinceCatch ?? double.infinity) < _sparkleTime) {
       _draw(canvas, _sparkle, basketX, CatchRun.rimY - 8);
     }
-    _drawTimeLeft(canvas);
+    drawTimeBar(canvas, 1 - run.time / CatchRun.length);
   }
 
   /// Draws [sprite] centred on ([x], [y]), moved to the nearest whole game
@@ -135,20 +134,4 @@ class CatchMinigame extends MinigameComponent {
     canvas,
     position: (Vector2(x, y) - sprite.srcSize / 2)..round(),
   );
-
-  /// A bar in the top left corner that empties as the time runs out.
-  void _drawTimeLeft(Canvas canvas) {
-    const frame = Rect.fromLTWH(6, 8, 92, 8);
-    final left = 1 - run.time / CatchRun.length;
-    canvas.drawRect(frame, _ink);
-    canvas.drawRect(
-      Rect.fromLTWH(
-        frame.left + 1,
-        frame.top + 1,
-        ((frame.width - 2) * left).roundToDouble(),
-        frame.height - 2,
-      ),
-      _timeLeft,
-    );
-  }
 }
