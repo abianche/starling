@@ -108,6 +108,8 @@ Each minigame lasts 30–90 seconds, uses some Energy, raises Mood and grows one
 
 **Playing.** The Play button opens a menu of the minigames. Locked ones say from which stage they open, and ones not made yet say "Coming soon". A refusal is a gentle line in the menu. The player can leave a game midway: it costs and gives nothing, and doesn't count as a play. A game left in the background stays paused until the player resumes it. At the end, back in the room, the results show the score as a percentage, the stat's growth if there was any, and the coins. The evolution moment and the away note wait while the menu, a game or its results are open.
 
+**Catch.** Leaning the device sideways moves a basket at the bottom of the screen; the angle it's held at when the game starts, or goes on after a pause, is the middle. Fruit and rocks fall faster and more often as the 45 seconds go by. The score is the fruit caught minus the rocks hit, out of all the fruit that fell, and never below 0. A bar shows the time left, a sparkle marks a catch and the basket shakes when a rock hits it.
+
 ## Neglect, sickness and fairness
 
 The creature never dies from neglect. Neglect costs care quality and the well-cared-for adult form, never the save. This is a fixed rule, with no permadeath option.
@@ -132,6 +134,7 @@ Exact numbers for the rules above, so the domain can test them. They are tuned i
 - **Sickness cure:** medicine, once per sickness, then 60 minutes of sleep (nap or night) in total, across several naps if needed.
 - **Coins:** a new egg starts with 30 coins; medicine costs 15. A player who can't afford it gets it free.
 - **Minigames:** each play costs 10 Energy and 5 Hygiene and gives +10 Mood. The creature refuses below 20 Energy, below 20 Mood or while sick, checked only at the start; for now it also plays while napping or asleep at night, and stays asleep. A finished play always gives its coins and Mood, but a creature that got sick during it doesn't grow, and that play doesn't count towards the day's. A play counts on the day it ends; the daily play counter resets at local midnight. Growth and coins round to the nearest whole number.
+- **Catch:** one drop in four is a rock. Drops land from every 1.3 to every 0.65 seconds and fall from 75 to 180 game pixels a second, start to end. A lean of 20° takes the basket all the way to a side. Every run can be played perfectly.
 - **Egg:** hatches 10 minutes after it's laid; each tap takes 5 seconds off, at most 5 minutes in total. It has no needs, sleep or care, so the room shows only the egg and a hint to warm it. It hatches on time even while the player is away, day or night, and its needs start dropping then.
 - **Name:** asked as soon as the player sees the hatched creature, before the away note, and can't be skipped: 1–12 characters as the player sees them, without the spaces around them.
 - **Line ties on day 4:** Bond wins, then Smarts, then Agility, then Strength.
