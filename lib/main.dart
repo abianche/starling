@@ -29,6 +29,7 @@ import 'ui/naming_overlay.dart';
 import 'ui/need_bars_overlay.dart';
 import 'ui/reminder_offer_overlay.dart';
 import 'ui/reminder_text.dart';
+import 'ui/save_warning_overlay.dart';
 import 'ui/unreadable_save_screen.dart';
 
 Future<void> main() async {
@@ -128,6 +129,7 @@ class _GameState extends ConsumerState<_Game> {
           if (debugTools)
             Overlays.debugPanel: (context, game) => const DebugPanelOverlay(),
           Overlays.minigame: (context, game) => const MinigameOverlay(),
+          Overlays.saveWarning: (context, game) => const SaveWarningOverlay(),
           Overlays.reminderOffer: (context, game) =>
               const ReminderOfferOverlay(),
           Overlays.awayNote: (context, game) => const AwayNoteOverlay(),
@@ -140,6 +142,7 @@ class _GameState extends ConsumerState<_Game> {
           Overlays.eggHint,
           if (debugTools) Overlays.debugPanel,
           Overlays.minigame,
+          Overlays.saveWarning,
           Overlays.reminderOffer,
           // Last, so they show over the debug panel after a jump.
           Overlays.awayNote,

@@ -42,7 +42,7 @@ Each area with real logic gets a `CLAUDE.md` with its flows, rules and reasons, 
 - [lib/domain](../lib/domain/CLAUDE.md): the pure Dart pet state and game rules.
 - [lib/game](../lib/game/CLAUDE.md): the Flame game, its pixel-perfect camera and scene routes.
 - [lib/services](../lib/services/CLAUDE.md): the local notifications, and the accelerometer for tilt controls.
-- [lib/state](../lib/state/CLAUDE.md): the Riverpod providers for the pet, its save, the away note, the evolution moment, the minigame session and its on-screen steering, the reminder, the device's motion, the clock and the pet lab.
+- [lib/state](../lib/state/CLAUDE.md): the Riverpod providers for the pet, its save, the away note, the evolution moment, the minigame session and its on-screen steering, the reminder, the save warning, the device's motion, the clock and the pet lab.
 - [lib/ui](../lib/ui/CLAUDE.md): the overlays and their shared pixel-art theme.
 
 ## Code rules
@@ -88,6 +88,7 @@ Who owns what:
 - `SaveRepository` stores the pet state, genome included, as versioned JSON together with `lastSeen` and the player's answer about reminders. It saves after every action and when the app goes to the background (`AppLifecycleState.paused`).
 - The save is one file, `save.json`, in the app support directory (`getApplicationSupportDirectory()` from `path_provider`). Each flavor has its own app identity on every platform (app ID on Android, bundle ID on iOS), so development and production never share a save.
 - Saving is atomic: write `save.json.tmp`, flush it to disk, then rename it over `save.json`. A crash at any point leaves either the old save or the new one, never half a file.
+- A save that fails while playing (e.g. a full device) keeps the pet in memory and the old save on disk. The player is told once, and the next save tries again.
 - The save is loaded before the app runs. A save that can't be read (damaged, or from a newer format version) is kept untouched: the game doesn't start and a screen says the save is safe, so nothing ever writes over it.
 - The save is not excluded from OS cloud backups (Android Auto Backup and device transfer, iCloud) yet; whether to allow or exclude them is [#74](https://github.com/abianche/starling/issues/74).
 - Every save goes through this one interface, so an optional online feature such as cloud backup can be added later without touching game logic.

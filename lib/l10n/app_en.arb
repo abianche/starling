@@ -112,6 +112,18 @@
   "@unreadableSaveBody": {
     "description": "Text of the screen shown when the save file can't be read: the file is kept untouched, and the player can try updating the game."
   },
+  "saveWarningTitle": "Couldn't save",
+  "@saveWarningTitle": {
+    "description": "Title of the panel shown when saving the pet fails while playing."
+  },
+  "saveWarningBody": "The latest changes aren't saved yet. The game will try again as you play. If your device is full, freeing up some space can help.",
+  "@saveWarningBody": {
+    "description": "Text of the panel shown when saving the pet fails while playing, e.g. because the device's storage is full. Calm, and never blames the player."
+  },
+  "saveWarningDismiss": "OK",
+  "@saveWarningDismiss": {
+    "description": "Button that closes the panel about a failed save."
+  },
   "awayNoteTitle": "Welcome back!",
   "@awayNoteTitle": {
     "description": "Title of the note shown when the player comes back after 30 minutes or more."
