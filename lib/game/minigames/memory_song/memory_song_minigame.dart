@@ -24,6 +24,9 @@ class MemorySongMinigame extends MinigameComponent {
 
   late final Map<PetLook, Sprite> _pet;
 
+  /// How far everything but the time bar is moved up, clear of a system bar.
+  double _lift = 0;
+
   @override
   Future<void> onLoad() async {
     final game = findGame()! as RiverpodGameMixin;
@@ -36,7 +39,7 @@ class MemorySongMinigame extends MinigameComponent {
         SongKeyComponent(
           key,
           run,
-          position: Vector2(10 + column * 84, 184 + row * 66),
+          position: Vector2(10 + column * 84, _keysY + row * 66),
         ),
       );
     }
@@ -58,6 +61,13 @@ class MemorySongMinigame extends MinigameComponent {
   @override
   void update(double dt) {
     super.update(dt);
+    final lift = bottomInset;
+    if (lift != _lift) {
+      for (final key in children.whereType<SongKeyComponent>()) {
+        key.y += _lift - lift;
+      }
+      _lift = lift;
+    }
     if (run.over) return;
     run.update(dt);
     if (run.over) finish(run.score);
@@ -72,6 +82,9 @@ class MemorySongMinigame extends MinigameComponent {
   /// The top of the floor.
   static const _floorY = 136.0;
 
+  /// The top of the first row of keys.
+  static const _keysY = 184.0;
+
   /// How high the creature hops with each note it sings.
   static const _hop = 4.0;
 
@@ -79,9 +92,12 @@ class MemorySongMinigame extends MinigameComponent {
   void render(Canvas canvas) {
     canvas
       ..drawRect(size.toRect(), _wall)
-      ..drawRect(Rect.fromLTRB(0, _floorY, width, height), _floor);
+      ..save()
+      ..translate(0, -_lift)
+      ..drawRect(Rect.fromLTRB(0, _floorY, width, height + _lift), _floor);
     _drawPet(canvas);
     if (run.phase != SongPhase.singing) _drawNotes(canvas);
+    canvas.restore();
     drawTimeBar(canvas, 1 - run.time / MemorySongRun.length);
   }
 
