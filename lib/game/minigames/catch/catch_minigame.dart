@@ -7,12 +7,13 @@ import 'package:flame/components.dart';
 import '../../../services/motion.dart';
 import '../../../state/minigame_session.dart';
 import '../../../state/motion.dart';
+import '../../../state/steering.dart';
 import '../minigame_component.dart';
 import 'catch_run.dart';
 import 'tilt.dart';
 
-/// Catch: the player leans the device to move a basket under falling fruit and
-/// away from rocks.
+/// Catch: the player leans the device, or holds on-screen buttons, to move a
+/// basket under falling fruit and away from rocks.
 class CatchMinigame extends MinigameComponent {
   CatchMinigame({math.Random? random})
     : run = CatchRun(random ?? math.Random());
@@ -68,6 +69,7 @@ class CatchMinigame extends MinigameComponent {
     if (_readings != null) return;
     // The player may hold the device another way after a pause.
     _tilt = Tilt();
+    run.tiltRestarted();
     _readings = _motion.gravity.listen((gravity) => _tilt.add(gravity));
     unawaited(_motion.keepScreenOn(true));
   }
@@ -83,7 +85,15 @@ class CatchMinigame extends MinigameComponent {
   void update(double dt) {
     super.update(dt);
     if (run.over) return;
-    run.update(dt, _tilt.angle);
+    run.update(
+      dt,
+      _tilt.angle,
+      steer: switch (ref.read(steeringProvider)) {
+        Steer.left => -1,
+        Steer.right => 1,
+        null => 0,
+      },
+    );
     if (run.over) finish(run.score);
   }
 
@@ -102,8 +112,13 @@ class CatchMinigame extends MinigameComponent {
   @override
   void render(Canvas canvas) {
     canvas.drawRect(size.toRect(), _sky);
+    // Above a system bar, like the buttons, so they never cover the play.
+    final lift = bottomInset;
+    canvas
+      ..save()
+      ..translate(0, -lift);
     canvas.drawRect(
-      Rect.fromLTRB(0, CatchRun.groundY - 4, width, height),
+      Rect.fromLTRB(0, CatchRun.groundY - 4, width, height + lift),
       _grass,
     );
     for (final drop in run.falling) {
@@ -116,6 +131,7 @@ class CatchMinigame extends MinigameComponent {
     if ((run.sinceCatch ?? double.infinity) < _sparkleTime) {
       _draw(canvas, _sparkle, basketX, CatchRun.rimY - 8);
     }
+    canvas.restore();
     _drawTimeLeft(canvas);
   }
 

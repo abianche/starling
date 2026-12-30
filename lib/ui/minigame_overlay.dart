@@ -7,12 +7,13 @@ import '../game/minigames/minigames.dart';
 import '../l10n/app_localizations.dart';
 import '../state/minigame_session.dart';
 import '../state/pet.dart';
+import 'catch_controls.dart';
 import 'pixel/message_panel.dart';
 import 'pixel/pixel_canvas.dart';
 import 'pixel/pixel_widgets.dart';
 
 /// What the player sees around a minigame: the menu, the button to leave a
-/// running game, the panel over a paused one and the results.
+/// running game and its controls, the panel over a paused one and the results.
 class MinigameOverlay extends ConsumerWidget {
   const MinigameOverlay({super.key});
 
@@ -21,7 +22,14 @@ class MinigameOverlay extends ConsumerWidget {
       switch (ref.watch(minigameSessionProvider)) {
         null => const SizedBox.shrink(),
         MinigameMenu(:final refusal) => _Menu(refusal: refusal),
-        MinigamePlaying(paused: false) => const _LeaveButton(),
+        MinigamePlaying(paused: false, :final game) => PixelCanvas(
+          child: Stack(
+            children: [
+              if (game == Minigame.catchFruit) const CatchControls(),
+              const _LeaveButton(),
+            ],
+          ),
+        ),
         MinigamePlaying(paused: true) => const _Paused(),
         final MinigameResults results => _Results(results),
       };
@@ -109,15 +117,13 @@ class _LeaveButton extends ConsumerWidget {
   const _LeaveButton();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => PixelCanvas(
-    child: Align(
-      alignment: Alignment.topRight,
-      child: Padding(
-        padding: const EdgeInsets.all(4),
-        child: PixelButton(
-          onPressed: ref.read(minigameSessionProvider.notifier).close,
-          label: AppLocalizations.of(context).minigameLeave,
-        ),
+  Widget build(BuildContext context, WidgetRef ref) => Align(
+    alignment: Alignment.topRight,
+    child: Padding(
+      padding: const EdgeInsets.all(4),
+      child: PixelButton(
+        onPressed: ref.read(minigameSessionProvider.notifier).close,
+        label: AppLocalizations.of(context).minigameLeave,
       ),
     ),
   );

@@ -664,6 +664,14 @@
   "@minigameLeave": {
     "description": "Button that leaves a running minigame and goes back to the room."
   },
+  "catchMoveLeft": "Move left",
+  "@catchMoveLeft": {
+    "description": "Screen reader label of the button that moves the basket left in Catch."
+  },
+  "catchMoveRight": "Move right",
+  "@catchMoveRight": {
+    "description": "Screen reader label of the button that moves the basket right in Catch."
+  },
   "minigamePaused": "Paused",
   "@minigamePaused": {
     "description": "Title of the panel over a paused minigame."

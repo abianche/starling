@@ -28,17 +28,9 @@ class PixelCanvas extends StatelessWidget {
           canvas: constraints.biggest,
           devicePixelRatio: dpr,
         );
-        final size = constraints.biggest;
-        final game = grid.origin & (gameResolution * grid.pixel);
-        // The part of each edge under a notch or system bar, in whole game
-        // pixels. Usually the letterbox already covers it.
-        double inset(double covered) =>
-            (covered / grid.pixel - 1e-6).ceilToDouble().clamp(0, 1e9);
-        final insets = EdgeInsets.fromLTRB(
-          inset(safe.left - game.left),
-          inset(safe.top - game.top),
-          inset(safe.right - (size.width - game.right)),
-          inset(safe.bottom - (size.height - game.bottom)),
+        final insets = grid.insets(
+          canvas: constraints.biggest,
+          covered: safe,
         );
         return Stack(
           children: [

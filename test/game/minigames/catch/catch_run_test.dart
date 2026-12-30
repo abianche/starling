@@ -72,6 +72,74 @@ void main() {
     }
   });
 
+  test('a perfect score can be reached with the buttons alone', () {
+    for (var seed = 0; seed < 50; seed++) {
+      final run = CatchRun(math.Random(seed));
+      while (!run.over) {
+        final next = run.drops
+            .where((drop) => drop.landsAt > run.time)
+            .firstOrNull;
+        var steer = 0;
+        if (next != null) {
+          final off = next.x - run.basketX;
+          steer = next.kind == DropKind.rock
+              // Just far enough to let it pass.
+              ? (off.abs() > 18 ? 0 : (next.x < 90 ? 1 : -1))
+              : (off.abs() < 3 ? 0 : off.sign.toInt());
+        }
+        run.update(_frame, 0, steer: steer);
+      }
+      expect(run.score, 1, reason: 'seed $seed');
+    }
+  });
+
+  group('the buttons', () {
+    const degree = math.pi / 180;
+
+    test('leave the basket where it is when released', () {
+      final run = CatchRun(math.Random(1))..update(0.25, 0, steer: 1);
+      final x = run.basketX;
+      expect(x, greaterThan(120));
+      // The hand is never quite still.
+      run
+        ..update(1, 5 * degree)
+        ..update(1, -5 * degree);
+      expect(run.basketX, x);
+    });
+
+    test('give way to a clear lean, and to every lean after it', () {
+      final run = CatchRun(math.Random(1))
+        ..update(0.25, 0, steer: 1)
+        ..update(2, -15 * degree);
+      expect(run.basketX, lessThan(50));
+      run.update(2, 0);
+      expect(run.basketX, closeTo(90, 0.1));
+    });
+
+    test('win over the tilt while held', () {
+      final run = CatchRun(math.Random(1))
+        ..update(2, 20 * degree)
+        ..update(0.25, 20 * degree, steer: -1);
+      expect(run.basketX, closeTo(124, 1));
+    });
+
+    test('keep the basket inside the sides', () {
+      final run = CatchRun(math.Random(1))..update(5, 0, steer: 1);
+      expect(run.basketX, 164);
+      run.update(5, 0, steer: -1);
+      expect(run.basketX, 16);
+    });
+
+    test('keep their place when the tilt is measured anew', () {
+      final run = CatchRun(math.Random(1))
+        ..update(0.25, 30 * degree, steer: 1)
+        ..tiltRestarted();
+      final x = run.basketX;
+      run.update(1, 0);
+      expect(run.basketX, x);
+    });
+  });
+
   test('a rock takes away what a fruit gives', () {
     final run = CatchRun(math.Random(1));
     play(run, (next) => next.x);
