@@ -97,6 +97,21 @@ void main() {
   // The game draws the play area higher by the same inset (see
   // catch_minigame_test.dart).
   for (final (systemBar, inset) in [(0.0, 0), (48.0, 24)]) {
+    testWidgets('a finger can lift after the buttons are gone', (tester) async {
+      for (final end in [
+        (TestGesture finger) => finger.up(),
+        (TestGesture finger) => finger.cancel(),
+      ]) {
+        await pump(tester);
+        final finger = await tester.startGesture(
+          tester.getCenter(find.text('<')),
+        );
+        await tester.pumpWidget(const SizedBox());
+        await end(finger);
+        expect(tester.takeException(), isNull);
+      }
+    });
+
     testWidgets('sit under the play area with a system bar of $systemBar', (
       tester,
     ) async {
