@@ -126,7 +126,7 @@ The creature never dies from neglect. Neglect costs care quality and the well-ca
 
 ## Starting values
 
-Exact numbers for the rules above, so the domain can test them. They are tuned in the real-world test (milestone 6).
+Exact numbers for the rules above, so the domain can test them. They are tuned in the real-world test (milestone 7).
 
 - **Sleep:** while asleep, needs drop at a quarter of the awake rate and Energy rises by 1 every 3 minutes.
 - **Naps:** last until Energy is 100, 60 minutes pass or the player wakes the creature.
@@ -173,11 +173,12 @@ MVP-only rules:
 Milestones, one per GitHub milestone:
 
 1. **Simulation core.** Domain model, `Simulator.advance`, sleep and naps, offline catch-up, care, Bond, care quality, coins and sickness, with unit tests. No graphics yet.
-2. **Main room.** A Flame scene with a placeholder creature sprite, need bars and care buttons (food, bath, nap, medicine).
+2. **Main room.** A Flame scene with a placeholder creature sprite, need bars, care buttons (food, bath, nap, medicine) and the pixel-art UI theme.
 3. **Persistence.** Save and load, catch-up on resume, the "while you were away" note, local notifications.
 4. **Life stages.** Egg to adult, the full evolution rules and the debug time speed selector.
 5. **Minigames.** Catch, Memory Song and Tug of War, with growth rewards and diminishing returns.
-6. **Real-world test.** Raise a creature at ×1 speed on a real phone for a week and tune the drop rates by feel.
+6. **Look and feel.** The room, creature animations, minigame art, app icon and splash.
+7. **Real-world test.** Raise a creature at ×1 speed on a real phone for a week and tune the drop rates by feel.
 
 After the MVP: procedural pets and the pet lab (GitHub milestone M8), Elder, generations and Hall of Fame, sulking, holiday mode, a settings screen, Bubble Bath, Hide and Seek, room decoration, audio.
 
