@@ -1,16 +1,21 @@
 # fastlane docs: https://docs.fastlane.tools
-# Setup and usage: docs/environments.md › Upload to TestFlight.
+# Setup and usage: docs/environments.md › Upload to TestFlight. All lanes: FASTLANE.md.
 
 default_platform(:ios)
 
+EXTERNAL_GROUP = "Close friends"
+
 platform :ios do
-  desc "Build the production IPA and upload it to TestFlight"
+  desc "Build the production IPA, upload it and its release notes to TestFlight, and tag the commit"
   lane :beta do
     ensure_git_branch(branch: "^main$")
     ensure_git_status_clean
 
-    # Before the build, so a missing key fails early.
+    # Before the build, so a missing key or release notes fail early.
     app_store_connect_api_key
+    notes = release_notes
+    ensure_new_tag
+    commit = last_git_commit[:commit_hash]
 
     # `flutter build ipa` succeeds even when the IPA export fails; the clean
     # makes sure there is no old IPA to upload.
@@ -18,6 +23,203 @@ platform :ios do
     sh("flutter", "pub", "get")
     sh("flutter", "build", "ipa", "--flavor", "production")
 
-    upload_to_testflight(ipa: "../build/ios/ipa/starling.ipa")
+    upload_to_testflight(
+      ipa: "../build/ios/ipa/starling.ipa",
+      localized_build_info: notes.transform_values { |text| { whats_new: text } }
+    )
+    tag_upload(commit: commit)
   end
+
+  desc "Send the TestFlight build to the external testers, without a new build"
+  lane :external do
+    ensure_git_branch(branch: "^main$")
+    ensure_git_status_clean
+    app_store_connect_api_key
+
+    # fastlane would wait forever for a build that was never uploaded, and
+    # report success for a group that doesn't exist.
+    build = app.get_builds(filter: { version: build_number, "preReleaseVersion.version": version_name }).first
+    UI.user_error!("#{version} is not ready on TestFlight. Upload it with the beta lane first") unless build&.processing_state == "VALID"
+    unless app.get_beta_groups.any? { |group| group.name == EXTERNAL_GROUP }
+      UI.user_error!("TestFlight has no group named #{EXTERNAL_GROUP}")
+    end
+
+    upload_to_testflight(
+      distribute_only: true,
+      app_version: version_name,
+      build_number: build_number,
+      distribute_external: true,
+      groups: [EXTERNAL_GROUP],
+      notify_external_testers: true
+    )
+  end
+
+  desc "Upload the App Store listing: text, any screenshots, category and age rating"
+  lane :listing do
+    app_store_connect_api_key
+    ensure_no_submitted_version
+
+    # In minutes. fastlane waits 20 before it retries a screenshot that App
+    # Store Connect failed to create.
+    ENV["SPACESHIP_SCREENSHOT_UPLOAD_TIMEOUT"] = "2"
+
+    upload_to_app_store(
+      **version_options,
+      overwrite_screenshots: true,
+      app_rating_config_path: "fastlane/age_rating.json"
+    )
+  end
+
+  desc "Upload the App Store header and search results art"
+  lane :art do
+    app_store_connect_api_key
+    ensure_no_submitted_version
+
+    placements = {
+      "PRODUCT_PAGE_HEADER_ASSET" => "../docs/store/app-store-header.png",
+      "APP_STORE_SEARCH_RESULTS_ASSET" => "../docs/store/app-store-search.png"
+    }
+    upload_to_app_store(
+      app_version: version_name,
+      creative_assets: %w[en-US it].product(placements.to_a).map do |language, (type, path)|
+        { locale: language, path: path, placement_type: type, placement_group: "DEFAULT_PROFILE" }
+      end,
+      overwrite_creative_assets: true,
+      skip_binary_upload: true,
+      skip_metadata: true,
+      skip_screenshots: true,
+      run_precheck_before_submit: false
+    )
+  end
+
+  desc "Submit the TestFlight build for review with its text and release notes"
+  lane :submit do
+    ensure_git_branch(branch: "^main$")
+    ensure_git_status_clean
+    app_store_connect_api_key
+    ensure_no_submitted_version
+
+    upload_to_app_store(
+      **version_options,
+      release_notes: release_notes,
+      # The listing lane uploads them.
+      skip_screenshots: true,
+      build_number: build_number,
+      submit_for_review: true
+    )
+
+    # fastlane only prints an error when precheck blocks the submission.
+    UI.user_error!("The version was not submitted for review; see the errors above") unless review_submission
+  end
+
+  desc "Take the submitted version out of review"
+  lane :withdraw do
+    app_store_connect_api_key
+    submission = review_submission
+    UI.user_error!("No version is in review") unless submission
+
+    submission.cancel_submission
+    UI.success("Withdrawn from review. App Store Connect can take a few minutes to show it")
+  end
+
+  desc "Release the approved version on the App Store"
+  lane :release do
+    app_store_connect_api_key
+    approved = app.get_pending_release_app_store_version
+    unless approved&.app_version_state == Spaceship::ConnectAPI::AppStoreVersion::AppVersionState::PENDING_DEVELOPER_RELEASE
+      UI.user_error!("No approved version is waiting for release")
+    end
+
+    approved.create_app_store_version_release_request
+    UI.success("Released version #{approved.version_string}")
+  end
+
+  # upload_to_app_store would rename a version waiting for review and change its
+  # text before failing on the locked screenshots.
+  private_lane :ensure_no_submitted_version do
+    states = Spaceship::ConnectAPI::AppStoreVersion::AppVersionState
+    submitted = app.get_app_store_versions(
+      filter: {
+        platform: Spaceship::ConnectAPI::Platform::IOS,
+        appVersionState: [
+          states::WAITING_FOR_REVIEW,
+          states::WAITING_FOR_EXPORT_COMPLIANCE,
+          states::IN_REVIEW,
+          states::ACCEPTED,
+          states::PENDING_APPLE_RELEASE,
+          states::PENDING_DEVELOPER_RELEASE,
+          states::PROCESSING_FOR_DISTRIBUTION
+        ].join(",")
+      }
+    ).first
+    next unless submitted
+
+    UI.user_error!(
+      "Version #{submitted.version_string} is already submitted (#{submitted.app_version_state}). " \
+      "Remove it from review or wait for its release, then run this lane again."
+    )
+  end
+
+  # Before the build: a build number is uploaded, and tagged, only once.
+  private_lane :ensure_new_tag do
+    if git_tag_exists(tag: tag) || git_tag_exists(tag: tag, remote: true)
+      UI.user_error!("#{tag} is already tagged. Raise the build number in pubspec.yaml")
+    end
+  end
+
+  private_lane :tag_upload do |options|
+    add_git_tag(tag: tag, message: "Starling #{version} iOS", commit: options[:commit])
+    push_git_tags(tag: tag)
+  end
+end
+
+def version
+  File.read("../../pubspec.yaml")[/^version: (.+)$/, 1]
+end
+
+def version_name
+  version[/^[^+]+/]
+end
+
+def build_number
+  version[/\d+$/]
+end
+
+def tag
+  "#{version}-ios"
+end
+
+def app
+  Spaceship::ConnectAPI::App.find(CredentialsManager::AppfileConfig.try_fetch_value(:app_identifier))
+end
+
+def review_submission
+  app.get_in_progress_review_submissions(platform: Spaceship::ConnectAPI::Platform::IOS)
+     .find(&:includes_app_store_version?)
+end
+
+# "What to Test" on TestFlight and "What's New" on the App Store.
+def release_notes
+  %w[en-US it].to_h do |language|
+    path = "release_notes/#{language}/#{build_number}.txt"
+    UI.user_error!("Missing release notes: ios/fastlane/#{path}") unless File.exist?(path)
+    [language, File.read(path)]
+  end
+end
+
+# What listing and submit both send to the version in pubspec.yaml.
+def version_options
+  # The description is the same as on Play.
+  play = "../../android/fastlane/metadata/android"
+  {
+    app_version: version_name,
+    description: {
+      "en-US" => File.read("#{play}/en-US/full_description.txt"),
+      "it" => File.read("#{play}/it-IT/full_description.txt")
+    },
+    skip_binary_upload: true,
+    automatic_release: false,
+    # precheck can't read in-app purchases with an API key.
+    precheck_include_in_app_purchases: false
+  }
 end

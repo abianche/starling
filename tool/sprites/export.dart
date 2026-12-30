@@ -1,4 +1,4 @@
-/// Writes every sprite and app icon in the catalog as a PNG.
+/// Writes every sprite, app icon and store picture in the catalog as a PNG.
 ///
 /// Run from the repository root: `dart run tool/sprites/export.dart`.
 library;

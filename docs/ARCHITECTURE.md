@@ -28,7 +28,7 @@ lib/
   ui/          # Flutter widgets shown as Flame overlays: need bars, care buttons, menus
   services/    # platform services: local notifications, motion
 test/          # mirrors lib/; test/tool/ covers tool/
-tool/sprites/  # the sprite script: exports the item and icon PNGs in assets/images/ and the app icon (see its README)
+tool/sprites/  # the sprite script: exports the item and icon PNGs in assets/images/, the app icon and the store art (see its README)
 assets/images/ # exported items and icons, committed
 assets/fonts/  # the UI's pixel font and its license
 ```
@@ -49,7 +49,7 @@ Each area with real logic gets a `CLAUDE.md` with its flows, rules and reasons, 
 
 - `lib/domain/` imports no Flutter or Flame. Every game rule (need decay, sleep, sickness, growth, evolution) lives there and has unit tests.
 - Domain code gets the current time as input, never reads the clock itself, so tests and the debug time speed can advance it.
-- `lib/art/` imports no Flutter or Flame either. It draws the creature and its egg; Flame turns each drawing into a sprite once per creature and look, then reuses it. Only items, icons and the app icon are exported as PNGs.
+- `lib/art/` imports no Flutter or Flame either. It draws the creature and its egg; Flame turns each drawing into a sprite once per creature and look, then reuses it. Only items, icons, the app icon and the store art are exported as PNGs.
 - Flame components and widgets show state and forward player actions; they don't decide rules.
 - Each minigame is its own Flame component, reached through Flame's `RouterComponent`.
 - Only `lib/ui/` produces user-facing text.

@@ -5,6 +5,7 @@ import 'package:starling/art/pixels.dart';
 
 import '../../tool/sprites/catalog.dart';
 import '../../tool/sprites/png.dart';
+import '../../tool/sprites/store_art.dart';
 
 void main() {
   test('the committed PNGs are exactly what the script exports', () {
@@ -14,6 +15,10 @@ void main() {
         ...Directory(itemsDir).listSync(),
         ...Directory('android/app/src').listSync(recursive: true),
         ...Directory('ios/Runner').listSync(recursive: true),
+        ...Directory(appStoreArtDir).listSync(),
+        // Not recursive: the screenshots go in folders of their own.
+        for (final language in ['en-US', 'it-IT'])
+          ...Directory(playImagesDir(language)).listSync(),
       ])
         if (f.path.endsWith('.png')) f.path,
     };
