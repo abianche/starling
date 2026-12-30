@@ -80,8 +80,8 @@ class _SteerButtonState extends ConsumerState<_SteerButton> {
   }
 
   void _lift(PointerEvent event) {
-    // A finger can outlast the controls: they go when the run ends or pauses,
-    // which already lets go of the steering.
+    // A finger still down when the run ends or pauses lifts after the button is
+    // gone, and the steering has let go by then.
     if (!mounted) return;
     setState(() => _fingers.remove(event.pointer));
     if (_fingers.isEmpty) {

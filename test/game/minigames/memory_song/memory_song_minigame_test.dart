@@ -136,6 +136,32 @@ void main() {
   );
 
   tester.testGameWidget(
+    'the keys stay above a system bar and can be tapped there',
+    verify: (game, tester) async {
+      final run = await start(game, tester);
+      // In physical pixels: 24 game pixels.
+      tester.view.padding = const FakeViewPadding(bottom: 96);
+      await tester.pump();
+      waitForTurn(game, run);
+
+      final keys = game.descendants().whereType<SongKeyComponent>();
+      for (final key in keys) {
+        expect(
+          key.absolutePosition.y + key.height,
+          lessThanOrEqualTo(320 - 24),
+        );
+      }
+      await tap(game, tester, run.sequence.single);
+      expect(run.rounds, 1);
+
+      tester.view.padding = FakeViewPadding.zero;
+      await tester.pump();
+      game.update(1 / 60);
+      expect(keys.first.y, 184);
+    },
+  );
+
+  tester.testGameWidget(
     'the round is sung again after a pause',
     verify: (game, tester) async {
       final run = await start(game, tester);
