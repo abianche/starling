@@ -110,6 +110,8 @@ Each minigame lasts 30–90 seconds, uses some Energy, raises Mood and grows one
 
 **Catch.** Leaning the device sideways moves a basket at the bottom of the screen; the angle it's held at when the game starts, or goes on after a pause, is the middle. Two buttons on the ground, one in each corner, move the basket too while held. Both ways work in the same game with nothing to set: after a button the basket stays where it is until the player clearly leans the device. Fruit and rocks fall faster and more often as the 45 seconds go by. The score is the fruit caught minus the rocks hit, out of all the fruit that fell, and never below 0. A bar shows the time left, a sparkle marks a catch and the basket shakes when a rock hits it.
 
+**Memory Song.** Four big keys, each with its own colour, shape and place. The creature hops as each key lights up, then dots appear, one per note, and fill as the player repeats the song. A round done right makes it cheer and adds one note at the end of the same song. After a mistake the right key lights up for a moment, then the game ends. The score is the rounds done right out of 8, and the song goes on past 8 until a mistake or the end of the 60 seconds, which can cut a round short. After a pause the creature sings the round again.
+
 ## Neglect, sickness and fairness
 
 The creature never dies from neglect. Neglect costs care quality and the well-cared-for adult form, never the save. This is a fixed rule, with no permadeath option.
@@ -135,6 +137,7 @@ Exact numbers for the rules above, so the domain can test them. They are tuned i
 - **Coins:** a new egg starts with 30 coins; medicine costs 15. A player who can't afford it gets it free.
 - **Minigames:** each play costs 10 Energy and 5 Hygiene and gives +10 Mood. The creature refuses below 20 Energy, below 20 Mood or while sick, checked only at the start; for now it also plays while napping or asleep at night, and stays asleep. A finished play always gives its coins and Mood, but a creature that got sick during it doesn't grow, and that play doesn't count towards the day's. A play counts on the day it ends; the daily play counter resets at local midnight. Growth and coins round to the nearest whole number.
 - **Catch:** one drop in four is a rock. Drops land from every 1.3 to every 0.65 seconds and fall from 75 to 180 game pixels a second, start to end. A lean of 20° takes the basket all the way to a side. The buttons move it 160 game pixels a second, and a lean of 10° gives it back to the tilt. Every run can be played perfectly either way.
+- **Memory Song:** the first round has one note. Notes follow each other every 0.6 seconds in the first round, 0.03 less each round, down to 0.4. A player who takes 0.8 seconds a key reaches the full score in time.
 - **Egg:** hatches 10 minutes after it's laid; each tap takes 5 seconds off, at most 5 minutes in total. It has no needs, sleep or care, so the room shows only the egg and a hint to warm it. It hatches on time even while the player is away, day or night, and its needs start dropping then.
 - **Name:** asked as soon as the player sees the hatched creature, before the away note, and can't be skipped: 1–12 characters as the player sees them, without the spaces around them.
 - **Line ties on day 4:** Bond wins, then Smarts, then Agility, then Strength.
