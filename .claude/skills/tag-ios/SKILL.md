@@ -8,6 +8,8 @@ argument-hint: "[<commit>]"
 
 Each store upload gets one annotated tag per platform, `<MAJOR.MINOR.PATCH>+<build>-ios` (e.g. `1.3.0+8-ios`), the form `update-changelog` reads. The tag marks the commit that was built and uploaded. See `docs/RELEASE_CHECKLIST.md` › iOS › 5. Tagging and `docs/environments.md` › Versioning.
 
+The `beta` lane in `ios/fastlane/` tags its own upload. Use this skill only when the build reached TestFlight but the tag is missing.
+
 Tags never move. If the tag already exists, stop.
 
 Argument (`$ARGUMENTS`), default: the tip of `origin/main`. The commit to tag.

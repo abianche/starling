@@ -3,7 +3,8 @@
 Generates PNGs, which are committed; the app never runs this script:
 
 - the game's 16-pixel items and icons, into `assets/images/items/`;
-- the app icon in every size, into the Android resources (`android/app/src/main/res/`) and the iOS asset catalog (`ios/Runner/Assets.xcassets/`). Development builds have their own, with a "DEV" band, in `android/app/src/development/res/` and `AppIcon-development`.
+- the app icon in every size, into the Android resources (`android/app/src/main/res/`) and the iOS asset catalog (`ios/Runner/Assets.xcassets/`). Development builds have their own, with a "DEV" band, in `android/app/src/development/res/` and `AppIcon-development`;
+- the store art: the Google Play icon and feature graphic, into `android/fastlane/metadata/android/*/images/`, and the App Store header and search results art, into `docs/store/` ([sizes](../../docs/store/listing.md#art)).
 
 The creature and its egg aren't exported: the app draws them while it runs, with the code in [`lib/art/`](../../lib/art/CLAUDE.md).
 
@@ -19,6 +20,7 @@ dart run tool/sprites/export.dart
 
 - `items.dart`: the items and icons (apple, pear, pebble, coin, drop, ball, moon, bowl, sparkle, basket).
 - `app_icon.dart`: the app icon, its sizes and the scaling to them.
+- `store_art.dart`: the store art.
 - `catalog.dart`: every exported PNG and the file it goes to.
 - `png.dart`: a dependency-free PNG writer, and the reader the test uses.
 

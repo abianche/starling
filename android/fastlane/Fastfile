@@ -1,20 +1,17 @@
 # fastlane docs: https://docs.fastlane.tools
-# Setup and usage: docs/environments.md › Upload with fastlane.
+# Setup and usage: docs/environments.md › Upload with fastlane. All lanes: FASTLANE.md.
 
 default_platform(:android)
 
 platform :android do
-  desc "Build and upload the production bundle and its release notes to Play closed testing"
+  desc "Build the production bundle, upload it and its release notes to Play closed testing, and tag the commit"
   lane :alpha do
     ensure_git_branch(branch: "^main$")
     ensure_git_status_clean
 
-    # supply leaves out a language that has no notes.
-    build = File.read("../../pubspec.yaml")[/^version: .*\+(\d+)$/, 1]
-    Dir["metadata/android/*/"].each do |language|
-      notes = "#{language}changelogs/#{build}.txt"
-      UI.user_error!("Missing release notes: android/fastlane/#{notes}") unless File.exist?(notes)
-    end
+    ensure_release_notes(build: build_number)
+    ensure_new_tag
+    commit = last_git_commit[:commit_hash]
 
     # The clean makes sure there is no old bundle to upload.
     sh("flutter", "clean")
@@ -28,5 +25,107 @@ platform :android do
       skip_upload_images: true,
       skip_upload_screenshots: true
     )
+    tag_upload(commit: commit) unless Supply.config[:validate_only]
   end
+
+  desc "Promote the closed testing release and its release notes to Play open testing"
+  lane :beta do
+    ensure_git_branch(branch: "^main$")
+    ensure_git_status_clean
+
+    promote(from: "alpha", to: "beta")
+  end
+
+  desc "Promote the open testing release and its release notes to production, for everyone"
+  lane :production do
+    ensure_git_branch(branch: "^main$")
+    ensure_git_status_clean
+
+    if releases("production").any? { |release| build?(release, build_number) }
+      UI.user_error!("Build #{build_number} is already in production")
+    end
+    promote(from: "beta", to: "production")
+  end
+
+  desc "Upload the Play store listing: text, images and any screenshots"
+  lane :listing do
+    upload_to_play_store(
+      # supply needs a track with a release, even to upload only the listing.
+      track: "alpha",
+      skip_upload_apk: true,
+      skip_upload_aab: true,
+      skip_upload_changelogs: true,
+      sync_image_upload: true
+    )
+  end
+
+  # supply leaves out a language that has no notes.
+  private_lane :ensure_release_notes do |options|
+    Dir["metadata/android/*/"].each do |language|
+      notes = "#{language}changelogs/#{options[:build]}.txt"
+      UI.user_error!("Missing release notes: android/fastlane/#{notes}") unless File.exist?(notes)
+    end
+  end
+
+  private_lane :promote do |options|
+    ensure_release_notes(build: build_number)
+
+    # supply would also promote a draft release with this build number.
+    current = releases(options[:from]).find { |release| release.status == "completed" }
+    unless current && build?(current, build_number)
+      UI.user_error!("Build #{build_number} is not the current release in the #{options[:from]} track")
+    end
+
+    upload_to_play_store(
+      track: options[:from],
+      track_promote_to: options[:to],
+      version_code: build_number,
+      skip_upload_apk: true,
+      skip_upload_aab: true,
+      skip_upload_metadata: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true
+    )
+  end
+
+  # Before the build: a build number is uploaded, and tagged, only once.
+  private_lane :ensure_new_tag do
+    if git_tag_exists(tag: tag) || git_tag_exists(tag: tag, remote: true)
+      UI.user_error!("#{tag} is already tagged. Raise the build number in pubspec.yaml")
+    end
+  end
+
+  private_lane :tag_upload do |options|
+    add_git_tag(tag: tag, message: "Starling #{version} Android", commit: options[:commit])
+    push_git_tags(tag: tag)
+  end
+end
+
+def version
+  File.read("../../pubspec.yaml")[/^version: (.+)$/, 1]
+end
+
+def build_number
+  version[/\d+$/].to_i
+end
+
+def tag
+  "#{version}-android"
+end
+
+def releases(track)
+  require "supply"
+  require "supply/options"
+  require "supply/reader"
+
+  # supply looks for the metadata folder once, from the directory that first
+  # reads its options, and expects android/.
+  Dir.chdir("..") do
+    Supply.config = FastlaneCore::Configuration.create(Supply::Options.available_options, { track: track })
+  end
+  Supply::Reader.new.track_meta&.releases || []
+end
+
+def build?(release, build)
+  (release.version_codes || []).map(&:to_s).include?(build.to_s)
 end

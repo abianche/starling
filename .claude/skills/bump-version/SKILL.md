@@ -23,5 +23,5 @@ The skill only edits `pubspec.yaml`: it creates no issue, branch, commit or PR. 
 1. Read the current `version:` and compute the new one. Tell the user `old → new`.
 2. Change only the `version:` line in `pubspec.yaml`. Nothing else.
 3. Run `flutter pub get` and confirm `pubspec.lock` is unchanged.
-4. Report `old → new`, and remind the user that an Android release needs Play release notes in English and Italian for the new build number (see `docs/environments.md` › Upload with fastlane). Leave committing to the user. Don't tag; tagging is in `docs/RELEASE_CHECKLIST.md`.
+4. Report `old → new`, and remind the user that a release needs release notes in English and Italian for the new build number, on Android and on iOS (see `docs/environments.md` › Upload with fastlane and › Upload to TestFlight). Leave committing to the user. Don't tag; tagging is in `docs/RELEASE_CHECKLIST.md`.
 5. End with a one-line commit message in a code block, ready to copy, e.g. `chore(pubspec): bump version to 1.2.1+6`.

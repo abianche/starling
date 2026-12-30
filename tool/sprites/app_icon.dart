@@ -11,7 +11,8 @@ import 'package:starling/domain/genome.dart';
 /// Also in `android/app/src/main/res/values/colors.xml`, for the adaptive icon.
 const iconBackground = '#F7C948';
 
-const _genome = Genome(
+/// The creature on the icon, also in the store art.
+const iconGenome = Genome(
   body: BodyGene.round,
   eyes: EyesGene.large,
   wings: WingsGene.folded,
@@ -51,14 +52,14 @@ Map<String, Grid Function()> appIcons() => {
   for (final development in const [false, true]) ...{
     for (final MapEntry(key: density, value: scale) in _densities.entries) ...{
       '${_androidRes(development)}/mipmap-$density/ic_launcher.png': () =>
-          resize(_icon(development), (48 * scale).round()),
+          resize(icon(development: development), (48 * scale).round()),
       '${_androidRes(development)}/mipmap-$density/ic_launcher_foreground.png':
           () => resize(_foreground(_layer, development), (108 * scale).round()),
     },
     for (final (points, scale) in _iosSizes)
       '${_iosIconSet(development)}/'
           'Icon-App-${_number(points)}x${_number(points)}@${scale}x.png': () =>
-          resize(_icon(development), (points * scale).round()),
+          resize(icon(development: development), (points * scale).round()),
   },
 };
 
@@ -92,7 +93,7 @@ String _iosIconSet(bool development) =>
 String _number(double v) => v == v.roundToDouble() ? '${v.toInt()}' : '$v';
 
 /// The whole icon, opaque: the App Store refuses one with transparency.
-Grid _icon(bool development) => [
+Grid icon({bool development = false}) => [
   for (final row in _foreground(_visible, development))
     [for (final c in row) c ?? iconBackground],
 ];
@@ -100,7 +101,7 @@ Grid _icon(bool development) => [
 /// The creature on a clear square of [size] dots, around the same middle at
 /// any size.
 Grid _foreground(int size, bool development) {
-  final pet = creature(genome: _genome, form: CreatureForm.fledgling);
+  final pet = creature(genome: iconGenome, form: CreatureForm.fledgling);
   final g = blank(size, size);
   for (var y = 0; y < size; y++) {
     for (var x = 0; x < size; x++) {

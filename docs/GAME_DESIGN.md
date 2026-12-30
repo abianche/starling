@@ -189,7 +189,7 @@ After the MVP: procedural pets and the pet lab (GitHub milestone M8), Elder, gen
 | Sprite resolution | Creature 64×64 pixels (soft shading, feathers, eyes with irises), items and icons 16×16, backgrounds at 4 pixels per dot |
 | UI style | Overlays look like part of the game: pixel frames, the sprites' palette and a bundled pixel font (Pixelify Sans, OFL), laid out on the game's 180×320 grid at the same scale as the sprites |
 | Screen | Portrait, a fixed 180×320 game-pixel canvas shown at whole-number scale and letterboxed; Android devices and iPhones locked to portrait |
-| Art production | Pixel art generated from parameters, not hand drawings. The app draws the creature and its egg from the genome, stage, form and expression while it runs; items, icons and the app icon are exported as PNGs by a script (`tool/sprites/`, Dart) and committed |
+| Art production | Pixel art generated from parameters, not hand drawings. The app draws the creature and its egg from the genome, stage, form and expression while it runs; items, icons, the app icon and the store art are exported as PNGs by a script (`tool/sprites/`, Dart) and committed |
 | App icon | A plum Fledgling's head on plain gold, drawn by the same code as the pets; development builds add a "DEV" band |
 | Pet look | Procedural: a genome from a seed, cosmetic only and fixed for life |
 | Number of creatures | One at a time |

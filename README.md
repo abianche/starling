@@ -37,8 +37,13 @@ Starling is an offline virtual pet game. Hatch an egg and raise your creature ov
 
 - [Game design](docs/GAME_DESIGN.md): how the game plays, and the source of truth for gameplay.
 - [Architecture](docs/ARCHITECTURE.md): how the code is organized and its rules.
-- [Environments](docs/environments.md): flavors, signing, fastlane and versioning.
+- [Environments](docs/environments.md): flavors, signing, fastlane and versioning. [Fastlane lanes](FASTLANE.md) lists every lane.
+- [Store listing](docs/store/listing.md) and [store privacy forms](docs/store/privacy-forms.md).
 - [Decisions](docs/DECISIONS.md) and [release checklist](docs/RELEASE_CHECKLIST.md).
+
+## Privacy
+
+The game collects no data. See the [privacy policy](PRIVACY.md).
 
 ## License
 
