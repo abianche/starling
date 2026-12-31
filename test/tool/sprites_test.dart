@@ -13,6 +13,7 @@ void main() {
     final committed = {
       for (final f in [
         ...Directory(itemsDir).listSync(),
+        ...Directory(roomDir).listSync(),
         ...Directory('android/app/src').listSync(recursive: true),
         ...Directory('ios/Runner').listSync(recursive: true),
         ...Directory(appStoreArtDir).listSync(),
