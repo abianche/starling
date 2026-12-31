@@ -1,13 +1,15 @@
-import 'package:flame/extensions.dart';
+import 'package:flame/components.dart';
 import 'package:flame_riverpod/flame_riverpod.dart';
 import 'package:flame_test/flame_test.dart';
-import 'package:flutter/widgets.dart' show GlobalKey;
+import 'package:flutter/widgets.dart' show FilterQuality, GlobalKey, Size;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:starling/art/animation.dart';
 import 'package:starling/art/creature.dart';
 import 'package:starling/domain/genome.dart';
 import 'package:starling/domain/pet_state.dart';
 import 'package:starling/game/room/pet_component.dart';
+import 'package:starling/game/room/pet_effects.dart';
 import 'package:starling/game/room/pet_look.dart';
 import 'package:starling/game/room/pet_sprites.dart';
 import 'package:starling/game/room/room_component.dart';
@@ -19,6 +21,14 @@ import 'package:starling/state/pet.dart';
 import '../../data/fake_save_repository.dart';
 import '../../state/fake_clock.dart';
 import '../../domain/raised_pet.dart';
+
+/// How many different frames the animations of a form have, egg included.
+final int _framesPerForm =
+    1 +
+    {
+      for (final frames in animations.values)
+        for (final (expression, pose, _) in frames) (expression, pose),
+    }.length;
 
 /// The real pet provider, starting from [initial], whose state a test can
 /// set directly.
@@ -134,10 +144,10 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
 
-    /// Gives sprites real time to be drawn: each look takes a turn of it to
+    /// Gives frames real time to be drawn: each one takes a turn of it to
     /// become an image.
     Future<void> letDraw(WidgetTester tester, {int forms = 2}) async {
-      for (var i = 0; i < forms * PetLook.values.length; i++) {
+      for (var i = 0; i < forms * _framesPerForm; i++) {
         await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 5)),
         );
@@ -146,7 +156,7 @@ void main() {
     }
 
     /// Checks that [pet] shows exactly the drawing of [genome] as [form] with
-    /// [look].
+    /// [look], in the frame its animation has reached.
     Future<void> expectDrawn(
       WidgetTester tester,
       PetComponent pet,
@@ -156,11 +166,22 @@ void main() {
       bool glow = false,
     }) async {
       final (shown, drawn) = (await tester.runAsync(() async {
+        final ticker = pet.animationTicker!;
+        final frames = glow ? null : animations[look.expression];
+        expect(ticker.spriteAnimation.frames, hasLength(frames?.length ?? 1));
+        final frame = frames?[ticker.currentIndex];
         final image = await gridImage(
-          drawPet(genome, form, look, glow: glow),
+          frame == null
+              ? drawPet(genome, form, look, glow: glow)
+              : creatureFrame(
+                  genome: genome,
+                  form: form,
+                  expression: frame.$1,
+                  pose: frame.$2,
+                ),
         );
         return (
-          await pet.sprite!.image.toByteData(),
+          await ticker.getSprite().image.toByteData(),
           await image.toByteData(),
         );
       }))!;
@@ -194,14 +215,14 @@ void main() {
       verify: (game, tester) async {
         final pet = await petIn(game, tester);
 
-        expect(pet.size, Vector2.all(64));
+        expect(pet.size, Vector2.all(64.0 + 2 * frameMargin));
         expect(pet.absoluteCenter, RoomComponent.petPosition);
         expect(pet.current, PetLook.idle);
       },
     );
 
     room.testGameWidget(
-      'shows the right sprite for each look',
+      'a change of look switches the animation',
       verify: (game, tester) async {
         final pet = await petIn(game, tester);
         final pets = {
@@ -242,11 +263,11 @@ void main() {
           glow: true,
         );
 
-        // Every sprite the animation shows, in order.
-        final shown = [pet.sprite!];
+        // Everything the evolution animation shows, in order.
+        final shown = [pet.animation!];
         for (var i = 0; i < 100 && phase() == EvolutionPhase.growing; i++) {
           game.update(0.05);
-          if (pet.sprite != shown.last) shown.add(pet.sprite!);
+          if (pet.animation != shown.last) shown.add(pet.animation!);
         }
         expect(shown, hasLength(7));
         expect(phase(), EvolutionPhase.announced);
@@ -263,10 +284,11 @@ void main() {
             .read(evolutionMomentProvider.notifier)
             .dismiss(LifeStage.juvenile);
         await tester.pump();
-        final still = pet.sprite;
+        await letDraw(tester);
+        final last = pet.animation;
         for (var i = 0; i < 100; i++) {
           game.update(0.05);
-          expect(pet.sprite, same(still));
+          expect(pet.animation, same(last));
         }
         expect(phase(), isNull);
       },
@@ -357,13 +379,122 @@ void main() {
       },
     );
 
+    Iterable<T> effects<T extends Component>(PetComponent pet) {
+      pet.game.processLifecycleEvents();
+      return pet.children.whereType<T>();
+    }
+
+    room.testGameWidget(
+      'plays every frame of the animation in turn, with no smoothing',
+      verify: (game, tester) async {
+        final pet = await petIn(game, tester);
+        final frames = animations[Expression.idle]!;
+        pet.animationTicker!.reset();
+
+        for (var i = 0; i <= frames.length; i++) {
+          final index = i % frames.length;
+          expect(pet.animationTicker!.currentIndex, index);
+          await expectDrawn(tester, pet, awake.genome, PetLook.idle);
+          pet.update(frames[index].$3 + 1e-6);
+        }
+        expect(pet.paint.filterQuality, FilterQuality.none);
+      },
+    );
+
+    room.testGameWidget(
+      'a cuddle plays the reaction once, then the look comes back',
+      verify: (game, tester) async {
+        final pet = await petIn(game, tester);
+
+        await tapPet(game, tester);
+        final heart = effects<CuddleHeart>(pet).single;
+        expect(pet.current, PetLook.happy);
+
+        // A second cuddle counts, but doesn't start the reaction over.
+        await tapPet(game, tester);
+        expect(container.read(petProvider).mood, 60);
+        expect(effects<CuddleHeart>(pet).single, same(heart));
+
+        final ys = [heart.y];
+        while (heart.isMounted && ys.length < 100) {
+          game.update(0.05);
+          ys.add(heart.y);
+        }
+        expect(ys.length * 0.05, lessThanOrEqualTo(CuddleHeart.length));
+        expect(ys.last, lessThan(ys.first));
+        expect(ys.every((y) => y == y.roundToDouble()), isTrue);
+        expect(pet.current, PetLook.idle);
+
+        for (var i = 0; i < 100; i++) {
+          game.update(0.05);
+          expect(effects<CuddleHeart>(pet), isEmpty);
+          expect(pet.current, PetLook.idle);
+        }
+
+        // The next cuddle plays it again.
+        await tapPet(game, tester);
+        expect(effects<CuddleHeart>(pet), hasLength(1));
+      },
+    );
+
+    room.testGameWidget(
+      'a cuddled sick pet gets the heart but still looks sick',
+      verify: (game, tester) async {
+        final pet = await petIn(game, tester);
+        await show(tester, awake.copyWith(sick: true));
+
+        await tapPet(game, tester);
+
+        expect(effects<CuddleHeart>(pet), hasLength(1));
+        expect(pet.current, PetLook.sick);
+      },
+    );
+
+    room.testGameWidget(
+      'a sleeping pet has "z"s and no reaction to a tap',
+      verify: (game, tester) async {
+        final pet = await petIn(game, tester);
+        expect(effects<SleepingZs>(pet), isEmpty);
+
+        await show(tester, awake.copyWith(rest: Rest.napping));
+        expect(effects<SleepingZs>(pet), hasLength(1));
+        await tapPet(game, tester);
+        expect(effects<CuddleHeart>(pet), isEmpty);
+        expect(pet.current, PetLook.asleep);
+
+        await show(tester, awake);
+        expect(effects<SleepingZs>(pet), isEmpty);
+      },
+    );
+
+    room.testGameWidget(
+      'falling asleep, growing or a new egg ends the reaction',
+      verify: (game, tester) async {
+        final pet = await petIn(game, tester);
+        final ends = {
+          PetLook.asleep: awake.copyWith(rest: Rest.napping),
+          PetLook.idle: swift,
+          PetLook.egg: PetState.newEgg(DateTime(2026, 12, 20, 12), seed: 1),
+        };
+        for (final MapEntry(key: look, value: state) in ends.entries) {
+          await show(tester, awake);
+          await tapPet(game, tester);
+          expect(effects<CuddleHeart>(pet), hasLength(1));
+
+          await show(tester, state);
+          expect(effects<CuddleHeart>(pet), isEmpty, reason: look.name);
+          expect(pet.current, look);
+        }
+      },
+    );
+
     room.testGameWidget(
       'tapping an egg warms and wobbles it, without a cuddle',
       verify: (game, tester) async {
         final pet = await petIn(game, tester);
         final egg = PetState.newEgg(DateTime(2026, 12, 20, 12), seed: 1);
         await show(tester, egg);
-        expect(pet.sprite, same(pet.sprites![PetLook.egg]));
+        expect(pet.animation, same(pet.animations![PetLook.egg]));
         final rest = pet.x;
 
         await tapPet(game, tester);

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:starling/art/creature.dart';
 import 'package:starling/game/pixel_grid.dart';
 import 'package:starling/game/room/room_component.dart';
 import 'package:starling/l10n/app_localizations.dart';
@@ -64,7 +65,7 @@ void main() {
             canvas: size / dpr,
             devicePixelRatio: dpr,
           );
-          final pet = Rect.fromCenter(
+          final standing = Rect.fromCenter(
             center:
                 grid.origin +
                 Offset(
@@ -74,6 +75,10 @@ void main() {
                     grid.pixel,
             width: 64 * grid.pixel,
             height: 64 * grid.pixel,
+          );
+          // Up to the top of its hop.
+          final pet = standing.expandToInclude(
+            standing.shift(Offset(0, -Pose.top.lift * grid.pixel)),
           );
           final covers = [
             ...find.byType(PixelPanel).evaluate(),
