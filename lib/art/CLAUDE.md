@@ -1,6 +1,6 @@
 # Art
 
-Draws the pet and its egg as pixel art from the pet's genome, in pure Dart with no Flutter or Flame. It gives a grid of 64×64 colours; `lib/game/` turns it into a sprite, and the sprite script (`tool/sprites/`) shares the pixel helpers for its items.
+Draws the pet and its egg as pixel art from the pet's genome, in pure Dart with no Flutter or Flame. It gives a grid of 64×64 colours, or 80×80 for a frame of an animation; `lib/game/` turns it into a sprite, and the sprite script (`tool/sprites/`) shares the pixel helpers for its items.
 
 ## Flows
 
@@ -9,18 +9,22 @@ Draws the pet and its egg as pixel art from the pet's genome, in pure Dart with 
 - Young forms: a Hatchling, a Fledgling and the four Juvenile lines are the same design, smaller and on the same ground, with a face, wings and tail of their own proportions: the younger, the bigger the face and the shorter the wings. A Hatchling has one round tuft of down. Swift is slim with head feathers swept to one side, Clever has short pale brows, Sturdy is broad with one feather, and Gentle has a curled one.
 - Adult forms: each of the nine sets the body's width, the number of head feathers and whether it's scruffy, on any genome. Forms that share these have a mark of their own: Sage long pale brows, Lumen a golden star, Aurora golden feather tips, Muddle tousled head feathers, Mope drooping ones.
 - Expressions: idle, happy, sad, asleep and sick change the eyes, mouth and cheeks, not the body.
+- Animations: each look is a loop of frames, each one an expression, a pose and a time. Idle breathes and blinks; happy hops once every few seconds and breathes in between; asleep breathes slowly; sad and sick sway slowly. A pose moves the finished drawing by whole pixels before the outline and the shadow are added: a squash takes rows out below the face, a hop lifts everything but the shadow, a sway bends the body below the face.
 - Egg: a pale, speckled shell in the genome's palette. The other genes don't show until it hatches.
 
 ## Rules and edge cases
 
 - The same parameters always give the same pixels. Tests hold a fingerprint of a creature of every form in every look, and of the egg, so a change to the drawing shows up as a failed test.
 - Every combination of genes, form and look stays inside the sprite, with room for the outline.
+- A frame has 8 empty pixels on every side of the drawing, because some creatures already fill the 64×64 and a hop or a sway goes out of it.
+- A blink is the asleep face, which differs from idle only in the eyes. Happy eyes are drawn closed, so a happy pet doesn't blink.
 - Closed eyes are drawn dark or pale, whichever stands out more from the plumage, mask or eye ring around them. Open eyes on pale plumage or among stripes get a dark rim, so their white doesn't fade into them.
 - Sad brows rise in the middle, which looks worried rather than cross. They are drawn dark or pale in the same way, judged on the pixels they cover, and sit lower on a head too small for them. Sage and Clever tilt their own brows instead.
 - Every pixel is either clear or solid, except the see-through ground shadow.
 
 ## Why
 
+- Poses come before the outline, because rows moved sideways would leave gaps in it. The head sways as one piece, since a bend across it would distort the eyes.
 - Drawing while the app runs, not from exported PNGs, because there will be too many genomes to export. See the [decisions log](../../docs/DECISIONS.md).
 - Its own folder, as `lib/game/` is Flame only and `lib/domain/` holds game rules; the script can't use code that needs Flutter.
 

@@ -5,6 +5,7 @@ import 'dart:ui';
 import 'package:flame/cache.dart';
 import 'package:flame/components.dart';
 
+import '../../art/animation.dart';
 import '../../art/creature.dart';
 import '../../art/egg.dart';
 import '../../art/pixels.dart';
@@ -22,15 +23,64 @@ Future<Map<PetLook, Sprite>> petSprites(
   bool glow = false,
 }) async => {
   for (final look in PetLook.values)
-    look: Sprite(
-      await images.fetchOrGenerate(
-        look == PetLook.egg
-            ? 'egg/${genome.palette.name}'
-            : 'creature/$genome/${form.name}/${look.name}${glow ? '/glow' : ''}',
-        () => gridImage(drawPet(genome, form, look, glow: glow)),
-      ),
-    ),
+    look: await _sprite(images, genome, form, look, glow: glow),
 };
+
+Future<Sprite> _sprite(
+  Images images,
+  Genome genome,
+  CreatureForm form,
+  PetLook look, {
+  bool glow = false,
+}) async => Sprite(
+  await images.fetchOrGenerate(
+    look == PetLook.egg
+        ? 'egg/${genome.palette.name}'
+        : 'creature/$genome/${form.name}/${look.name}${glow ? '/glow' : ''}',
+    () => gridImage(drawPet(genome, form, look, glow: glow)),
+  ),
+);
+
+/// The animation of [genome] as [form] for every look; the egg's is its still
+/// sprite.
+///
+/// Each frame is drawn the first time it's asked for, then kept in [images].
+Future<Map<PetLook, SpriteAnimation>> petAnimations(
+  Images images,
+  Genome genome,
+  CreatureForm form,
+) async => {
+  for (final look in PetLook.values)
+    look: switch (look.expression) {
+      null => still(await _sprite(images, genome, form, look)),
+      final expression => SpriteAnimation([
+        for (final (face, pose, time) in animations[expression]!)
+          SpriteAnimationFrame(
+            await _frame(images, genome, form, face, pose),
+            time,
+          ),
+      ]),
+    },
+};
+
+Future<Sprite> _frame(
+  Images images,
+  Genome genome,
+  CreatureForm form,
+  Expression face,
+  Pose pose,
+) async => Sprite(
+  await images.fetchOrGenerate(
+    'creature/$genome/${form.name}/${face.name}/${pose.name}',
+    () => gridImage(
+      creatureFrame(genome: genome, form: form, expression: face, pose: pose),
+    ),
+  ),
+);
+
+/// An animation that only shows [sprite].
+SpriteAnimation still(Sprite sprite) =>
+    SpriteAnimation.spriteList([sprite], stepTime: double.infinity);
 
 /// The pixels of [genome] as [form] with [look], and a golden halo if [glow].
 Grid drawPet(
@@ -39,20 +89,15 @@ Grid drawPet(
   PetLook look, {
   bool glow = false,
 }) {
-  Grid draw(Expression expression) => creature(
-    genome: genome,
-    form: form,
-    expression: expression,
-    glow: glow,
-  );
-  return switch (look) {
-    PetLook.egg => egg(genome.palette),
-    PetLook.idle => draw(Expression.idle),
-    PetLook.happy => draw(Expression.happy),
-    PetLook.sad => draw(Expression.sad),
-    PetLook.asleep => draw(Expression.asleep),
-    PetLook.sick => draw(Expression.sick),
-  };
+  final expression = look.expression;
+  return expression == null
+      ? egg(genome.palette)
+      : creature(
+          genome: genome,
+          form: form,
+          expression: expression,
+          glow: glow,
+        );
 }
 
 /// [grid] as an image of the same size.

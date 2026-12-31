@@ -1,5 +1,6 @@
 import 'package:flame/cache.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:starling/art/animation.dart';
 import 'package:starling/art/creature.dart';
 import 'package:starling/art/egg.dart';
 import 'package:starling/art/pixels.dart';
@@ -47,6 +48,30 @@ void main() {
       drawPet(plainGenome, CreatureForm.sage, PetLook.egg),
       egg(plainGenome.palette),
     );
+  });
+
+  test('every look has its animation, and the egg its still sprite', () async {
+    final images = Images();
+    final drawn = await petAnimations(images, plainGenome, CreatureForm.sage);
+
+    expect(drawn.keys, PetLook.values);
+    for (final MapEntry(key: look, value: animation) in drawn.entries) {
+      expect(
+        [for (final frame in animation.frames) frame.stepTime],
+        look == PetLook.egg
+            ? [double.infinity]
+            : [for (final (_, _, time) in animations[look.expression]!) time],
+        reason: look.name,
+      );
+    }
+
+    final again = await petAnimations(images, plainGenome, CreatureForm.sage);
+    for (final look in PetLook.values) {
+      expect(
+        again[look]!.frames.first.sprite.image,
+        same(drawn[look]!.frames.first.sprite.image),
+      );
+    }
   });
 
   test('a sprite is drawn once, then reused', () async {

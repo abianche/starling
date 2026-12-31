@@ -11,6 +11,7 @@ import '../../domain/genome.dart';
 import '../../domain/pet_state.dart';
 import '../../state/evolution_moment.dart';
 import '../../state/pet.dart';
+import 'pet_effects.dart';
 import 'pet_form.dart';
 import 'pet_look.dart';
 import 'pet_sprites.dart';
@@ -18,17 +19,17 @@ import 'pet_sprites.dart';
 /// What the pet's sprites are drawn from.
 typedef _Outfit = (Genome, CreatureForm);
 
-/// One step of the evolution animation: the sprites to show, and for how many
-/// seconds.
-typedef _GrowthStep = (Map<PetLook, Sprite> sprites, double time);
+/// One step of the evolution animation: what to show for each look, and for how
+/// many seconds.
+typedef _GrowthStep = (Map<PetLook, SpriteAnimation> animations, double time);
 
-/// The pet in the room. Shows its genome and form with the [PetLook] from
-/// [petProvider] and cuddles it when tapped; a tapped egg is warmed and
-/// wobbles.
+/// The pet in the room. Plays the animation of its genome and form for the
+/// [PetLook] from [petProvider] and cuddles it when tapped, which it answers
+/// with a heart and a happy face; a tapped egg is warmed and wobbles.
 ///
 /// A pet that grew into a stage the player hasn't seen keeps its old form until
 /// [evolutionMomentProvider] starts the moment, then flickers into the new one.
-class PetComponent extends SpriteGroupComponent<PetLook>
+class PetComponent extends SpriteAnimationGroupComponent<PetLook>
     with
         RiverpodComponentMixin,
         TapCallbacks,
@@ -48,6 +49,14 @@ class PetComponent extends SpriteGroupComponent<PetLook>
   /// Seconds since the wobble started; null while still.
   double? _wobble;
 
+  late final Sprite _heartSprite, _zSprite;
+
+  /// The heart of the cuddle the pet is reacting to; null when there is none.
+  CuddleHeart? _heart;
+
+  /// The "z"s over the pet; null while it's awake.
+  SleepingZs? _zs;
+
   /// The stage the evolution animation being drawn or played leads to; null
   /// when there is none.
   LifeStage? _growingTo;
@@ -59,6 +68,8 @@ class PetComponent extends SpriteGroupComponent<PetLook>
 
   @override
   Future<void> onLoad() async {
+    _heartSprite = await game.loadSprite('items/heart.png');
+    _zSprite = await game.loadSprite('items/z.png');
     // [ref] works only once mounted; the game's own already does.
     final pet = game.ref.read(petProvider);
     await _wear(_outfitOf(pet));
@@ -73,7 +84,7 @@ class PetComponent extends SpriteGroupComponent<PetLook>
       ref
         ..listen(
           petProvider.select(PetLook.of),
-          (_, look) => current = look,
+          (_, _) => _showLook(),
         )
         ..listen(
           petProvider.select(
@@ -85,7 +96,6 @@ class PetComponent extends SpriteGroupComponent<PetLook>
     });
     super.onMount();
     // The pet may have changed while its sprites were drawn.
-    current = PetLook.of(ref.read(petProvider));
     _refresh();
   }
 
@@ -111,15 +121,62 @@ class PetComponent extends SpriteGroupComponent<PetLook>
     if (outfit != _outfit) unawaited(_wear(outfit));
     // Starts over if the pet grows again meanwhile.
     if (growing && _growingTo != pet.stage) unawaited(_grow(pet));
+    _showLook();
   }
 
-  /// Shows the pet in [outfit], once its sprites are drawn.
+  /// Shows the pet's look, or its happy face during a cuddle unless it's sick,
+  /// and the "z"s while it sleeps. Falling asleep, growing or a new egg ends
+  /// the cuddle.
+  void _showLook() {
+    final look = PetLook.of(ref.read(petProvider));
+    final growing = _growingTo != null;
+    if (growing || look == PetLook.asleep || look == PetLook.egg) {
+      _heart?.removeFromParent();
+      _heart = null;
+    }
+    current = _heart != null && look != PetLook.sick ? PetLook.happy : look;
+
+    if (look == PetLook.asleep && !growing) {
+      if (_zs == null) add(_zs = SleepingZs(_zSprite, position: _besideHead));
+    } else {
+      _zs?.removeFromParent();
+      _zs = null;
+    }
+  }
+
+  /// Where the heart and the "z"s start, up and to the right of the face.
+  Vector2 get _besideHead {
+    final scale = _outfit.$2.scale;
+    return Vector2(
+      (frameMargin + 32 + 15 * scale).roundToDouble(),
+      (frameMargin + 61 - 47 * scale).roundToDouble(),
+    );
+  }
+
+  /// Plays the reaction to a cuddle, once: more cuddles meanwhile don't start
+  /// it over.
+  void _react() {
+    if (_heart != null) return;
+    add(
+      _heart = CuddleHeart(
+        _heartSprite,
+        position: _besideHead,
+        onDone: () {
+          _heart = null;
+          _showLook();
+        },
+      ),
+    );
+    _showLook();
+  }
+
+  /// Shows the pet in [outfit], once its frames are drawn.
   Future<void> _wear(_Outfit outfit) async {
     _outfit = outfit;
     final (genome, form) = outfit;
-    final drawn = await petSprites(game.images, genome, form);
+    final drawn = await petAnimations(game.images, genome, form);
     // Another pet or form may have come in the meantime.
-    if (_outfit == outfit && _growthSteps.isEmpty) sprites = drawn;
+    if (_outfit == outfit && _growthSteps.isEmpty) animations = drawn;
   }
 
   /// Plays the evolution animation from the form [pet] was last seen in to its own,
@@ -128,9 +185,9 @@ class PetComponent extends SpriteGroupComponent<PetLook>
     _growingTo = pet.stage;
     final from = petForm(pet, pet.seenStage);
     final to = petForm(pet, pet.stage);
-    final before = await petSprites(game.images, pet.genome, from, glow: true);
-    final after = await petSprites(game.images, pet.genome, to, glow: true);
-    final grown = await petSprites(game.images, pet.genome, to);
+    final before = await _glowing(pet.genome, from);
+    final after = await _glowing(pet.genome, to);
+    final grown = await petAnimations(game.images, pet.genome, to);
     // The pet may have grown again, or a new egg replaced it, in the meantime.
     if (_growingTo != pet.stage) return;
     _growthTime = 0;
@@ -146,7 +203,16 @@ class PetComponent extends SpriteGroupComponent<PetLook>
       // A look at the new form before it's announced.
       (grown, 0.6),
     ];
-    sprites = before;
+    animations = before;
+  }
+
+  /// [genome] as [form] in its golden halo, standing still.
+  Future<Map<PetLook, SpriteAnimation>> _glowing(
+    Genome genome,
+    CreatureForm form,
+  ) async {
+    final sprites = await petSprites(game.images, genome, form, glow: true);
+    return sprites.map((look, sprite) => MapEntry(look, still(sprite)));
   }
 
   void _playGrowth(double dt) {
@@ -160,7 +226,7 @@ class PetComponent extends SpriteGroupComponent<PetLook>
         return;
       }
       _growthSteps = _growthSteps.sublist(1);
-      sprites = _growthSteps.first.$1;
+      animations = _growthSteps.first.$1;
     }
   }
 
@@ -171,8 +237,8 @@ class PetComponent extends SpriteGroupComponent<PetLook>
     if (ref.read(petProvider).isEgg) {
       _wobble = 0;
       notifier.warm();
-    } else {
-      notifier.care(CareAction.cuddle);
+    } else if (notifier.care(CareAction.cuddle) is CareDone) {
+      _react();
     }
   }
 
