@@ -117,6 +117,39 @@ enum FormMark {
 
 enum Expression { idle, happy, sad, asleep, sick, lookUp }
 
+/// How the whole creature is moved in a frame of its animation, in whole
+/// pixels so it stays on the pixel grid.
+enum Pose {
+  rest,
+
+  /// Breathed out.
+  low(squash: 1),
+
+  /// Bending down before a hop and landing after it.
+  crouch(squash: 2),
+  rising(lift: 3),
+  top(lift: 6),
+  leanLeft(lean: -1),
+  leanFarLeft(lean: -2),
+  leanRight(lean: 1),
+  leanFarRight(lean: 2);
+
+  const Pose({this.squash = 0, this.lift = 0, this.lean = 0});
+
+  /// How much shorter the body is, taken from below the face.
+  final int squash;
+
+  /// How far it is off the ground.
+  final int lift;
+
+  /// How far the head is to the right. The feet stay in place.
+  final int lean;
+}
+
+/// The empty pixels a [creatureFrame] has on every side of the 64×64 drawing,
+/// for poses that move out of it.
+const frameMargin = 8;
+
 const _white = '#FFFFFF';
 const _pupil = '#121019';
 const _gold = '#F7C948';
@@ -161,7 +194,23 @@ Grid creature({
   required CreatureForm form,
   Expression expression = Expression.idle,
   bool glow = false,
-}) {
+}) => _finish(_figure(genome, form, expression), form, glow: glow);
+
+/// Draws the creature in [pose], with [frameMargin] around it. At
+/// [Pose.rest] it's the same drawing as [creature].
+Grid creatureFrame({
+  required Genome genome,
+  required CreatureForm form,
+  required Expression expression,
+  required Pose pose,
+}) => _finish(
+  _posed(_figure(genome, form, expression), form, pose),
+  form,
+  margin: frameMargin,
+);
+
+/// The creature without its outline and shadow.
+Grid _figure(Genome genome, CreatureForm form, Expression expression) {
   final p = palettes[genome.palette]!;
   final body = _Body(genome.body, form);
   final g = blank(_size, _size);
@@ -183,14 +232,48 @@ Grid creature({
   _drawFeet(g, form);
   if (form.scruffy) _drawStrays(g, p);
   if (expression == Expression.sick) _drawSweat(g, form);
+  return g;
+}
 
-  var out = outline(g);
+/// [figure] moved into [pose], with [frameMargin] around it. Done before the
+/// outline is drawn, so moving rows apart can't break it.
+Grid _posed(Grid figure, CreatureForm form, Pose pose) {
+  final out = blank(_size + 2 * frameMargin, _size + 2 * frameMargin);
+  // Between the mouth and the feet.
+  final waist = _placeY(form, 48).round();
+  // The body bends below the face, one pixel at each of these rows, so the
+  // head moves as one piece.
+  final bends = [
+    for (final y in const [50.0, 43.0].take(pose.lean.abs())) _placeY(form, y),
+  ];
+  for (final (y, row) in figure.indexed) {
+    // The rows a squash takes out.
+    if (y >= waist && y < waist + pose.squash) continue;
+    final down = (y < waist ? pose.squash : 0) - pose.lift;
+    final right = pose.lean.sign * bends.where((bend) => y < bend).length;
+    for (final (x, colour) in row.indexed) {
+      if (colour == null) continue;
+      out[y + frameMargin + down][x + frameMargin + right] = colour;
+    }
+  }
+  return out;
+}
+
+/// Adds the outline, or the halo if [glow], and the ground shadow to [figure],
+/// which has [margin] pixels around the 64×64 drawing.
+Grid _finish(
+  Grid figure,
+  CreatureForm form, {
+  bool glow = false,
+  int margin = 0,
+}) {
+  var out = outline(figure);
   if (glow) {
     out = outline([
       for (final row in out) [for (final c in row) c == ink ? _gold : c],
     ], _paleGold);
   }
-  _drawShadow(out, form);
+  _drawShadow(out, form, margin);
   return out;
 }
 
@@ -929,13 +1012,13 @@ void _drawSweat(Grid g, CreatureForm form) {
   g[top + 1][left] = _white;
 }
 
-void _drawShadow(Grid g, CreatureForm form) {
+void _drawShadow(Grid g, CreatureForm form, int margin) {
   _eachPixel(form, (x, y, _, _) {
     if (y >= 60 &&
-        g[y][x] == null &&
+        g[y + margin][x + margin] == null &&
         sq((x + 0.5 - 32) / (17 * form.scale)) + sq((y + 0.5 - 61) / 1.8) <=
             1) {
-      g[y][x] = '#2B214026';
+      g[y + margin][x + margin] = '#2B214026';
     }
   });
 }
