@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:starling/art/animation.dart';
 import 'package:starling/art/creature.dart';
@@ -155,14 +157,33 @@ void main() {
         form: form,
         expression: Expression.asleep,
       );
-      final changed = [
-        for (var y = 0; y < open.length; y++)
-          for (var x = 0; x < open.length; x++)
-            if (open[y][x] != shut[y][x]) y - frameMargin,
-      ];
-      expect(changed, isNotEmpty);
-      // The adult's eyes are around row 29; the young's are lower.
-      expect(changed.every((y) => y > 20 && y < 48), isTrue, reason: form.name);
+      final eyeRow = switch (form) {
+        CreatureForm.hatchling => 41.0,
+        CreatureForm.fledgling => 36.0,
+        CreatureForm.swift ||
+        CreatureForm.clever ||
+        CreatureForm.sturdy ||
+        CreatureForm.gentle => 32.0,
+        _ => 29.0,
+      };
+      // Round eyes with their rim, which leaves out the beak and the cheeks.
+      final spread = (9 * math.sqrt(form.slim) - 1) * form.face;
+      final (rx, ry) = (4.3 * form.face + 1, 5.3 * form.face + 1);
+      var changed = 0;
+      for (var y = 0; y < 64; y++) {
+        for (var x = 0; x < 64; x++) {
+          final (row, column) = (y + frameMargin, x + frameMargin);
+          if (open[row][column] == shut[row][column]) continue;
+          changed++;
+          expect(
+            ellipseIn(x, y, 32 - spread, eyeRow, rx, ry) ||
+                ellipseIn(x, y, 32 + spread, eyeRow, rx, ry),
+            isTrue,
+            reason: '${form.name} at $x, $y',
+          );
+        }
+      }
+      expect(changed, isPositive, reason: form.name);
     }
   });
 }
