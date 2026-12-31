@@ -147,6 +147,7 @@ Exact numbers for the rules above, so the domain can test them. They are tuned i
 - **Away note:** shown after an absence of 30 minutes or more, over the room until the player presses OK. It says whether the creature slept, then only the one thing that matters most: sickness (and that medicine helps), else its lowest need below 25, else that it's doing well. A creature still asleep gets no line about needs. Never a list of problems, never blame.
 - **Reminders:** one notification, when the next need drops below 20; at night it waits for 07:00. A need already below 20 gets none, nor does Energy dropping below 20 at bedtime, because sleep fills it up. The game offers them once, when the player closes the first away note, and doesn't ask again after a no.
 - **Looks:** the creature looks sick while sick, else asleep while it naps or sleeps at night, else happy at Mood 75 or more and sad below 25.
+- **Room:** the pet stands on the floor of its room, between a window and food bowl on its left and a bed on its right, clear of the need bars and buttons. The window shows night while the pet sleeps for the night, and day otherwise: during naps and for an egg too.
 - **Need bars:** each need shows as a bar with an icon and a label; a bar below 25 is highlighted.
 - **Care buttons:** meal, snack, bath and nap (wake while napping) sit under the coin balance; play is always there; medicine shows only while sick, with its price or "free". A button is disabled when its action can't happen: care while napping or asleep at night, a nap at night or at full Energy, medicine once given, play during the evolution moment.
 
@@ -189,8 +190,8 @@ After the MVP: procedural pets and the pet lab (GitHub milestone M8), Elder, gen
 | Art style | Pixel art (chosen after comparing with a vector style) |
 | Sprite resolution | Creature 64×64 pixels (soft shading, feathers, eyes with irises), items and icons 16×16, backgrounds at 4 pixels per dot |
 | UI style | Overlays look like part of the game: pixel frames, the sprites' palette and a bundled pixel font (Pixelify Sans, OFL), laid out on the game's 180×320 grid at the same scale as the sprites |
-| Screen | Portrait, a fixed 180×320 game-pixel canvas shown at whole-number scale and letterboxed; Android devices and iPhones locked to portrait |
-| Art production | Pixel art generated from parameters, not hand drawings. The app draws the creature and its egg from the genome, stage, form and expression while it runs; items, icons, the app icon and the store art are exported as PNGs by a script (`tool/sprites/`, Dart) and committed |
+| Screen | Portrait, a fixed 180×320 game-pixel canvas shown at whole-number scale. The room's wall and floor go on to the edges of the screen; minigames have black around them. Android devices and iPhones locked to portrait |
+| Art production | Pixel art generated from parameters, not hand drawings. The app draws the creature and its egg from the genome, stage, form and expression while it runs; items, icons, the room, the app icon and the store art are exported as PNGs by a script (`tool/sprites/`, Dart) and committed |
 | App icon | A plum Fledgling's head on plain gold, drawn by the same code as the pets; development builds add a "DEV" band |
 | Pet look | Procedural: a genome from a seed, cosmetic only and fixed for life |
 | Number of creatures | One at a time |
