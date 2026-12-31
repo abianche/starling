@@ -1,6 +1,4 @@
-import 'dart:ui' show Size;
-
-import 'package:flame/components.dart';
+import 'package:flame/extensions.dart';
 import 'package:flame_riverpod/flame_riverpod.dart';
 import 'package:flame_test/flame_test.dart';
 import 'package:flutter/widgets.dart' show GlobalKey;
@@ -12,6 +10,7 @@ import 'package:starling/domain/pet_state.dart';
 import 'package:starling/game/room/pet_component.dart';
 import 'package:starling/game/room/pet_look.dart';
 import 'package:starling/game/room/pet_sprites.dart';
+import 'package:starling/game/room/room_component.dart';
 import 'package:starling/game/starling_game.dart';
 import 'package:starling/state/clock.dart';
 import 'package:starling/state/evolution_moment.dart';
@@ -77,7 +76,7 @@ void main() {
   });
 
   group('in the room', () {
-    // A 1080×2400 phone at 2.625x: the room's centre is the screen's centre.
+    // A 1080×2400 phone at 2.625x.
     const dpr = 2.625;
     const screen = Size(1080 / dpr, 2400 / dpr);
 
@@ -123,6 +122,16 @@ void main() {
     Future<void> show(WidgetTester tester, PetState pet) async {
       notifier.show(pet);
       await tester.pump();
+    }
+
+    /// Taps the middle of the pet.
+    Future<void> tapPet(StarlingGame game, WidgetTester tester) async {
+      final pet = game.descendants().whereType<PetComponent>().single;
+      await tester.tapAt(
+        game.camera.localToGlobal(pet.absoluteCenter).toOffset(),
+      );
+      // Lets Flame's tap recogniser finish its countdown.
+      await tester.pump(const Duration(milliseconds: 100));
     }
 
     /// Gives sprites real time to be drawn: each look takes a turn of it to
@@ -181,12 +190,12 @@ void main() {
     );
 
     room.testGameWidget(
-      'draws the pet in the middle of the room',
+      'stands in its place in the room',
       verify: (game, tester) async {
         final pet = await petIn(game, tester);
 
         expect(pet.size, Vector2.all(64));
-        expect(pet.absoluteCenter, StarlingGame.resolution / 2);
+        expect(pet.absoluteCenter, RoomComponent.petPosition);
         expect(pet.current, PetLook.idle);
       },
     );
@@ -269,8 +278,7 @@ void main() {
         await petIn(game, tester);
         await show(tester, swift);
 
-        await tester.tapAt(Offset(screen.width / 2, screen.height / 2));
-        await tester.pump(const Duration(milliseconds: 100));
+        await tapPet(game, tester);
 
         expect(container.read(petProvider).mood, 50);
       },
@@ -343,9 +351,7 @@ void main() {
       verify: (game, tester) async {
         await petIn(game, tester);
 
-        await tester.tapAt(Offset(screen.width / 2, screen.height / 2));
-        // Lets Flame's tap recogniser finish its countdown.
-        await tester.pump(const Duration(milliseconds: 100));
+        await tapPet(game, tester);
 
         expect(container.read(petProvider).mood, 55);
       },
@@ -360,8 +366,7 @@ void main() {
         expect(pet.sprite, same(pet.sprites![PetLook.egg]));
         final rest = pet.x;
 
-        await tester.tapAt(Offset(screen.width / 2, screen.height / 2));
-        await tester.pump(const Duration(milliseconds: 100));
+        await tapPet(game, tester);
         final xs = <double>{};
         for (var i = 0; i < 30; i++) {
           game.update(0.02);

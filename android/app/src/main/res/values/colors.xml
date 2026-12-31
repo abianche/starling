@@ -2,6 +2,7 @@
 <resources>
     <!-- iconBackground in tool/sprites/app_icon.dart. -->
     <color name="ic_launcher_background">#F7C948</color>
-    <!-- The room's background, also in ios/Runner/Base.lproj/. -->
-    <color name="room_background">#000000</color>
+    <!-- The room's wall (lib/game/room/room_colors.dart), also in
+         ios/Runner/Base.lproj/. -->
+    <color name="room_background">#B9D3C2</color>
 </resources>
