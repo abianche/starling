@@ -1,4 +1,4 @@
-/// Writes every sprite, app icon and store picture in the catalog as a PNG.
+/// Writes every sprite, room, app icon and store picture in the catalog as a PNG.
 ///
 /// Run from the repository root: `dart run tool/sprites/export.dart`.
 library;
@@ -9,9 +9,11 @@ import 'catalog.dart';
 import 'png.dart';
 
 void main() {
-  // Start from an empty folder so a sprite dropped from the catalog disappears.
-  final dir = Directory(itemsDir);
-  if (dir.existsSync()) dir.deleteSync(recursive: true);
+  // Start from empty folders so a sprite dropped from the catalog disappears.
+  for (final path in [itemsDir, roomDir]) {
+    final dir = Directory(path);
+    if (dir.existsSync()) dir.deleteSync(recursive: true);
+  }
   final sprites = catalog();
   for (final MapEntry(key: path, value: draw) in sprites.entries) {
     File(path)

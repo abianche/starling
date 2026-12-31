@@ -30,6 +30,7 @@ import 'ui/need_bars_overlay.dart';
 import 'ui/reminder_offer_overlay.dart';
 import 'ui/reminder_text.dart';
 import 'ui/save_warning_overlay.dart';
+import 'ui/system_bars.dart';
 import 'ui/unreadable_save_screen.dart';
 
 Future<void> main() async {
@@ -69,10 +70,12 @@ class MainApp extends ConsumerWidget {
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: switch (ref.read(loadedSaveProvider)) {
-        Unreadable() => const UnreadableSaveScreen(),
-        NoSave() || Loaded() => const _Game(),
-      },
+      home: SystemBars(
+        child: switch (ref.read(loadedSaveProvider)) {
+          Unreadable() => const UnreadableSaveScreen(),
+          NoSave() || Loaded() => const _Game(),
+        },
+      ),
     );
   }
 }

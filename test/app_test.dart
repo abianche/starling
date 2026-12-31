@@ -1,6 +1,8 @@
 import 'dart:io';
 
+import 'package:flame/extensions.dart';
 import 'package:flame_riverpod/flame_riverpod.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/widgets.dart';
@@ -17,6 +19,7 @@ import 'package:starling/state/flavor.dart';
 import 'package:starling/state/pet.dart';
 import 'package:starling/ui/care_buttons_overlay.dart';
 import 'package:starling/ui/need_bars_overlay.dart';
+import 'package:starling/ui/system_bars.dart';
 import 'package:starling/ui/unreadable_save_screen.dart';
 
 import 'data/fake_save_repository.dart';
@@ -77,6 +80,9 @@ void main() {
   PetComponent petOf(StarlingGame game) =>
       game.descendants().whereType<PetComponent>().single;
 
+  Offset petOnScreen(StarlingGame game) =>
+      game.camera.localToGlobal(petOf(game).absoluteCenter).toOffset();
+
   testWidgets('shows the game with the need bars and care buttons overlays', (
     tester,
   ) async {
@@ -121,9 +127,8 @@ void main() {
     tester,
   ) async {
     final game = await pumpApp(tester);
-    final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
 
-    await tester.tapAt(Offset(screen.width / 2, screen.height / 2));
+    await tester.tapAt(petOnScreen(game));
     // Lets Flame's tap recogniser finish its countdown.
     await tester.pump(const Duration(milliseconds: 100));
 
@@ -254,10 +259,9 @@ void main() {
       expect(find.text('Welcome back!'), findsOneWidget);
 
       // The room takes no taps under the note.
-      final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
       final fullness = game.ref.read(petProvider).fullness;
       await tester.tap(find.text('Meal'), warnIfMissed: false);
-      await tester.tapAt(Offset(screen.width / 2, screen.height / 2));
+      await tester.tapAt(petOnScreen(game));
       await tester.pump(const Duration(milliseconds: 100));
       expect(game.ref.read(petProvider).fullness, fullness);
       expect(game.ref.read(petProvider).bond, 0);
@@ -397,6 +401,14 @@ void main() {
         expect(find.text(label), findsNothing, reason: label);
       }
       expect(find.text('Leave'), findsOneWidget);
+    });
+
+    testWidgets('the system bars follow the scene', (tester) async {
+      await startCatch(tester);
+      expect(SystemChrome.latestStyle, SystemBars.minigame);
+
+      await tap(tester, 'Leave');
+      expect(SystemChrome.latestStyle, SystemBars.room);
     });
 
     testWidgets('finishing twice reports one result and returns to the room', (

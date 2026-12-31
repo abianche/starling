@@ -7,6 +7,8 @@ import 'package:flutter/widgets.dart' show WidgetsBinding;
 import 'minigames/minigames.dart';
 import 'pixel_grid.dart';
 import 'pixel_perfect_viewport.dart';
+import 'room/room_colors.dart';
+import 'scene_backdrop.dart';
 import 'scene_router.dart';
 
 /// Overlay names for [StarlingGame.overlays].
@@ -43,6 +45,11 @@ class StarlingGame extends FlameGame with RiverpodGameMixin {
   static final Vector2 resolution = gameResolution.toVector2();
 
   late final SceneRouter router;
+  final backdrop = SceneBackdrop();
+
+  /// Seen only until the room is loaded; the same as the native splash.
+  @override
+  Color backgroundColor() => roomWall;
 
   static double _devicePixelRatio() =>
       WidgetsBinding.instance.platformDispatcher.implicitView!.devicePixelRatio;
@@ -50,6 +57,7 @@ class StarlingGame extends FlameGame with RiverpodGameMixin {
   @override
   Future<void> onLoad() async {
     await super.onLoad();
+    await add(backdrop);
     router = SceneRouter(minigames: () => ref.read(minigamesProvider));
     await world.add(router);
   }

@@ -3,6 +3,7 @@
 Generates PNGs, which are committed; the app never runs this script:
 
 - the game's 16-pixel items and icons, into `assets/images/items/`;
+- the pet's room by day and by night, at 4 pixels per dot, into `assets/images/room/`;
 - the app icon in every size, into the Android resources (`android/app/src/main/res/`) and the iOS asset catalog (`ios/Runner/Assets.xcassets/`). Development builds have their own, with a "DEV" band, in `android/app/src/development/res/` and `AppIcon-development`;
 - the store art: the Google Play icon and feature graphic, into `android/fastlane/metadata/android/*/images/`, and the App Store header and search results art, into `docs/store/` ([sizes](../../docs/store/listing.md#art)).
 
@@ -19,6 +20,7 @@ dart run tool/sprites/export.dart
 ## Files
 
 - `items.dart`: the items and icons (apple, pear, pebble, coin, drop, ball, moon, bowl, sparkle, basket).
+- `room.dart`: the room. Its wall and floor colours are also in `lib/game/room/room_colors.dart`, for what surrounds the game.
 - `app_icon.dart`: the app icon, its sizes and the scaling to them.
 - `store_art.dart`: the store art.
 - `catalog.dart`: every exported PNG and the file it goes to.
