@@ -1,5 +1,5 @@
-/// Item and icon sprites: food and rocks for Catch, the coin balance and care
-/// icons.
+/// Item and icon sprites: food and rocks for Catch, the coin balance, care
+/// icons, and the heart and "z" beside the pet.
 library;
 
 import 'dart:math' as math;
@@ -17,6 +17,8 @@ final items = <String, Grid Function()>{
   'bowl': _bowl,
   'sparkle': _sparkle,
   'basket': _basket,
+  'heart': _heart,
+  'z': _z,
 };
 
 Grid _shadedCircle(
@@ -182,3 +184,39 @@ Grid _basket() {
   }
   return outline(g);
 }
+
+/// The heart of a cuddle.
+Grid _heart() => _fromRows(
+  const [
+    '...........', //
+    '..rr...rr..',
+    '.rwwr.rrrr.',
+    '.rwrrrrrrr.',
+    '.rrrrrrrrd.',
+    '..rrrrrrd..',
+    '...rrrrd...',
+    '....rrd....',
+    '.....d.....',
+    '...........',
+  ],
+  const {'r': '#E2574C', 'w': '#FFC9C2', 'd': '#B83A32'},
+);
+
+/// A sleeper's "z".
+Grid _z() => _fromRows(
+  const [
+    '.......', //
+    '.wwwww.',
+    '....w..',
+    '...w...',
+    '..w....',
+    '.wwwww.',
+    '.......',
+  ],
+  const {'w': '#FFFFFF'},
+);
+
+/// The outlined drawing of [rows], one letter of [colours] per pixel.
+Grid _fromRows(List<String> rows, Map<String, String> colours) => outline([
+  for (final row in rows) [for (final c in row.split('')) colours[c]],
+]);

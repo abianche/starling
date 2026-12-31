@@ -19,7 +19,7 @@ dart run tool/sprites/export.dart
 
 ## Files
 
-- `items.dart`: the items and icons (apple, pear, pebble, coin, drop, ball, moon, bowl, sparkle, basket).
+- `items.dart`: the items and icons (apple, pear, pebble, coin, drop, ball, moon, bowl, sparkle, basket, heart, z).
 - `room.dart`: the room. Its wall and floor colours are also in `lib/game/room/room_colors.dart`, for what surrounds the game.
 - `app_icon.dart`: the app icon, its sizes and the scaling to them.
 - `store_art.dart`: the store art.
