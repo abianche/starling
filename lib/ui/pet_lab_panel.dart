@@ -166,7 +166,9 @@ class PetLabPanel extends ConsumerWidget {
         Expression.sad => l10n.petLabSad,
         Expression.asleep => l10n.petLabAsleep,
         Expression.sick => l10n.petLabSick,
-        Expression.lookUp => throw ArgumentError.value(expression),
+        Expression.lookUp ||
+        Expression.lookLeft ||
+        Expression.lookRight => throw ArgumentError.value(expression),
       };
 
   static String _geneName(AppLocalizations l10n, Gene gene) => switch (gene) {

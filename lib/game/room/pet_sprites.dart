@@ -56,15 +56,51 @@ Future<Map<PetLook, SpriteAnimation>> petAnimations(
   for (final look in PetLook.values)
     look: switch (look.expression) {
       null => still(await _sprite(images, genome, form, look, elder: elder)),
-      final expression => SpriteAnimation([
-        for (final (face, pose, time) in animations[expression]!)
-          SpriteAnimationFrame(
-            await _frame(images, genome, form, face, pose, elder: elder),
-            elder ? time * elderSlowness : time,
-          ),
-      ]),
+      final expression => await _animation(
+        images,
+        genome,
+        form,
+        animations[expression]!,
+        elder: elder,
+      ),
     },
 };
+
+/// The animation of [genome] as [form] for every gesture, which plays once. An
+/// [elder] moves more slowly.
+///
+/// Each frame is drawn the first time it's asked for, then kept in [images].
+Future<Map<Gesture, SpriteAnimation>> petGestures(
+  Images images,
+  Genome genome,
+  CreatureForm form, {
+  bool elder = false,
+}) async => {
+  for (final gesture in Gesture.values)
+    gesture: await _animation(
+      images,
+      genome,
+      form,
+      gesture.frames,
+      elder: elder,
+      loop: false,
+    ),
+};
+
+Future<SpriteAnimation> _animation(
+  Images images,
+  Genome genome,
+  CreatureForm form,
+  List<Frame> frames, {
+  required bool elder,
+  bool loop = true,
+}) async => SpriteAnimation([
+  for (final (face, pose, time) in frames)
+    SpriteAnimationFrame(
+      await _frame(images, genome, form, face, pose, elder: elder),
+      elder ? time * elderSlowness : time,
+    ),
+], loop: loop);
 
 Future<Sprite> _frame(
   Images images,
