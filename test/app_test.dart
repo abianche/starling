@@ -403,9 +403,24 @@ void main() {
       expect(find.text('Leave'), findsOneWidget);
     });
 
+    test("only Memory Song's navigation bar is dark", () {
+      for (final game in Minigame.values) {
+        final bar = SystemBars.minigame(game);
+        expect(bar.statusBarIconBrightness, Brightness.dark);
+        expect(
+          bar.systemNavigationBarIconBrightness,
+          game == Minigame.memorySong ? Brightness.light : Brightness.dark,
+          reason: game.name,
+        );
+      }
+    });
+
     testWidgets('the system bars follow the scene', (tester) async {
       await startCatch(tester);
-      expect(SystemChrome.latestStyle, SystemBars.minigame);
+      expect(
+        SystemChrome.latestStyle,
+        SystemBars.minigame(Minigame.catchFruit),
+      );
 
       await tap(tester, 'Leave');
       expect(SystemChrome.latestStyle, SystemBars.room);

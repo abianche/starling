@@ -23,8 +23,15 @@ class MemorySongMinigame extends MinigameComponent {
   final MemorySongRun run;
 
   late final Map<PetLook, Sprite> _pet;
+  late final Sprite _note;
+  late final Sprite _noteDone;
+
+  @override
+  late final Sprite scenery;
 
   /// How far everything but the time bar is moved up, clear of a system bar.
+  @override
+  double get lift => _lift;
   double _lift = 0;
 
   @override
@@ -33,12 +40,19 @@ class MemorySongMinigame extends MinigameComponent {
     // [ref] works only once mounted; the game's own already does.
     final pet = game.ref.read(petProvider);
     _pet = await petSprites(game.images, pet.genome, petForm(pet, pet.stage));
+    Future<Sprite> load(String name) =>
+        Sprite.load('minigames/song_$name.png', images: game.images);
+    scenery = await load('stage');
+    _note = await load('note');
+    _noteDone = await load('note_done');
     for (final key in SongKey.values) {
       final column = key.index % 2, row = key.index ~/ 2;
       await add(
         SongKeyComponent(
           key,
           run,
+          dark: await load(key.name),
+          lit: await load('${key.name}_lit'),
           position: Vector2(10 + column * 84, _keysY + row * 66),
         ),
       );
@@ -73,13 +87,7 @@ class MemorySongMinigame extends MinigameComponent {
     if (run.over) finish(run.score);
   }
 
-  static final _wall = Paint()..color = const Color(0xFFDBCDF5);
-  static final _floor = Paint()..color = const Color(0xFFBBA6E3);
-  static final _ink = Paint()..color = const Color(0xFF1E1633);
-  static final _noteToGo = Paint()..color = const Color(0xFFFFFFFF);
-  static final _noteDone = Paint()..color = const Color(0xFF5FB36A);
-
-  /// The top of the floor.
+  /// The top of the stage's floor.
   static const _floorY = 136.0;
 
   /// The top of the first row of keys.
@@ -91,10 +99,8 @@ class MemorySongMinigame extends MinigameComponent {
   @override
   void render(Canvas canvas) {
     canvas
-      ..drawRect(size.toRect(), _wall)
       ..save()
-      ..translate(0, -_lift)
-      ..drawRect(Rect.fromLTRB(0, _floorY, width, height + _lift), _floor);
+      ..translate(0, -_lift);
     _drawPet(canvas);
     if (run.phase != SongPhase.singing) _drawNotes(canvas);
     canvas.restore();
@@ -120,20 +126,17 @@ class MemorySongMinigame extends MinigameComponent {
     );
   }
 
-  /// A dot for each note of the round, filled once repeated. They show only
+  /// A sign for each note of the round, green once repeated. They show only
   /// after the song, so they also tell the player it's their turn.
   void _drawNotes(Canvas canvas) {
-    const dot = 8.0, gap = 2.0;
+    const step = 10.0, y = 166.0;
     final notes = run.sequence.length;
-    final left = ((width - notes * (dot + gap) + gap) / 2).floorToDouble();
+    final left = ((width - notes * step) / 2).floorToDouble();
     for (var note = 0; note < notes; note++) {
-      final frame = Rect.fromLTWH(left + note * (dot + gap), 166, dot, dot);
-      canvas
-        ..drawRect(frame, _ink)
-        ..drawRect(
-          frame.deflate(1),
-          note < run.repeated ? _noteDone : _noteToGo,
-        );
+      (note < run.repeated ? _noteDone : _note).render(
+        canvas,
+        position: Vector2(left + note * step, y),
+      );
     }
   }
 }

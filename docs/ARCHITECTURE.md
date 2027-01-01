@@ -28,8 +28,8 @@ lib/
   ui/          # Flutter widgets shown as Flame overlays: need bars, care buttons, menus
   services/    # platform services: local notifications, motion
 test/          # mirrors lib/; test/tool/ covers tool/
-tool/sprites/  # the sprite script: exports the item, icon and room PNGs in assets/images/, the app icon and the store art (see its README)
-assets/images/ # exported items, icons and room, committed
+tool/sprites/  # the sprite script: exports the item, icon, room and minigame PNGs in assets/images/, the app icon and the store art (see its README)
+assets/images/ # exported items, icons, room and minigame art, committed
 assets/fonts/  # the UI's pixel font and its license
 ```
 
@@ -49,7 +49,7 @@ Each area with real logic gets a `CLAUDE.md` with its flows, rules and reasons, 
 
 - `lib/domain/` imports no Flutter or Flame. Every game rule (need decay, sleep, sickness, growth, evolution) lives there and has unit tests.
 - Domain code gets the current time as input, never reads the clock itself, so tests and the debug time speed can advance it.
-- `lib/art/` imports no Flutter or Flame either. It draws the creature and its egg; Flame turns each drawing, or frame of an animation, into a sprite once per creature and look, then reuses it. Only items, icons, the room, the app icon and the store art are exported as PNGs.
+- `lib/art/` imports no Flutter or Flame either. It draws the creature and its egg; Flame turns each drawing, or frame of an animation, into a sprite once per creature and look, then reuses it. Only items, icons, the room, the minigames' art, the app icon and the store art are exported as PNGs.
 - Flame components and widgets show state and forward player actions; they don't decide rules.
 - Each minigame is its own Flame component, reached through Flame's `RouterComponent`.
 - Only `lib/ui/` produces user-facing text.
@@ -75,7 +75,7 @@ Who owns what:
 
 ## Game shell
 
-`StarlingGame` is shown from `main.dart` through a `GameWidget`. The world is a fixed 180×320 portrait canvas scaled by a whole number of physical pixels, with no smoothing, and centred. Around it the room's wall and floor go on to the edges of the screen; minigames are on black. Android devices and iPhones are locked to portrait. The overlays are laid out on the same grid at the same scale, over the game area. Scenes are routes of one `RouterComponent`. Details are in [lib/game/CLAUDE.md](../lib/game/CLAUDE.md).
+`StarlingGame` is shown from `main.dart` through a `GameWidget`. The world is a fixed 180×320 portrait canvas scaled by a whole number of physical pixels, with no smoothing, and centred. Around it the background of the room or the minigame goes on to the edges of the screen. Android devices and iPhones are locked to portrait. The overlays are laid out on the same grid at the same scale, over the game area. Scenes are routes of one `RouterComponent`. Details are in [lib/game/CLAUDE.md](../lib/game/CLAUDE.md).
 
 The native splash is the colour of the room's wall, which also fills the screen until the room is loaded, so the start has no flash. It's set in `values/colors.xml` on Android and in both storyboards on iOS; a test checks they match the game. From Android 12 the system adds the app icon in the middle.
 

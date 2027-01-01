@@ -6,19 +6,19 @@ import 'package:flutter/widgets.dart' show GlobalKey;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:starling/domain/pet_state.dart';
-import 'package:starling/game/minigames/minigames.dart';
+import 'package:starling/game/minigames/catch/catch_minigame.dart';
+import 'package:starling/game/minigames/minigame_colors.dart';
 import 'package:starling/game/room/room_colors.dart';
 import 'package:starling/game/room/room_component.dart';
 import 'package:starling/game/starling_game.dart';
 import 'package:starling/state/clock.dart';
 import 'package:starling/state/minigame_session.dart';
+import 'package:starling/state/motion.dart';
 
 import '../data/fake_save_repository.dart';
 import '../domain/raised_pet.dart';
+import '../services/fake_motion.dart';
 import '../state/fake_clock.dart';
-import 'minigames/fake_minigame.dart';
-
-const _black = Color(0xFF000000);
 
 /// What the game draws, by physical pixel; clear where it draws nothing.
 class _Frame {
@@ -52,9 +52,7 @@ void main() {
       overrides: [
         clockProvider.overrideWithValue(FakeClock(now).clock),
         ...saveOverrides(loaded: loadedPet(pet ?? raisedPet, now)),
-        minigamesProvider.overrideWithValue({
-          Minigame.catchFruit: FakeMinigame.new,
-        }),
+        motionProvider.overrideWithValue(FakeMotion()),
       ],
     );
     final game = StarlingGame();
@@ -133,28 +131,64 @@ void main() {
     }
   });
 
-  testWidgets('a minigame is on black, until the player is back', (
+  Future<void> play(
+    WidgetTester tester,
+    StarlingGame game,
+    Minigame minigame,
+  ) async {
+    // In real time, which its images need to load.
+    await tester.runAsync(() async {
+      container.read(minigameSessionProvider.notifier)
+        ..openMenu()
+        ..start(minigame);
+      await tester.pump();
+      await game.ready();
+      await tester.pump();
+    });
+  }
+
+  for (final (minigame, bottom) in const [
+    (Minigame.catchFruit, orchardGrass),
+    (Minigame.memorySong, stageFront),
+    (Minigame.tugOfWar, fieldSand),
+  ]) {
+    testWidgets('the background of ${minigame.name} goes on around the game, '
+        'until the player is back', (tester) async {
+      final game = await pump(tester, const Size(1080, 2400), 2.625);
+      await load(tester, game);
+      await play(tester, game, minigame);
+      var frame = await draw(tester, game);
+      for (var x = 0; x < 1080; x++) {
+        expect(frame.at(x, 0), frame.at(x, 240), reason: '$x');
+        expect(frame.at(x, 2399), bottom, reason: '$x');
+        expect(frame.at(x, 2159), bottom, reason: '$x');
+      }
+
+      container.read(minigameSessionProvider.notifier).close();
+      await tester.pump();
+      await tester.pump();
+      frame = await draw(tester, game);
+      expect(frame.at(0, 0), roomWall);
+      expect(frame.at(0, 2399), roomFloor);
+    });
+  }
+
+  testWidgets('beside a minigame the background moves up with it', (
     tester,
   ) async {
-    final game = await pump(tester, const Size(1080, 2400), 2.625);
+    // An iPad, its home bar over the bottom of the game.
+    final game = await pump(tester, const Size(2360, 1640), 2);
+    tester.view.padding = const FakeViewPadding(bottom: 60);
     await load(tester, game);
-    final session = container.read(minigameSessionProvider.notifier);
+    await play(tester, game, Minigame.catchFruit);
+    final lift = game.descendants().whereType<CatchMinigame>().single.lift;
+    expect(lift, greaterThan(0));
 
-    session
-      ..openMenu()
-      ..start(Minigame.catchFruit);
-    await tester.pump();
-    await tester.pump();
-    var frame = await draw(tester, game);
-    for (final y in [0, 239, 240, 1200, 2159, 2160, 2399]) {
-      expect(frame.at(540, y), _black, reason: '$y');
+    final frame = await draw(tester, game);
+    for (var y = 0; y < 1640; y++) {
+      expect(frame.at(0, y), frame.at(730, y), reason: '$y');
+      expect(frame.at(2359, y), frame.at(1629, y), reason: '$y');
     }
-
-    session.close();
-    await tester.pump();
-    await tester.pump();
-    frame = await draw(tester, game);
-    expect(frame.at(0, 0), roomWall);
   });
 
   testWidgets('shows nothing of the room before its window is right', (

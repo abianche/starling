@@ -6,7 +6,7 @@ The Flame side of Starling: draws the pet in its room and runs each minigame. It
 
 - Start: `main.dart` shows `StarlingGame` in a `RiverpodAwareGameWidget` inside the app's `ProviderScope`, with the need bars, care buttons, egg hint, minigame, reminder offer, away note, evolution and naming overlays active → the game adds its router to the world → the router opens the room → the room loads its pictures and adds the `PetComponent`, and everything appears together. Until then the screen is the wall's colour, like the splash.
 - Room: the room is one picture by day and one by night, which differ only in the window. It shows night while the pet sleeps for the night, not while it naps.
-- Around the game: a backdrop behind the camera fills the whole screen. In the room it stretches the edges of the room's picture outwards, on the game's grid, so the wall and the floor go on; during a minigame it's black, behind the game too.
+- Around the game: a backdrop behind the camera fills the whole screen. It stretches the edges of the scene's background outwards, on the game's grid, so the wall and the floor of the room, or the scene of a minigame, go on. It draws a minigame's background inside the game too, and moves it up with the rest; the room's stays until the minigame is loaded.
 - App state: a component with `RiverpodComponentMixin` registers `ref.listen` through `addToGameWidgetBuild` before `super.onMount`, then reads the current value after it (`ref` works only once mounted). The pet, the room and the router do this.
 - Pet look: the pet component listens to `PetLook.of` of the pet provider and plays the matching animation, drawn by `lib/art/`: the egg until it hatches, then sick first, then asleep (nap or night), then happy at Mood 75 or more, sad below 25, idle otherwise.
 - Sprites: when the pet loads, every frame of every look of its genome in its current stage or form is drawn once into the game's image cache; after that a change of look only switches animation, from its first frame. When the pet grows or a new egg replaces it, the old frames stay until the new ones are drawn. The egg, the evolution flicker and the minigames use still sprites.
@@ -17,7 +17,7 @@ The Flame side of Starling: draws the pet in its room and runs each minigame. It
 - Minigame: the router follows the minigame session in `lib/state/`. A run pushes the game's own route, built anew each time; its results or leaving go back to the room. The game reports its score once, from 0 to 1, through the base every minigame extends.
 - Catch: what falls is planned when the run starts → the tilt of the device or the on-screen buttons move the basket → each drop is caught, or not, as it reaches the basket's rim → at 45 seconds the score is reported. The basket follows the lean from the first reading, smoothed. A button moves it at a steady speed from where it is, and it stays there until the player leans 10° away from how they held the device then.
 - Memory Song: the creature sings the round, lighting its keys one by one → the player repeats it → it cheers, one note is added and the next round starts. A wrong key shows the right one for about a second, then the score is reported; at 60 seconds it's reported straight away.
-- Tug of War: the beats are fixed → a ring closes in on a pad and reaches it on the beat → a tap in time pulls the rope one step to the pet, and a mistimed tap or a beat without one lets the rival pull → at 30 seconds the score is reported by where the rope is. The rival is a random Fledgling of another colour than the pet, new each run, so its sprites are freed with the run instead of staying in the game's image cache.
+- Tug of War: the beats are fixed → a ring closes in on a drum and reaches it on the beat → a tap in time pulls the rope one step to the pet, and a mistimed tap or a beat without one lets the rival pull → at 30 seconds the score is reported by where the rope is. The rival is a random Fledgling of another colour than the pet, new each run, so its sprites are freed with the run instead of staying in the game's image cache.
 - Pause: while the run is paused its route's time stands still but it stays drawn. Going to the background pauses it, and only the player resumes it.
 - Resize (rotation or multitasking on iPad, a large Android screen, moving to a display with another pixel density): the viewport picks the largest whole scale that fits, in physical pixels, re-centres the game and zooms the camera to that scale. The overlays compute the same grid, so they sit exactly over the game (see [lib/ui](../ui/CLAUDE.md)).
 
@@ -29,8 +29,10 @@ The Flame side of Starling: draws the pet in its room and runs each minigame. It
 - Sprites draw with no smoothing (`FilterQuality.none`, `Paint`'s default). Flame's parallax defaults to `low`, so a parallax needs `none` passed in.
 - Every Android device (tablets and foldables too) and iPhones are locked to portrait; newer Android versions ignore the lock on large screens. iPad keeps every orientation, which multitasking requires, with more of the wall and floor on the sides.
 - The pet stands above the middle of the room, where neither the need bars nor the care buttons cover it, hopping included, even on a short screen with the medicine button in Italian.
-- The last row and the sides of the room's picture have nothing that would look odd stretched, and are the same by day and by night.
+- The edges of a background have nothing that would look odd stretched, and its last row is one colour. The room's are the same by day and by night.
 - Every scene is a route of one `RouterComponent`: the room is the initial route, and each minigame has its own.
+- In Catch the leaves at the top are drawn twice: in the background, and over what falls, so it comes out from behind them.
+- The marks the flag moves between in Tug of War are part of its background, so they and the flag's travel change together.
 - Catch uses the sensor and keeps the screen on only while a run is played, not while it's paused. After a pause the first reading is the middle again, since the player may hold the device another way.
 - Which side is right depends on the edge that is up at the first reading, so Catch works on an iPad in any orientation and for a player lying on their side. A device lying almost flat counts as upright portrait, so on an iPad lying flat in landscape the tilt follows the wrong axis; the buttons still work.
 - In Catch all the fruit lands before the end, and two drops in a row are never too far apart for the basket to reach both.
@@ -45,8 +47,9 @@ The Flame side of Starling: draws the pet in its room and runs each minigame. It
 - A pause stops the route's time, not the engine, because Flame restarts the engine by itself when the app is shown again.
 - The evolution flicker stays under three flashes a second, for players sensitive to them.
 - Catch plans its drops by when they land, not when they appear: later ones are faster and would catch up with earlier ones, asking the basket to be in two places at once. A fruit counts as caught a little further from the basket than a rock hits it, so close calls go the player's way.
-- Memory Song never sings faster than a note every 0.4 seconds, so a key sung twice in a row stays under three flashes a second. The pad of Tug of War pulses at most every 0.6 seconds for the same reason.
+- Memory Song never sings faster than a note every 0.4 seconds, so a key sung twice in a row stays under three flashes a second. The drum of Tug of War pulses at most every 0.6 seconds for the same reason.
 - Tug of War moves the rope by the same step on every beat, so only a hit on all of them takes it to the end: the place of the rope is the score, with nothing else to show.
+- The ring of Tug of War has a picture for each size, since resized pixel art gets uneven pixels.
 - The backdrop waits for the room, because its picture has the window too: drawn earlier, a start at night would first show the day.
 - Components use `ref.listen`, not `ref.watch`: a watch rebuilds the whole `GameWidget` on each change.
 - Flame's own fixed-resolution viewport scales by fractions, which makes some game pixels wider than others. See the [decisions log](../../docs/DECISIONS.md) for the resolution and orientation.
@@ -56,4 +59,4 @@ The Flame side of Starling: draws the pet in its room and runs each minigame. It
 - [lib/art](../art/CLAUDE.md): draws the pet and its egg.
 - [lib/state](../state/CLAUDE.md): the minigame session the router follows, and the motion and on-screen steering Catch reads.
 - [lib/services](../services/CLAUDE.md): the accelerometer behind it.
-- [Sprite script](../../tool/sprites/README.md): draws the room.
+- [Sprite script](../../tool/sprites/README.md): draws the room and the minigames' art.

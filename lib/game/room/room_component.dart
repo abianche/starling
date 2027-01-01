@@ -41,13 +41,15 @@ class RoomComponent extends SpriteGroupComponent<RoomTime>
     addToGameWidgetBuild(
       () => ref.listen(
         petProvider.select(RoomTime.of),
-        (_, time) => current = time,
+        (_, time) {
+          current = time;
+          game.backdrop.showRoom(sprite!.image);
+        },
       ),
     );
     super.onMount();
     // The pet may have fallen asleep while the pictures were loaded.
     current = RoomTime.of(ref.read(petProvider));
-    // Day and night have the same edges.
     game.backdrop.showRoom(sprite!.image);
   }
 }

@@ -72,17 +72,31 @@ Grid _pear() {
   return outline(g);
 }
 
-Grid _pebble() {
-  final g = blank(16, 12);
-  for (var y = 0; y < 12; y++) {
-    for (var x = 0; x < 16; x++) {
-      if (ellipseIn(x, y, 8, 6.5, 6.5, 4.5)) {
-        g[y][x] = y < 5 && x < 9 ? '#9C99AC' : (y > 7 ? '#6E6B7E' : '#85829A');
-      }
-    }
-  }
-  return outline(g);
-}
+/// A chipped rock: its corners and its dark side tell it from the round fruit.
+Grid _pebble() => fromRows(
+  const [
+    '................', //
+    '.....lllll......',
+    '...lllllllmm....',
+    '..llwwlllmmmm...',
+    '..lwwlllmmmmmm..',
+    '.lllllllmmmkmmd.',
+    '.llllllmmmkkmdd.',
+    '.mmlllmmmmmkddd.',
+    '.mmmmmmmmmmmddd.',
+    '.dmmkmmmmmddddd.',
+    '.dddkkmddddddd..',
+    '..ddddddddddd...',
+    '................',
+  ],
+  const {
+    'w': '#DCDAE6',
+    'l': '#AFACC0',
+    'm': '#85829A',
+    'd': '#625F74',
+    'k': '#4A475C',
+  },
+);
 
 Grid _coin() {
   final g = _shadedCircle(8, 8, 6.4, '#F7C948', '#FFF0A0', '#D9822B');
@@ -186,7 +200,7 @@ Grid _basket() {
 }
 
 /// The heart of a cuddle.
-Grid _heart() => _fromRows(
+Grid _heart() => fromRows(
   const [
     '...........', //
     '..rr...rr..',
@@ -203,7 +217,7 @@ Grid _heart() => _fromRows(
 );
 
 /// A sleeper's "z".
-Grid _z() => _fromRows(
+Grid _z() => fromRows(
   const [
     '.......', //
     '.wwwww.',
@@ -217,6 +231,6 @@ Grid _z() => _fromRows(
 );
 
 /// The outlined drawing of [rows], one letter of [colours] per pixel.
-Grid _fromRows(List<String> rows, Map<String, String> colours) => outline([
+Grid fromRows(List<String> rows, Map<String, String> colours) => outline([
   for (final row in rows) [for (final c in row.split('')) colours[c]],
 ]);

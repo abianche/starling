@@ -1,5 +1,5 @@
 import 'dart:math' as math;
-import 'dart:ui' show Offset, Size;
+import 'dart:ui' show Color, Offset, Size;
 
 import 'package:flame_riverpod/flame_riverpod.dart';
 import 'package:flame_test/flame_test.dart';
@@ -17,6 +17,7 @@ import 'package:starling/state/minigame_session.dart';
 import '../../../data/fake_save_repository.dart';
 import '../../../domain/raised_pet.dart';
 import '../../../state/fake_clock.dart';
+import '../frame.dart';
 
 void main() {
   late ProviderContainer container;
@@ -149,6 +150,42 @@ void main() {
       expect(run.time, time);
       game.update(0.5);
       expect(run.time, greaterThan(time));
+    },
+  );
+
+  tester.testGameWidget(
+    'draws the drum at rest, on the beat and hit, with the ring closing in',
+    verify: (game, tester) async {
+      final run = await start(game, tester);
+      const rest = Color(0xFF2A6583);
+      const onBeat = Color(0xFFF7C948);
+      const hit = Color(0xFF5FB36A);
+      const ring = Color(0xFFFFFFFF);
+
+      /// The drum's skin, and how far from its edge the ring is.
+      Future<(Color, int)> drum() async {
+        final at = await drawFrame(tester, game);
+        // The ring is white just inside its outer edge, 28 to 64 pixels out.
+        final ringAt = [
+          for (var size = 0; size <= 36; size++)
+            if (at(90 + 28 + size - 2, 236) == ring) size,
+        ];
+        // Beside the middle, which a hit covers with a sparkle.
+        return (at(98, 236), ringAt.last);
+      }
+
+      final beat = TugOfWarRun.beats.first;
+      game.update(beat - 0.75 - run.time);
+      final (early, far) = await drum();
+      game.update(beat - 0.25 - run.time);
+      final (later, near) = await drum();
+      expect((early, later), (rest, rest));
+      expect(near, lessThan(far));
+
+      game.update(beat - run.time);
+      expect(await drum(), (onBeat, 0));
+      run.tap();
+      expect(await drum(), (hit, 0));
     },
   );
 }
