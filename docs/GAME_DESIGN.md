@@ -18,7 +18,7 @@ Design pillars:
 The player visits the creature about three times a day, for 2–5 minutes each time. A visit goes like this:
 
 1. **Catch up.** On opening, the game simulates the time since the last visit and shows a short "while you were away" note.
-2. **Look at the creature.** Mood, animations and need bars show what it wants. It breathes and blinks, hops every few seconds when happy, sways slowly when sad or sick, and sleeps with rising "z"s. An Elder does it all more slowly. A cuddle gets a heart and, unless it's sick, a happy face.
+2. **Look at the creature.** Mood, animations and need bars show what it wants. It breathes, and while idle it blinks and makes small gestures at irregular times: it looks around, shuffles its wings, wags its tail or ruffles its head feathers. Each line has its own temperament, which adults keep: Swift is lively and mostly moves its wings, Clever mostly looks around, Sturdy moves rarely and mostly wags its tail, Gentle is calm and never shuffles its wings. The young do a bit of everything. It hops with open wings every few seconds when happy, sways slowly when sad or sick, and sleeps with rising "z"s. An Elder does it all more slowly. A cuddle gets a heart and, unless it's sick, a happy face.
 3. **Care.** Feed it, wash it, let it nap, give it medicine if it's sick.
 4. **Play.** One or two minigames. They raise Mood, grow a stat and earn coins for food and toys.
 5. **Leave.** The game saves and schedules a local notification for the next real need (for example when Fullness is running low).
