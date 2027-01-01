@@ -586,6 +586,23 @@
       }
     }
   },
+  "goodbyeTitle": "{name} has laid an egg!",
+  "@goodbyeTitle": {
+    "description": "Title of the panel shown when the Elder retires and its egg starts the next generation. Cheerful: the pet never dies.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "goodbyeBody": "It's happily off to see the world. Its little one will have the same name and look.",
+  "@goodbyeBody": {
+    "description": "Where the Elder goes and what its egg inherits. Nothing that could be read as the pet dying. In Italian, avoid words that agree with the pet's gender."
+  },
+  "goodbyeDismiss": "Safe travels!",
+  "@goodbyeDismiss": {
+    "description": "Button that says goodbye to the Elder and starts warming its egg."
+  },
   "evolutionDismiss": "OK",
   "@evolutionDismiss": {
     "description": "Button that closes the panel about the pet's new stage or form."
@@ -659,6 +676,16 @@
   "minigameMenuClose": "Close",
   "@minigameMenuClose": {
     "description": "Button that closes the menu of minigames."
+  },
+  "minigameRefusalRetired": "{name} has something to tell you first.",
+  "@minigameRefusalRetired": {
+    "description": "Shown when an Elder that has retired won't play: its goodbye waits in the room. Gentle, and doesn't give the goodbye away. In Italian, avoid words that agree with the pet's gender.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Pip"
+      }
+    }
   },
   "minigameRefusalSick": "{name} is feeling poorly. Rest comes first.",
   "@minigameRefusalSick": {

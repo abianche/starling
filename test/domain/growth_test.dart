@@ -126,8 +126,8 @@ void main() {
     test('Elder is the last stage', () {
       final pet = Simulator.advance(
         _pet(LifeStage.elder),
-        _day(30),
-        _day(30, const Duration(hours: 1)),
+        _day(27),
+        _day(27, const Duration(hours: 1)),
       );
 
       expect(pet.stage, LifeStage.elder);

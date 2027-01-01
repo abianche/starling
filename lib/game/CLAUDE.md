@@ -4,7 +4,7 @@ The Flame side of Starling: draws the pet in its room and runs each minigame. It
 
 ## Flows
 
-- Start: `main.dart` shows `StarlingGame` in a `RiverpodAwareGameWidget` inside the app's `ProviderScope`, with the need bars, care buttons, egg hint, minigame, reminder offer, away note, evolution and naming overlays active → the game adds its router to the world → the router opens the room → the room loads its pictures and adds the `PetComponent`, and everything appears together. Until then the screen is the wall's colour, like the splash.
+- Start: `main.dart` shows `StarlingGame` in a `RiverpodAwareGameWidget` inside the app's `ProviderScope`, with the need bars, care buttons, egg hint, minigame, reminder offer, away note, goodbye, evolution and naming overlays active → the game adds its router to the world → the router opens the room → the room loads its pictures and adds the `PetComponent`, and everything appears together. Until then the screen is the wall's colour, like the splash.
 - Room: the room is one picture by day and one by night, which differ only in the window. It shows night while the pet sleeps for the night, not while it naps.
 - Around the game: a backdrop behind the camera fills the whole screen. It stretches the edges of the scene's background outwards, on the game's grid, so the wall and the floor of the room, or the scene of a minigame, go on. It draws a minigame's background inside the game too, and moves it up with the rest; the room's stays until the minigame is loaded.
 - App state: a component with `RiverpodComponentMixin` registers `ref.listen` through `addToGameWidgetBuild` before `super.onMount`, then reads the current value after it (`ref` works only once mounted). The pet, the room and the router do this.

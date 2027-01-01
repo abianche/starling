@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:starling/domain/generations.dart';
 import 'package:starling/domain/look_ahead.dart';
 import 'package:starling/domain/pet_state.dart';
 import 'package:starling/domain/simulator.dart';
@@ -73,6 +74,28 @@ void main() {
     expect(
       LookAhead.nextNeed(pet, DateTime(2026, 12, 21, 6, 42)),
       UpcomingNeed(need: Need.fullness, at: DateTime(2026, 12, 21, 8)),
+    );
+  });
+
+  test('an Elder that retires before it wakes up gets no reminder', () {
+    UpcomingNeed? next({required DateTime retires}) => LookAhead.nextNeed(
+      well.copyWith(
+        stage: LifeStage.elder,
+        line: Line.gentle,
+        form: AdultForm.lumen,
+        fullness: 20,
+        rest: Rest.night,
+        hatchedAt: retires.subtract(retireAge),
+      ),
+      DateTime(2026, 12, 21, 1, 12),
+    );
+    final wakeUp = DateTime(2026, 12, 21, 8);
+
+    expect(next(retires: DateTime(2026, 12, 21, 7, 30)), isNull);
+    expect(next(retires: wakeUp), isNull);
+    expect(
+      next(retires: wakeUp.add(const Duration(minutes: 1))),
+      UpcomingNeed(need: Need.fullness, at: wakeUp),
     );
   });
 

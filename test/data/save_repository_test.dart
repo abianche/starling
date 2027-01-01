@@ -151,7 +151,7 @@ void main() {
 
     final json = jsonDecode(await repository.file.readAsString()) as Map;
     expect(json['formatVersion'], saveFormatVersion);
-    expect(saveFormatVersion, 9);
+    expect(saveFormatVersion, 10);
   });
 
   test('saves in order and leaves no temporary file', () async {
@@ -225,6 +225,7 @@ void main() {
         expect(pet.seenStage, LifeStage.fledgling);
         expect(pet.grewUnseen, isFalse);
         expect(pet.egg, isNull);
+        expect(pet.retired, isFalse);
         expect(pet.bondProgress.cuddleDay, DateTime.utc(2026, 12, 20));
         expect(pet.bondProgress.cuddleBond, 3);
         expect(
@@ -312,6 +313,31 @@ void main() {
       });
     }
 
+    test('an Elder past day 28 in a version 9 save retires in the game', () {
+      final json = jsonDecode(_fixture(version: 9)) as Map<String, Object?>;
+      (json['pet']! as Map<String, Object?>).addAll({
+        'stage': 'elder',
+        'seenStage': 'elder',
+        'hatchedAt': '2026-11-20T08:30:00.000Z',
+        'juvenileCareQuality': 73,
+        'line': 'clever',
+        'form': 'sage',
+      });
+
+      final loaded = SaveCodec.decode(json);
+      expect(loaded.pet.retired, isFalse);
+      final pet = CatchUp.run(
+        loaded.pet,
+        loaded.lastSeen,
+        loaded.lastSeen.add(const Duration(minutes: 1)),
+      ).after;
+
+      expect(pet.retired, isTrue);
+      expect(pet.name, 'Pip');
+      expect(pet.coins, 42);
+      expect(pet.genome, loaded.pet.genome);
+    });
+
     test('an Adult past day 25 in a version 8 save becomes an Elder the '
         'player has still to see', () {
       final json = jsonDecode(_fixture(version: 8)) as Map<String, Object?>;
@@ -343,9 +369,13 @@ void main() {
       );
     });
 
-    test('an Elder survives a save and load', () {
+    test('a retired Elder survives a save and load', () {
       final elder = Save(
-        pet: pet.copyWith(stage: LifeStage.elder, seenStage: LifeStage.elder),
+        pet: pet.copyWith(
+          stage: LifeStage.elder,
+          seenStage: LifeStage.elder,
+          retired: true,
+        ),
         lastSeen: save.lastSeen,
         reminders: save.reminders,
       );

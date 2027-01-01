@@ -36,7 +36,7 @@ abstract final class LookAhead {
   /// So is Energy dropping as the pet falls asleep for the night, which fills
   /// it up again before the player could help.
   /// Null if nothing drops below it within [catchUpCap], the longest absence
-  /// the game plays out.
+  /// the game plays out, or if the pet will have retired by the reminder.
   static UpcomingNeed? nextNeed(
     PetState pet,
     DateTime now, {
@@ -58,10 +58,10 @@ abstract final class LookAhead {
         if (night && need == Need.energy) continue;
         if (before.valueOf(need) >= reminderMark &&
             after.valueOf(need) < reminderMark) {
-          return UpcomingNeed(
-            need: need,
-            at: night ? hours.nextWakeUp(minute) : minute,
-          );
+          final at = night ? hours.nextWakeUp(minute) : minute;
+          // It may retire before it wakes up, and then needs nothing.
+          final then = Simulator.advance(after, minute, at, schedule: schedule);
+          return then.retired ? null : UpcomingNeed(need: need, at: at);
         }
       }
       before = after;

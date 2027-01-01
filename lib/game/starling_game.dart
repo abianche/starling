@@ -21,6 +21,7 @@ abstract final class Overlays {
   static const saveWarning = 'saveWarning';
   static const reminderOffer = 'reminderOffer';
   static const awayNote = 'awayNote';
+  static const goodbye = 'goodbye';
   static const evolution = 'evolution';
   static const naming = 'naming';
 }

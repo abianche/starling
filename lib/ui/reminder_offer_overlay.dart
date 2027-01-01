@@ -10,8 +10,8 @@ import 'pixel/message_panel.dart';
 import 'pixel/pixel_widgets.dart';
 
 /// Asks once whether the player wants reminders, after their first time away.
-/// Waits for the away note to be closed, a hatched pet to be named and the
-/// evolution moment to end.
+/// Waits for the away note to be closed, a hatched pet to be named, the
+/// evolution moment to end and a retired pet to leave.
 class ReminderOfferOverlay extends ConsumerWidget {
   const ReminderOfferOverlay({super.key});
 
@@ -21,7 +21,8 @@ class ReminderOfferOverlay extends ConsumerWidget {
     final noteOpen = ref.watch(awayNoteProvider) != null;
     final naming = ref.watch(petProvider.select((pet) => pet.needsName));
     final evolving = ref.watch(evolutionMomentProvider) != null;
-    if (!offered || noteOpen || naming || evolving) {
+    final retired = ref.watch(petProvider.select((pet) => pet.retired));
+    if (!offered || noteOpen || naming || evolving || retired) {
       return const SizedBox.shrink();
     }
     final l10n = AppLocalizations.of(context);

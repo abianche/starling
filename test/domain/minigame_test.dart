@@ -63,6 +63,13 @@ void main() {
       );
     });
 
+    test('once retired, however well it is', () {
+      expect(
+        Minigames.refusal(raisedPet.copyWith(retired: true)),
+        MinigameRefusal.retired,
+      );
+    });
+
     test('a napping or sleeping pet plays', () {
       for (final rest in [Rest.napping, Rest.night]) {
         expect(Minigames.refusal(raisedPet.copyWith(rest: rest)), isNull);

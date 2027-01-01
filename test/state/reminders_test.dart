@@ -9,6 +9,7 @@ import 'package:starling/state/away_note.dart';
 import 'package:starling/state/clock.dart';
 import 'package:starling/state/debug_tools.dart';
 import 'package:starling/state/flavor.dart';
+import 'package:starling/state/goodbye.dart';
 import 'package:starling/state/pet.dart';
 import 'package:starling/state/reminder_offer.dart';
 import 'package:starling/state/reminders.dart';
@@ -176,6 +177,57 @@ void main() {
       expect(
         notifications.scheduled.single.at,
         noon.add(const Duration(minutes: 14)),
+      );
+    });
+  });
+
+  group('at the end of a generation', () {
+    /// An Elder an hour before it retires.
+    final elder = raisedPet.copyWith(
+      stage: LifeStage.elder,
+      seenStage: LifeStage.elder,
+      line: Line.gentle,
+      form: AdultForm.lumen,
+      hatchedAt: noon.subtract(const Duration(days: 27, hours: 23)),
+    );
+
+    test('a need that would drop after retiring gets no reminder', () async {
+      final container = start(
+        choice: ReminderChoice.accepted,
+        // Below 20 after 132 minutes.
+        pet: elder.copyWith(fullness: 30),
+      );
+
+      await pet(container).save();
+      await pumpEventQueue();
+
+      expect(notifications.scheduled, isEmpty);
+    });
+
+    test('the new pet\'s reminder replaces the old one\'s', () async {
+      final container = start(
+        choice: ReminderChoice.accepted,
+        pet: elder.copyWith(fullness: 21),
+      );
+      await pet(container).save();
+      await pumpEventQueue();
+      expect(notifications.scheduled, hasLength(1));
+
+      device.advance(const Duration(hours: 1));
+      await pet(container).save();
+      await pumpEventQueue();
+      expect(container.read(petProvider).retired, isTrue);
+      expect(notifications.scheduled, isEmpty);
+
+      container.read(goodbyeProvider.notifier).close();
+      await pumpEventQueue();
+      expect(container.read(petProvider).isEgg, isTrue);
+      // Not before the egg has hatched.
+      expect(
+        notifications.scheduled.single.at.isAfter(
+          device.now.add(const Duration(minutes: 10)),
+        ),
+        isTrue,
       );
     });
   });

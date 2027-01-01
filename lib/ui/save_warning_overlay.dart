@@ -24,7 +24,14 @@ class SaveWarningOverlay extends ConsumerWidget {
     final inMinigames = ref.watch(minigameSessionProvider) != null;
     final noteOpen = ref.watch(awayNoteProvider) != null;
     final offered = ref.watch(reminderOfferProvider);
-    if (!warned || naming || evolving || inMinigames || noteOpen || offered) {
+    final retired = ref.watch(petProvider.select((pet) => pet.retired));
+    if (!warned ||
+        retired ||
+        naming ||
+        evolving ||
+        inMinigames ||
+        noteOpen ||
+        offered) {
       return const SizedBox.shrink();
     }
     final l10n = AppLocalizations.of(context);

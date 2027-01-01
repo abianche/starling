@@ -94,6 +94,7 @@ class _Menu extends ConsumerWidget {
             liveRegion: true,
             child: Text(switch (refusal) {
               MinigameRefusal.locked => lockedText,
+              MinigameRefusal.retired => l10n.minigameRefusalRetired(name),
               MinigameRefusal.sick => l10n.minigameRefusalSick(name),
               MinigameRefusal.lowEnergy => l10n.minigameRefusalEnergy(name),
               MinigameRefusal.lowMood => l10n.minigameRefusalMood(name),
