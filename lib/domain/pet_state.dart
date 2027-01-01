@@ -285,6 +285,7 @@ class PetState {
     this.seenStage = LifeStage.hatchling,
     this.sickness = const SicknessProgress(),
     this.minigamePlays = const MinigamePlays(),
+    this.retired = false,
     int coins = 0,
   }) : coins = coins < 0 ? 0 : coins,
        fullness = _clamp(fullness),
@@ -298,24 +299,42 @@ class PetState {
 
   /// An egg laid at [laidAt] with the genome of [seed]: unnamed, needs full,
   /// growth stats at zero, awake and well.
-  factory PetState.newEgg(DateTime laidAt, {required int seed}) => PetState(
+  factory PetState.newEgg(DateTime laidAt, {required int seed}) => PetState.egg(
+    laidAt: laidAt,
     genome: Genome.fromSeed(seed),
     seed: seed,
-    name: null,
+  );
+
+  /// An egg laid at [laidAt], with what it inherited if it has a parent: needs
+  /// full, awake and well.
+  factory PetState.egg({
+    required DateTime laidAt,
+    required Genome genome,
+    required int? seed,
+    String? name,
+    int agility = statMin,
+    int smarts = statMin,
+    int strength = statMin,
+    int bond = statMin,
+    int coins = startingCoins,
+  }) => PetState(
+    genome: genome,
+    seed: seed,
+    name: name,
     fullness: statMax,
     energy: statMax,
     mood: statMax,
     hygiene: statMax,
-    agility: statMin,
-    smarts: statMin,
-    strength: statMin,
-    bond: statMin,
+    agility: agility,
+    smarts: smarts,
+    strength: strength,
+    bond: bond,
     stage: LifeStage.egg,
     egg: EggProgress(laidAt: laidAt),
     hatchedAt: null,
     rest: Rest.awake,
     sick: false,
-    coins: startingCoins,
+    coins: coins,
   );
 
   /// What the pet looks like, fixed for life. Cosmetic: no rule reads it.
@@ -324,7 +343,8 @@ class PetState {
   /// The seed [genome] came from; null for a pet crossed from two others.
   final int? seed;
 
-  /// The name the player gives after hatching ([needsName]); null until then.
+  /// The name the player gives after hatching ([needsName]), or the parent's;
+  /// null until then.
   final String? name;
 
   final int fullness;
@@ -392,6 +412,10 @@ class PetState {
   /// Today's plays of each minigame, for the diminishing returns.
   final MinigamePlays minigamePlays;
 
+  /// Whether the Elder has laid its egg and waits for the player to say
+  /// goodbye. Time does nothing to it meanwhile.
+  final bool retired;
+
   /// The coins the player has to spend; never below 0, with no upper limit.
   final int coins;
 
@@ -434,6 +458,7 @@ class PetState {
     LifeStage? seenStage,
     SicknessProgress? sickness,
     MinigamePlays? minigamePlays,
+    bool? retired,
     int? coins,
   }) => PetState(
     genome: genome,
@@ -462,6 +487,7 @@ class PetState {
     seenStage: seenStage ?? this.seenStage,
     sickness: sickness ?? this.sickness,
     minigamePlays: minigamePlays ?? this.minigamePlays,
+    retired: retired ?? this.retired,
     coins: coins ?? this.coins,
   );
 
@@ -496,6 +522,7 @@ class PetState {
       other.seenStage == seenStage &&
       other.sickness == sickness &&
       other.minigamePlays == minigamePlays &&
+      other.retired == retired &&
       other.coins == coins;
 
   @override
@@ -526,6 +553,7 @@ class PetState {
     seenStage,
     sickness,
     minigamePlays,
+    retired,
     coins,
   ]);
 
@@ -537,5 +565,5 @@ class PetState {
       'rest: $rest, napMinutes: $napMinutes, sick: $sick, coins: $coins, '
       '$decay, $bondProgress, $careQuality, '
       'juvenileCareQuality: $juvenileCareQuality, line: $line, form: $form, '
-      'seenStage: $seenStage, $minigamePlays)';
+      'seenStage: $seenStage, $minigamePlays, retired: $retired)';
 }

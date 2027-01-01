@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/save.dart';
 import '../domain/care.dart';
 import '../domain/catch_up.dart';
+import '../domain/generations.dart';
 import '../domain/growth.dart';
 import '../domain/minigame.dart';
 import '../domain/pet_name.dart';
@@ -116,6 +117,15 @@ class Pet extends Notifier<PetState> {
   void markSeen(LifeStage stage) {
     tick();
     state = state.copyWith(seenStage: stage);
+    _saveInBackground();
+  }
+
+  /// Replaces the retired Elder with the egg it has laid, which starts warming
+  /// now ([Generations.nextEgg]). Does nothing for any other pet.
+  void startNextGeneration() {
+    tick();
+    if (!state.retired) return;
+    state = Generations.nextEgg(state, _simulatedTo);
     _saveInBackground();
   }
 

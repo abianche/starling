@@ -1,5 +1,6 @@
 import 'bond.dart';
 import 'care_quality.dart';
+import 'generations.dart';
 import 'growth.dart';
 import 'pet_state.dart';
 import 'sickness.dart';
@@ -39,7 +40,8 @@ abstract final class Simulator {
   /// [lowNeedMark] is marked low from that minute ([Bond.track]), and every
   /// minute counts towards care quality ([CareQuality.track]) and towards
   /// getting sick or cured ([Sickness.track]). Last, the pet changes stage if
-  /// it's old enough ([Growth.track]), so the minute counts for the old one.
+  /// it's old enough ([Growth.track]), so the minute counts for the old one. An
+  /// Elder retires ([Generations.retireIfDue]), and nothing changes after that.
   static PetState advance(
     PetState state,
     DateTime from,
@@ -47,7 +49,7 @@ abstract final class Simulator {
     SleepSchedule schedule = SleepSchedule.standard,
   }) {
     var pet = Growth.hatchIfDue(state, to);
-    if (pet.isEgg) return pet;
+    if (pet.isEgg || pet.retired) return pet;
     final hatchedAt = pet.hatchedAt;
     final start = state.isEgg && hatchedAt!.isAfter(from) ? hatchedAt : from;
     final first = _minuteIndex(start) + 1;
@@ -68,6 +70,8 @@ abstract final class Simulator {
         ),
         now,
       );
+      pet = Generations.retireIfDue(pet, now);
+      if (pet.retired) break;
     }
     return pet;
   }

@@ -95,6 +95,7 @@ abstract final class SaveCodec {
           key.name: value,
       },
     },
+    'retired': pet.retired,
   };
 
   static PetState _readPet(Map<String, Object?> json) {
@@ -170,6 +171,7 @@ abstract final class SaveCodec {
             Minigame.values.byName(key): value as int,
         },
       ),
+      retired: json['retired'] as bool,
     );
   }
 

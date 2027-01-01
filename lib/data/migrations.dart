@@ -2,7 +2,7 @@ import '../domain/evolution.dart';
 import '../domain/genome.dart';
 
 /// The save format version this build writes.
-const int saveFormatVersion = 9;
+const int saveFormatVersion = 10;
 
 /// A step that turns a save of one format version into the next.
 typedef Migration = Map<String, Object?> Function(Map<String, Object?> json);
@@ -19,6 +19,7 @@ const List<Migration> migrations = [
   _addSeenStage,
   _addMinigamePlays,
   _addElder,
+  _addRetired,
 ];
 
 /// Version 2 remembers the player's answer about reminders.
@@ -144,6 +145,14 @@ Map<String, Object?> _addMinigamePlays(Map<String, Object?> json) => {
 Map<String, Object?> _addElder(Map<String, Object?> json) => {
   ...json,
   'formatVersion': 9,
+};
+
+/// Version 10 keeps whether the Elder has retired and waits for a goodbye. No
+/// pet could retire before it.
+Map<String, Object?> _addRetired(Map<String, Object?> json) => {
+  ...json,
+  'formatVersion': 10,
+  'pet': {...json['pet']! as Map, 'retired': false},
 };
 
 /// [json] brought up to [saveFormatVersion] by running each step from its

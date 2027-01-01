@@ -15,7 +15,7 @@ import 'pixel/pixel_widgets.dart';
 /// The "while you were away" note, over a dimmed room that takes no taps until
 /// the note is dismissed. Shows nothing while there is no note, and waits for a
 /// pet that hatched meanwhile to be named, for the evolution moment and for the
-/// player to be done with a minigame.
+/// player to be done with a minigame. The goodbye to a retired pet replaces it.
 class AwayNoteOverlay extends ConsumerWidget {
   const AwayNoteOverlay({super.key});
 
@@ -26,7 +26,7 @@ class AwayNoteOverlay extends ConsumerWidget {
     final pet = ref.watch(petProvider);
     final evolving = ref.watch(evolutionMomentProvider) != null;
     final inMinigames = ref.watch(minigameSessionProvider) != null;
-    if (pet.needsName || evolving || inMinigames) {
+    if (pet.needsName || pet.retired || evolving || inMinigames) {
       return const SizedBox.shrink();
     }
     final l10n = AppLocalizations.of(context);

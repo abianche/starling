@@ -74,9 +74,11 @@ A well-cared-for adult needs 60% care quality or more as a Juvenile; below that 
 
 **The moment.** When the creature grows into a new stage it flickers into its new form with a golden halo, then a panel names the stage, line or form. If it grew while the player was away, the moment plays on their return, before the away note; several stages missed give one moment, straight to the current form. Hatching has no such moment: naming the creature marks it. The words are the same for every form, scruffy ones included; becoming an Elder has a title of its own, as it has already grown up.
 
-**Old age.** An Elder keeps its genome, line and adult form, with silvered plumage and a white beard. Nothing about it is sad: its needs, care and minigames work as for an Adult, it only moves more slowly and has a longer night. Until the next generation exists ([#139](https://github.com/abianche/starling/issues/139)) it stays an Elder.
+**Old age.** An Elder keeps its genome, line and adult form, with silvered plumage and a white beard. Nothing about it is sad: its needs, care and minigames work as for an Adult, it only moves more slowly and has a longer night.
 
-**Generations.** The Elder's egg starts with +10 in the parent's highest growth stat, and inherits its genome and its name. A Hall of Fame keeps every adult you raised, so filling all nine slots is the long-term goal.
+**Retiring.** On day 28 the Elder lays its egg and sets off to see the world. It leaves happy, whatever its care: awake, well and with full needs. A panel under it says so, and never anything that could be read as a death. The goodbye waits for the player, however long they're away, and time stands still for the Elder meanwhile. It comes after the evolution moment and takes the place of the away note. The egg is laid when the player says goodbye, so nobody misses the hatching.
+
+**Generations.** The Elder's egg starts with +10 in the parent's highest growth stat (ties as on day 4), and inherits its genome, its name and the player's coins. The name isn't asked again. Care quality, line and form start over. Later, a Hall of Fame keeps every adult you raised, so filling all nine slots is the long-term goal.
 
 ## Procedural pets
 
@@ -139,7 +141,7 @@ Exact numbers for the rules above, so the domain can test them. They are tuned i
 - **Bond:** cuddle +1, at most +5 a day from cuddles (local midnight resets the count). Raising a need within 30 minutes of it dropping below 30 gives +2 for each need raised, once per drop; starting a nap counts as raising Energy.
 - **Sickness:** each need counts its own unbroken time at 0. While sick, no growth stat changes, Bond included.
 - **Sickness cure:** medicine, once per sickness, then 60 minutes of sleep (nap or night) in total, across several naps if needed.
-- **Coins:** a new egg starts with 30 coins; medicine costs 15. A player who can't afford it gets it free.
+- **Coins:** a new game's egg starts with 30 coins. Coins carry over to the next generation, topped up to 30 if there are fewer. Medicine costs 15. A player who can't afford it gets it free.
 - **Minigames:** each play costs 10 Energy and 5 Hygiene and gives +10 Mood. The creature refuses below 20 Energy, below 20 Mood or while sick, checked only at the start; for now it also plays while napping or asleep at night, and stays asleep. A finished play always gives its coins and Mood, but a creature that got sick during it doesn't grow, and that play doesn't count towards the day's. A play counts on the day it ends; the daily play counter resets at local midnight. Growth and coins round to the nearest whole number.
 - **Catch:** one drop in four is a rock. Drops land from every 1.3 to every 0.65 seconds and fall from 75 to 180 game pixels a second, start to end. A lean of 20° takes the basket all the way to a side. The buttons move it 160 game pixels a second, and a lean of 10° gives it back to the tilt. Every run can be played perfectly either way.
 - **Memory Song:** the first round has one note. Notes follow each other every 0.6 seconds in the first round, 0.03 less each round, down to 0.4. A player who takes 0.8 seconds a key reaches the full score in time.

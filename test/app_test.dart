@@ -10,7 +10,9 @@ import 'package:starling/data/save.dart';
 import 'package:starling/domain/pet_state.dart';
 import 'package:starling/game/minigames/minigames.dart';
 import 'package:starling/game/room/pet_component.dart';
+import 'package:starling/game/room/pet_form.dart';
 import 'package:starling/game/room/pet_look.dart';
+import 'package:starling/game/room/pet_sprites.dart';
 import 'package:starling/game/scene_router.dart';
 import 'package:starling/game/starling_game.dart';
 import 'package:starling/main.dart';
@@ -110,6 +112,43 @@ void main() {
     await tester.pump();
 
     expect(petOf(game).current, PetLook.asleep);
+  });
+
+  testWidgets('a goodbye to the Elder puts its egg in the room', (
+    tester,
+  ) async {
+    final elder = raisedPet.copyWith(
+      stage: LifeStage.elder,
+      seenStage: LifeStage.elder,
+      line: Line.clever,
+      form: AdultForm.sage,
+      hatchedAt: fake.now.subtract(const Duration(days: 28)),
+    );
+    final game = await pumpApp(
+      tester,
+      loaded: loadedPet(elder, fake.now.subtract(const Duration(days: 3))),
+    );
+    expect(petOf(game).current, PetLook.happy);
+
+    // The panel takes the taps meant for the pet.
+    await tester.tapAt(petOnScreen(game));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(game.ref.read(petProvider).bond, elder.bond);
+
+    // The egg's pictures are drawn in real async work. Left unfinished, they
+    // would block every later test, as the image cache is shared.
+    await tester.runAsync(() async {
+      await tester.tap(find.text('Safe travels!'));
+      await tester.pump();
+      final egg = game.ref.read(petProvider);
+      await petAnimations(game.images, egg.genome, petForm(egg, egg.stage));
+    });
+    await tester.pump();
+
+    expect(petOf(game).current, PetLook.egg);
+    expect(find.text('Safe travels!'), findsNothing);
+    expect(repository.saves.last.pet.name, 'Pip');
+    expect(repository.saves.last.pet.isEgg, isTrue);
   });
 
   testWidgets('a Meal tap in the overlay feeds the pet', (tester) async {
