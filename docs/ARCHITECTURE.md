@@ -92,7 +92,15 @@ The native splash is the colour of the room's wall, which also fills the screen 
 - Saving is atomic: write `save.json.tmp`, flush it to disk, then rename it over `save.json`. A crash at any point leaves either the old save or the new one, never half a file.
 - A save that fails while playing (e.g. a full device) keeps the pet in memory and the old save on disk. The player is told once, and the next save tries again.
 - The save is loaded before the app runs. A save that can't be read (damaged, or from a newer format version) is kept untouched: the game doesn't start and a screen says the save is safe, so nothing ever writes over it.
-- The save is not excluded from OS cloud backups (Android Auto Backup and device transfer, iCloud) yet; whether to allow or exclude them is [#74](https://github.com/abianche/starling/issues/74).
+- OS backups may copy the save, so a pet can survive a phone change. Both platforms include the app support directory by default, so there is no platform config:
+
+  | Platform | Covered by | Limits |
+  |---|---|---|
+  | Android | Auto Backup to the player's Google account, and device transfer | 25 MB per app in the cloud (the save is under 2 KB); at most about once a day, when idle and, by default, on Wi-Fi |
+  | iOS | iCloud device backup, and device transfer | Restored only when setting up a device from the backup |
+
+  It depends on the player having backups on, and never moves a pet between Android and iOS. The save then leaves the device, but only for the player's own account; the developer never receives it. On Android, reinstalling on the same phone can restore the save too, so uninstalling is not a sure way to start over.
+- A restored save is an ordinary save with an older `lastSeen`: the usual catch-up covers the gap, so the pet may lose recent progress and some care quality, never its life. There is no merging; the restored file is the save. Known limit: it can say reminders were accepted on a phone that never granted the permission, and they then stay off without a new prompt ([#150](https://github.com/abianche/starling/issues/150)).
 - Every save goes through this one interface, so an optional online feature such as cloud backup can be added later without touching game logic.
 - **Save format changes are migrations.** The save is the only copy of the player's pet, so every format change bumps the format version by one and adds a migration step; a released version is never edited. Each migration has a test that loads a save of every older version and checks the pet survives with its name, stage and stats. This is the only exception to the no-fallbacks rule.
 
@@ -116,7 +124,7 @@ The native splash is the colour of the room's wall, which also fills the screen 
 
 ## Privacy
 
-Nothing leaves the device. The game has no accounts, network calls, ads or analytics, and the audience includes kids.
+The game sends nothing off the device; only the player's own OS backup can copy the save (see Saving). It has no accounts, network calls, ads or analytics, and the audience includes kids.
 
 ## Environments
 
