@@ -118,10 +118,10 @@ enum FormMark {
   bool get isBrows => this == brows || this == shortBrows;
 }
 
-enum Expression { idle, happy, sad, asleep, sick, lookUp }
+enum Expression { idle, happy, sad, asleep, sick, lookUp, lookLeft, lookRight }
 
-/// How the whole creature is moved in a frame of its animation, in whole
-/// pixels so it stays on the pixel grid.
+/// How the creature and its parts are moved in a frame of its animation, in
+/// whole pixels so it stays on the pixel grid.
 enum Pose {
   rest,
 
@@ -130,14 +130,35 @@ enum Pose {
 
   /// Bending down before a hop and landing after it.
   crouch(squash: 2),
-  rising(lift: 3),
-  top(lift: 6),
-  leanLeft(lean: -1),
-  leanFarLeft(lean: -2),
-  leanRight(lean: 1),
-  leanFarRight(lean: 2);
+  rising(lift: 3, wings: 1),
+  top(lift: 6, wings: 2),
 
-  const Pose({this.squash = 0, this.lift = 0, this.lean = 0});
+  /// A sway to each side and back. The tail and the head feathers drag behind,
+  /// and catch up where it stops.
+  leanLeft(lean: -1, tail: -1, crest: 1),
+  leanFarLeft(lean: -2),
+  backFromLeft(lean: -1, tail: 1, crest: -1),
+  uprightFromLeft(tail: 1, crest: -1),
+  leanRight(lean: 1, tail: 1, crest: -1),
+  leanFarRight(lean: 2),
+  backFromRight(lean: 1, tail: -1, crest: 1),
+  uprightFromRight(tail: -1, crest: 1),
+
+  /// One part moves, the rest stands still.
+  wingsOut(wings: 1),
+  tailUp(tail: 3),
+  tailDown(tail: -2),
+  crestLeft(crest: -1),
+  crestRight(crest: 1);
+
+  const Pose({
+    this.squash = 0,
+    this.lift = 0,
+    this.lean = 0,
+    this.wings = 0,
+    this.tail = 0,
+    this.crest = 0,
+  });
 
   /// How much shorter the body is, taken from below the face.
   final int squash;
@@ -147,11 +168,34 @@ enum Pose {
 
   /// How far the head is to the right. The feet stay in place.
   final int lean;
+
+  /// How far the wings are open, from 0 to 2.
+  final int wings;
+
+  /// How far up the tip of the tail is. Its root stays in place.
+  final int tail;
+
+  /// Which way the head feathers, or the curl, lean: -1 left, 1 right.
+  final int crest;
 }
 
 /// The empty pixels a [creatureFrame] has on every side of the 64×64 drawing,
 /// for poses that move out of it.
 const frameMargin = 8;
+
+/// A drawing with [frameMargin] around it, whose (0, 0) is the corner of the
+/// 64×64 drawing, so a part can reach into the margin.
+extension type _Canvas(Grid pixels) {
+  _Canvas.empty()
+    : this(blank(_size + 2 * frameMargin, _size + 2 * frameMargin));
+
+  _CanvasRow operator [](int y) => _CanvasRow(pixels[y + frameMargin]);
+}
+
+extension type _CanvasRow(List<String?> cells) {
+  String? operator [](int x) => cells[x + frameMargin];
+  void operator []=(int x, String? colour) => cells[x + frameMargin] = colour;
+}
 
 const _white = '#FFFFFF';
 const _pupil = '#121019';
@@ -200,7 +244,14 @@ Grid creature({
   Expression expression = Expression.idle,
   bool elder = false,
   bool glow = false,
-}) => _finish(_figure(genome, form, expression, elder), form, glow: glow);
+}) => [
+  for (final row in _finish(
+    _figure(genome, form, expression, Pose.rest, elder),
+    form,
+    glow: glow,
+  ).sublist(frameMargin, frameMargin + _size))
+    row.sublist(frameMargin, frameMargin + _size),
+];
 
 /// Draws the creature in [pose], with [frameMargin] around it. At
 /// [Pose.rest] it's the same drawing as [creature].
@@ -211,31 +262,31 @@ Grid creatureFrame({
   required Pose pose,
   bool elder = false,
 }) => _finish(
-  _posed(_figure(genome, form, expression, elder), form, pose),
+  _posed(_figure(genome, form, expression, pose, elder), form, pose),
   form,
-  margin: frameMargin,
 );
 
-/// The creature without its outline and shadow.
-Grid _figure(
+/// The creature without its outline and shadow, its parts moved as in [pose].
+_Canvas _figure(
   Genome genome,
   CreatureForm form,
   Expression expression,
+  Pose pose,
   bool elder,
 ) {
   assert(!elder || form.isAdult, 'Only an adult form grows old');
   final p = _plumage(genome, elder);
   final body = _Body(genome.body, form);
-  final g = blank(_size, _size);
+  final g = _Canvas.empty();
 
   _drawBody(g, p, body);
-  _drawTail(g, p, body, genome.tail);
-  _drawHeadFeathers(g, p, body);
+  _drawTail(g, p, body, genome.tail, pose.tail);
+  _drawHeadFeathers(g, p, body, pose.crest);
   _drawMarkings(g, p, body, genome.markings, beforeBelly: true);
-  _drawWings(g, p, form, genome.wings);
+  _drawWings(g, p, form, genome.wings, pose.wings);
   _drawBelly(g, p, form);
   _drawMarkings(g, p, body, genome.markings, beforeBelly: false);
-  _drawFormMark(g, p, body, expression);
+  _drawFormMark(g, p, body, expression, pose.crest);
   _drawEyes(g, p, form, genome, expression, elder);
   if (expression == Expression.sad && !form.mark.isBrows) {
     _drawSadBrows(g, form, genome.eyes);
@@ -250,10 +301,10 @@ Grid _figure(
   return g;
 }
 
-/// [figure] moved into [pose], with [frameMargin] around it. Done before the
-/// outline is drawn, so moving rows apart can't break it.
-Grid _posed(Grid figure, CreatureForm form, Pose pose) {
-  final out = blank(_size + 2 * frameMargin, _size + 2 * frameMargin);
+/// The whole of [figure] moved into [pose]. Done before the outline is drawn,
+/// so moving rows apart can't break it.
+_Canvas _posed(_Canvas figure, CreatureForm form, Pose pose) {
+  final out = _Canvas.empty();
   // Between the mouth and the feet.
   final waist = _placeY(form, 48).round();
   // The body bends below the face, one pixel at each of these rows, so the
@@ -261,34 +312,28 @@ Grid _posed(Grid figure, CreatureForm form, Pose pose) {
   final bends = [
     for (final y in const [50.0, 43.0].take(pose.lean.abs())) _placeY(form, y),
   ];
-  for (final (y, row) in figure.indexed) {
+  for (var y = -frameMargin; y < _size + frameMargin; y++) {
     // The rows a squash takes out.
     if (y >= waist && y < waist + pose.squash) continue;
     final down = (y < waist ? pose.squash : 0) - pose.lift;
     final right = pose.lean.sign * bends.where((bend) => y < bend).length;
-    for (final (x, colour) in row.indexed) {
-      if (colour == null) continue;
-      out[y + frameMargin + down][x + frameMargin + right] = colour;
+    for (var x = -frameMargin; x < _size + frameMargin; x++) {
+      final colour = figure[y][x];
+      if (colour != null) out[y + down][x + right] = colour;
     }
   }
   return out;
 }
 
-/// Adds the outline, or the halo if [glow], and the ground shadow to [figure],
-/// which has [margin] pixels around the 64×64 drawing.
-Grid _finish(
-  Grid figure,
-  CreatureForm form, {
-  bool glow = false,
-  int margin = 0,
-}) {
-  var out = outline(figure);
+/// Adds the outline, or the halo if [glow], and the ground shadow to [figure].
+Grid _finish(_Canvas figure, CreatureForm form, {bool glow = false}) {
+  var out = outline(figure.pixels);
   if (glow) {
     out = outline([
       for (final row in out) [for (final c in row) c == ink ? _gold : c],
     ], _paleGold);
   }
-  _drawShadow(out, form, margin);
+  _drawShadow(_Canvas(out), form);
   return out;
 }
 
@@ -355,14 +400,15 @@ class _Body {
 
 /// Calls [paint] with every pixel and where its middle falls in the adult's
 /// drawing, in half-size units, so a shape drawn with them comes out at the
-/// size of [form].
+/// size of [form]. Covers [margin] pixels around the 64×64 drawing too.
 void _eachPixel(
   CreatureForm form,
-  void Function(int x, int y, double u, double v) paint,
-) {
+  void Function(int x, int y, double u, double v) paint, {
+  int margin = 0,
+}) {
   const ground = _groundY / 2;
-  for (var y = 0; y < _size; y++) {
-    for (var x = 0; x < _size; x++) {
+  for (var y = -margin; y < _size + margin; y++) {
+    for (var x = -margin; x < _size + margin; x++) {
       paint(
         x,
         y,
@@ -383,7 +429,7 @@ Palette _plumage(Genome genome, bool elder) {
 String _shade(Palette p) => mix(p.dark, p.mid, 0.5);
 
 /// The plumage, lit from the top left and dithered between shades.
-void _drawBody(Grid g, Palette p, _Body body) {
+void _drawBody(_Canvas g, Palette p, _Body body) {
   final shade = _shade(p);
   _eachPixel(body.form, (x, y, u, v) {
     if (!body.contains(u, v)) return;
@@ -490,8 +536,9 @@ const _tails = <TailGene, (int, List<String>)>{
   ),
 };
 
-/// The tail, low on the right and behind the body.
-void _drawTail(Grid g, Palette p, _Body body, TailGene tail) {
+/// The tail, low on the right and behind the body, with its tip [up] by some
+/// pixels. The further from the body, the more it moves.
+void _drawTail(_Canvas g, Palette p, _Body body, TailGene tail, int up) {
   final (top, rows) = _tails[tail]!;
   final form = body.form;
   final size = form.scale * form.limbs;
@@ -509,8 +556,10 @@ void _drawTail(Grid g, Palette p, _Body body, TailGene tail) {
         g[y][x] = joint;
       }
     }
-    for (var dx = 0; dx < (row.length * size).round(); dx++) {
-      g[y][left + dx] ??= colours[row[math.min(dx ~/ size, row.length - 1)]];
+    final width = (row.length * size).round();
+    for (var dx = 0; dx < width; dx++) {
+      g[y - (up * dx / (width - 1)).round()][left + dx] ??=
+          colours[row[math.min(dx ~/ size, row.length - 1)]];
     }
   }
 }
@@ -542,7 +591,11 @@ const _swept = <_Feather>[
   (21.6, 7.2, 1.2, 3.2, 72.0),
 ];
 
-void _drawHeadFeathers(Grid g, Palette p, _Body body) {
+/// How far the head feathers turn to each side, in degrees.
+const _crestTurn = 12.0;
+
+/// The head feathers, turned around their roots by [crest], from -1 to 1.
+void _drawHeadFeathers(_Canvas g, Palette p, _Body body, int crest) {
   final form = body.form;
   final feathers = switch (form.mark) {
     FormMark.tousled => _tousled,
@@ -553,8 +606,11 @@ void _drawHeadFeathers(Grid g, Palette p, _Body body) {
   };
   final golden = form.mark == FormMark.goldenTips;
   final lift = body.top - 6.5;
-  for (final (fx, baseY, rx, ry, deg) in feathers.take(form.tufts)) {
-    final fy = baseY + lift;
+  for (final (restX, restY, rx, ry, restDeg) in feathers.take(form.tufts)) {
+    final deg = restDeg + crest * _crestTurn;
+    final (from, to) = (restDeg * math.pi / 180, deg * math.pi / 180);
+    final fx = restX + (math.sin(to) - math.sin(from)) * ry;
+    final fy = restY + lift + (math.cos(from) - math.cos(to)) * ry;
     _eachPixel(form, (x, y, u, v) {
       if (!_rotEllipse(u, v, fx, fy, rx, ry, deg)) return;
       g[y][x] = golden && v < fy + 0.5
@@ -567,22 +623,55 @@ void _drawHeadFeathers(Grid g, Palette p, _Body body) {
           : u < fx - 0.3
           ? p.light
           : p.mid;
-    });
+    }, margin: frameMargin);
   }
 }
 
-void _drawWings(Grid g, Palette p, CreatureForm form, WingsGene wings) {
+/// How far each wing turns outwards when it's fully open, in degrees. The
+/// longer, the less, so it stays inside the frame.
+double _wingTurn(WingsGene wings) => switch (wings) {
+  WingsGene.raised => 24,
+  WingsGene.long => 20,
+  WingsGene.pointed => 32,
+  _ => 34,
+};
+
+/// The wings, [open] from 0 to 2. At 0 they lie on the body; open, they turn
+/// around the shoulder and reach out of it.
+void _drawWings(
+  _Canvas g,
+  Palette p,
+  CreatureForm form,
+  WingsGene wings,
+  int open,
+) {
   final slim = form.slim;
   final shade = _shade(p);
+  final raised = wings == WingsGene.raised;
+  final turn = _wingTurn(wings) * open / 2 * (math.pi / 180);
   for (final side in const [-1, 1]) {
     final wx = _cx + side * 10.5 * slim;
-    _eachPixel(form, (x, y, u, bodyV) {
+    final tx = _cx + side * (6.2 + 5.2 * slim);
+    // Raised wings grow up from their joint, the others hang down from it.
+    final jointU = raised ? tx - side * 2.5 : wx - side * 1.5;
+    final jointV = raised ? 14 + 6.4 * form.limbs : 14.0;
+    final angle = raised ? -side * turn : side * turn;
+    final (sin, cos) = (math.sin(angle), math.cos(angle));
+    _eachPixel(form, (px, py, pu, pv) {
+      // Where this pixel is on the wing at rest, so its pattern turns too.
+      var (x, y, u, bodyV) = (px, py, pu, pv);
+      if (open > 0) {
+        final (du, dv) = (pu - jointU, pv - jointV);
+        u = jointU + du * cos - dv * sin;
+        bodyV = jointV + du * sin + dv * cos;
+        x = (px + (u - pu) * 2 * form.scale).round();
+        y = (py + (bodyV - pv) * 2 * form.scale).round();
+      }
       // Shorter wings start at the same shoulder.
       final v = 14 + (bodyV - 14) / form.limbs;
-      if (wings == WingsGene.raised) {
-        final tx = _cx + side * (6.2 + 5.2 * slim);
+      if (raised) {
         if (_rotEllipse(u, v, tx, 14.6, 2.5, 6.2, side * 24)) {
-          g[y][x] = v < 10.6
+          g[py][px] = v < 10.6
               ? p.accent
               : y % 4 == 0
               ? p.dark
@@ -590,7 +679,7 @@ void _drawWings(Grid g, Palette p, CreatureForm form, WingsGene wings) {
         }
         return;
       }
-      if (g[y][x] == null) return;
+      if (open == 0 && g[py][px] == null) return;
       final inside = switch (wings) {
         WingsGene.long => _rotEllipse(u, v, wx, 21.2, 2.9, 8.0, side * -12),
         WingsGene.pointed =>
@@ -599,7 +688,7 @@ void _drawWings(Grid g, Palette p, CreatureForm form, WingsGene wings) {
       };
       if (!inside) return;
       final line = y % 5 == 0;
-      g[y][x] = switch (wings) {
+      g[py][px] = switch (wings) {
         WingsGene.barred when y % 6 < 2 => p.speck,
         WingsGene.tipped when v > 21 => p.accent,
         WingsGene.long when v > 25 => p.speck,
@@ -607,12 +696,12 @@ void _drawWings(Grid g, Palette p, CreatureForm form, WingsGene wings) {
         WingsGene.pointed => p.dark,
         _ => line ? p.dark : shade,
       };
-    });
+    }, margin: frameMargin);
   }
 }
 
 /// The belly, with soft feather marks.
-void _drawBelly(Grid g, Palette p, CreatureForm form) {
+void _drawBelly(_Canvas g, Palette p, CreatureForm form) {
   _eachPixel(form, (x, y, u, v) {
     if (g[y][x] == null || !_onBelly(u, v, form.slim)) return;
     final lower = v > 26.2;
@@ -642,7 +731,7 @@ const _dapples = [
 /// The markings gene. Head and back markings go under the wings and belly,
 /// [beforeBelly]; the rest go over them.
 void _drawMarkings(
-  Grid g,
+  _Canvas g,
   Palette p,
   _Body body,
   MarkingsGene markings, {
@@ -720,10 +809,11 @@ void _drawMarkings(
 }
 
 void _drawFormMark(
-  Grid g,
+  _Canvas g,
   Palette p,
   _Body body,
   Expression expression,
+  int crest,
 ) {
   final form = body.form;
   switch (form.mark) {
@@ -787,7 +877,9 @@ void _drawFormMark(
       for (final (dy, row) in curl.indexed) {
         for (var dx = 0; dx < row.length; dx++) {
           if (row[dx] == '.') continue;
-          g[top + dy][26 + dx] = row[dx] == 'l' ? p.light : p.mid;
+          // Its root, the last rows, stays on the head.
+          final x = 26 + dx + (dy < 6 ? crest : 0);
+          g[top + dy][x] = row[dx] == 'l' ? p.light : p.mid;
         }
       }
     default:
@@ -822,7 +914,7 @@ String eyeLine(Genome genome, {bool elder = false}) =>
     Palette.eyeLine(eyeSurface(genome, elder: elder));
 
 void _drawEyes(
-  Grid g,
+  _Canvas g,
   Palette p,
   CreatureForm form,
   Genome genome,
@@ -870,6 +962,8 @@ void _drawEyes(
 
     final (pcx, pcy) = switch (expression) {
       Expression.lookUp => (ex + (left ? 1 : -1), ey - 1.8),
+      Expression.lookLeft => (ex - rx * 0.35, ey + 0.8),
+      Expression.lookRight => (ex + rx * 0.35, ey + 0.8),
       Expression.sad || Expression.sick => (ex, ey + 1.6),
       _ => (ex + (left ? 1.2 : -1.2), ey + 0.8),
     };
@@ -903,7 +997,7 @@ void _drawEyes(
 /// middle: dark or pale, whichever stands out from more
 /// of what it covers. A pale brow sits a pixel higher where it can, clear of
 /// the white of the eye.
-void _drawSadBrows(Grid g, CreatureForm form, EyesGene gene) {
+void _drawSadBrows(_Canvas g, CreatureForm form, EyesGene gene) {
   final spread = _eyeSpread(form);
   final eyeY = _eyeLineY(form);
   final length = (7 * form.face).round();
@@ -942,7 +1036,7 @@ void _drawSadBrows(Grid g, CreatureForm form, EyesGene gene) {
 }
 
 /// An elder's beard, with a dark edge that keeps it apart from a pale belly.
-void _drawBeard(Grid g) {
+void _drawBeard(_Canvas g) {
   const beard = [
     'iiwwwwwwwwwwii', //
     'iwwwwwwwwwwwwi',
@@ -969,7 +1063,7 @@ void _drawBeard(Grid g) {
   }
 }
 
-void _drawBeak(Grid g, CreatureForm form, Expression expression) {
+void _drawBeak(_Canvas g, CreatureForm form, Expression expression) {
   final widths = form.face < 0.8 ? const [6, 5, 3, 1] : const [8, 7, 5, 3, 1];
   final top = _placeY(form, 34).round();
   for (final (i, width) in widths.indexed) {
@@ -1009,7 +1103,7 @@ void _drawBeak(Grid g, CreatureForm form, Expression expression) {
 
 /// Cheeks, pale green when sick.
 void _drawCheeks(
-  Grid g,
+  _Canvas g,
   Palette p,
   CreatureForm form,
   Expression expression,
@@ -1028,7 +1122,7 @@ void _drawCheeks(
   }
 }
 
-void _drawFeet(Grid g, CreatureForm form) {
+void _drawFeet(_Canvas g, CreatureForm form) {
   final reach = form.face < 0.8 ? 2 : 3;
   for (final adultX in const [24.0, 40.0]) {
     final fx = _placeX(form, adultX).round();
@@ -1043,7 +1137,7 @@ void _drawFeet(Grid g, CreatureForm form) {
 }
 
 /// Stray feathers of a scruffy form.
-void _drawStrays(Grid g, Palette p) {
+void _drawStrays(_Canvas g, Palette p) {
   const strays = [
     (14, 12), (15, 11), (49, 13), (50, 12), (8, 30), (7, 31), //
     (56, 34), (57, 33), (30, 7), (36, 8), (37, 7),
@@ -1054,7 +1148,7 @@ void _drawStrays(Grid g, Palette p) {
 }
 
 /// A sweat drop beside the head.
-void _drawSweat(Grid g, CreatureForm form) {
+void _drawSweat(_Canvas g, CreatureForm form) {
   const drop = [(1, 0), (0, 1), (1, 1), (0, 2), (1, 2), (2, 2)];
   final left = _placeX(form, 52).round(), top = _placeY(form, 15).round();
   for (final (x, y) in drop) {
@@ -1063,13 +1157,13 @@ void _drawSweat(Grid g, CreatureForm form) {
   g[top + 1][left] = _white;
 }
 
-void _drawShadow(Grid g, CreatureForm form, int margin) {
+void _drawShadow(_Canvas g, CreatureForm form) {
   _eachPixel(form, (x, y, _, _) {
     if (y >= 60 &&
-        g[y + margin][x + margin] == null &&
+        g[y][x] == null &&
         sq((x + 0.5 - 32) / (17 * form.scale)) + sq((y + 0.5 - 61) / 1.8) <=
             1) {
-      g[y + margin][x + margin] = '#2B214026';
+      g[y][x] = '#2B214026';
     }
   });
 }
