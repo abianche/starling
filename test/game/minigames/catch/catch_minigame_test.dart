@@ -1,5 +1,5 @@
 import 'dart:math' as math;
-import 'dart:ui' show Canvas, Color, PictureRecorder, Size;
+import 'dart:ui' show Color, Size;
 
 import 'package:flame_riverpod/flame_riverpod.dart';
 import 'package:flame_test/flame_test.dart';
@@ -21,6 +21,7 @@ import '../../../data/fake_save_repository.dart';
 import '../../../domain/raised_pet.dart';
 import '../../../services/fake_motion.dart';
 import '../../../state/fake_clock.dart';
+import '../frame.dart';
 
 void main() {
   late ProviderContainer container;
@@ -160,23 +161,7 @@ void main() {
         tester.view.padding = FakeViewPadding(bottom: systemBar * 2);
         await tester.pump();
 
-        final recorder = PictureRecorder();
-        // One pixel per game pixel, from two logical ones.
-        game.render(Canvas(recorder)..scale(0.5));
-        final pixels = (await tester.runAsync(() async {
-          final image = await recorder.endRecording().toImage(180, 320);
-          return image.toByteData();
-        }))!;
-        Color at(int x, int y) {
-          final i = (y * 180 + x) * 4;
-          return Color.fromARGB(
-            pixels.getUint8(i + 3),
-            pixels.getUint8(i),
-            pixels.getUint8(i + 1),
-            pixels.getUint8(i + 2),
-          );
-        }
-
+        final at = await drawFrame(tester, game);
         // The bright edge of the grass.
         const edge = Color(0xFF86CC7E);
         final top = CatchRun.groundY.toInt() - 4 - inset;

@@ -1,5 +1,5 @@
-/// Every sprite, background, app icon and store picture exported as a PNG, and the
-/// file it goes to.
+/// Every sprite, background, app icon and store picture exported as a PNG, and
+/// the file it goes to.
 library;
 
 import 'package:starling/art/pixels.dart';

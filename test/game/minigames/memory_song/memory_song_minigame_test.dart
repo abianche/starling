@@ -1,5 +1,5 @@
 import 'dart:math' as math;
-import 'dart:ui' show Offset, Size;
+import 'dart:ui' show Color, Offset, Size;
 
 import 'package:flame_riverpod/flame_riverpod.dart';
 import 'package:flame_test/flame_test.dart';
@@ -18,6 +18,7 @@ import 'package:starling/state/minigame_session.dart';
 import '../../../data/fake_save_repository.dart';
 import '../../../domain/raised_pet.dart';
 import '../../../state/fake_clock.dart';
+import '../frame.dart';
 
 void main() {
   late ProviderContainer container;
@@ -174,6 +175,40 @@ void main() {
       await tester.pump();
       expect(run.phase, SongPhase.singing);
       expect(run.sequence, hasLength(1));
+    },
+  );
+
+  tester.testGameWidget(
+    'only the key that sounds is drawn lit',
+    verify: (game, tester) async {
+      final run = await start(game, tester);
+      final keys = game.descendants().whereType<SongKeyComponent>().toList();
+
+      Future<Set<SongKey>> litKeys() async {
+        final at = await drawFrame(tester, game);
+        return {
+          for (final key in keys)
+            // A lit key has a white edge.
+            if (at(key.x.toInt() + 2, key.y.toInt() + 20) ==
+                const Color(0xFFFFFFFF))
+              key.songKey,
+        };
+      }
+
+      expect(run.lit, isNull);
+      expect(await litKeys(), isEmpty);
+      while (run.lit == null) {
+        game.update(0.05);
+      }
+      expect(await litKeys(), {run.sequence.first});
+
+      waitForTurn(game, run);
+      expect(await litKeys(), isEmpty);
+
+      // A wrong key shows the right one instead.
+      final right = run.sequence.first;
+      run.press(SongKey.values.firstWhere((key) => key != right));
+      expect(await litKeys(), {right});
     },
   );
 }

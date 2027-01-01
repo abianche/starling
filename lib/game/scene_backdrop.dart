@@ -28,15 +28,22 @@ class SceneBackdrop extends Component with HasGameReference<RiverpodGameMixin> {
 
   /// Called by the room with its [picture] once it's ready to be shown, so the
   /// two appear together, and when the picture changes.
-  void showRoom(Image picture) => _room = _stretched(picture);
+  void showRoom(Image picture) {
+    _room?.shader?.dispose();
+    _room = _stretched(picture);
+  }
 
   /// Called by a [minigame] with its [picture] once it's ready to be shown.
-  void showMinigame(MinigameComponent minigame, Image picture) =>
-      _minigame = (minigame, _stretched(picture));
+  void showMinigame(MinigameComponent minigame, Image picture) {
+    _minigame?.$2.shader?.dispose();
+    _minigame = (minigame, _stretched(picture));
+  }
 
   /// Called by a [minigame] that is gone.
   void hideMinigame(MinigameComponent minigame) {
-    if (_minigame?.$1 == minigame) _minigame = null;
+    if (_minigame?.$1 != minigame) return;
+    _minigame?.$2.shader?.dispose();
+    _minigame = null;
   }
 
   static Paint _stretched(Image picture) => Paint()
