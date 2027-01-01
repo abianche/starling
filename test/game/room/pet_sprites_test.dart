@@ -74,6 +74,29 @@ void main() {
     }
   });
 
+  test('every gesture plays once, more slowly for an Elder', () async {
+    for (final elder in [false, true]) {
+      final drawn = await petGestures(
+        Images(),
+        plainGenome,
+        CreatureForm.sage,
+        elder: elder,
+      );
+      expect(drawn.keys, Gesture.values);
+      for (final MapEntry(key: gesture, value: animation) in drawn.entries) {
+        expect(animation.loop, isFalse);
+        expect(
+          [for (final frame in animation.frames) frame.stepTime],
+          [
+            for (final (_, _, time) in gesture.frames)
+              elder ? time * elderSlowness : time,
+          ],
+          reason: gesture.name,
+        );
+      }
+    }
+  });
+
   test('an Elder has sprites of its own and moves more slowly', () async {
     final images = Images();
     final adult = await petAnimations(images, plainGenome, CreatureForm.sage);

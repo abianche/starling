@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flame/components.dart';
 import 'package:flame_riverpod/flame_riverpod.dart';
 import 'package:flame_test/flame_test.dart';
@@ -8,6 +10,7 @@ import 'package:starling/art/animation.dart';
 import 'package:starling/art/creature.dart';
 import 'package:starling/domain/genome.dart';
 import 'package:starling/domain/pet_state.dart';
+import 'package:starling/game/room/idle_gestures.dart';
 import 'package:starling/game/room/pet_component.dart';
 import 'package:starling/game/room/pet_effects.dart';
 import 'package:starling/game/room/pet_look.dart';
@@ -26,7 +29,10 @@ import '../../domain/raised_pet.dart';
 final int _framesPerForm =
     1 +
     {
-      for (final frames in animations.values)
+      for (final frames in [
+        ...animations.values,
+        for (final gesture in Gesture.values) gesture.frames,
+      ])
         for (final (expression, pose, _) in frames) (expression, pose),
     }.length;
 
@@ -44,6 +50,21 @@ class _TestPet extends Pet {
   }
 
   void show(PetState pet) => state = pet;
+}
+
+/// Waits as long as possible for every gesture, then makes the one at [pick]
+/// in the pet's temperament.
+class _Dice implements Random {
+  int pick = 0;
+
+  @override
+  double nextDouble() => 0.999;
+
+  @override
+  int nextInt(int max) => pick;
+
+  @override
+  bool nextBool() => throw UnimplementedError();
 }
 
 void main() {
@@ -92,6 +113,7 @@ void main() {
 
     late ProviderContainer container;
     late _TestPet notifier;
+    late _Dice dice;
 
     final room = FlameTester<StarlingGame>(
       StarlingGame.new,
@@ -112,6 +134,7 @@ void main() {
               FakeClock(DateTime(2026, 12, 20, 12)).clock,
             ),
             ...saveOverrides(),
+            gestureRandomProvider.overrideWithValue(dice = _Dice()),
             petProvider.overrideWith(() => notifier = _TestPet(awake)),
           ],
         );
@@ -435,6 +458,106 @@ void main() {
           pet.update(frames[index].$3 + 1e-6);
         }
         expect(pet.paint.filterQuality, FilterQuality.none);
+      },
+    );
+
+    /// Lets the idle pet breathe until it starts [gesture].
+    void waitFor(PetComponent pet, Gesture gesture) {
+      bool playing() {
+        final animation = pet.animation!;
+        return !animation.loop &&
+            animation.frames.length == gesture.frames.length &&
+            animation.frames.first.stepTime == gesture.frames.first.$3;
+      }
+
+      for (var i = 0; i < 400 && !playing(); i++) {
+        pet.update(0.05);
+      }
+      expect(playing(), isTrue, reason: gesture.name);
+    }
+
+    room.testGameWidget(
+      'an idle pet blinks and makes gestures, then breathes again',
+      verify: (game, tester) async {
+        final pet = await petIn(game, tester);
+        final breath = pet.animation;
+
+        waitFor(pet, Gesture.blink);
+        pet.update(0.2);
+        expect(pet.animation, same(breath));
+
+        // A Fledgling has one of each besides the blink.
+        for (final gesture in Gesture.values.skip(1)) {
+          dice.pick = gesture.index - 1;
+          waitFor(pet, gesture);
+          expect(pet.current, PetLook.idle);
+
+          // Every frame, then back to the breath.
+          final frames = <int>{};
+          for (var i = 0; i < 100 && pet.animation != breath; i++) {
+            frames.add(pet.animationTicker!.currentIndex);
+            pet.update(0.05);
+          }
+          expect(frames, hasLength(gesture.frames.length));
+          expect(pet.animation, same(breath), reason: gesture.name);
+          expect(pet.animationTicker!.currentIndex, 0);
+        }
+      },
+    );
+
+    room.testGameWidget(
+      'a change of look, a cuddle or growing interrupts a gesture',
+      verify: (game, tester) async {
+        final pet = await petIn(game, tester);
+        final breath = pet.animation;
+
+        waitFor(pet, Gesture.lookAround);
+        await show(tester, awake.copyWith(sick: true));
+        expect(pet.current, PetLook.sick);
+        await expectDrawn(tester, pet, awake.genome, PetLook.sick);
+        await show(tester, awake);
+        expect(pet.animation, same(breath));
+
+        waitFor(pet, Gesture.lookAround);
+        await tapPet(game, tester);
+        expect(pet.current, PetLook.happy);
+        game.update(CuddleHeart.length);
+        expect(pet.current, PetLook.idle);
+        expect(pet.animation, same(breath));
+
+        waitFor(pet, Gesture.lookAround);
+        await show(tester, swift);
+        // The breath, or the flicker if it's drawn already: only gestures
+        // don't loop.
+        expect(pet.animation!.loop, isTrue);
+        await letDraw(tester, forms: 4);
+        await expectDrawn(
+          tester,
+          pet,
+          awake.genome,
+          PetLook.idle,
+          glow: true,
+        );
+      },
+    );
+
+    room.testGameWidget(
+      'only an idle pet makes gestures',
+      verify: (game, tester) async {
+        final pet = await petIn(game, tester);
+        for (final state in [
+          awake.copyWith(mood: 90),
+          awake.copyWith(mood: 10),
+          awake.copyWith(sick: true),
+          awake.copyWith(rest: Rest.napping),
+        ]) {
+          await show(tester, state);
+          final animation = pet.animation;
+          for (var i = 0; i < 400; i++) {
+            pet.update(0.05);
+            expect(pet.animation, same(animation));
+          }
+        }
       },
     );
 

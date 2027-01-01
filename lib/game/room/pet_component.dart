@@ -5,13 +5,14 @@ import 'package:flame/events.dart';
 import 'package:flame_riverpod/flame_riverpod.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../art/animation.dart' show elderSlowness;
+import '../../art/animation.dart' show Gesture, elderSlowness;
 import '../../art/creature.dart';
 import '../../domain/care.dart';
 import '../../domain/genome.dart';
 import '../../domain/pet_state.dart';
 import '../../state/evolution_moment.dart';
 import '../../state/pet.dart';
+import 'idle_gestures.dart';
 import 'pet_effects.dart';
 import 'pet_form.dart';
 import 'pet_look.dart';
@@ -26,7 +27,8 @@ typedef _GrowthStep = (Map<PetLook, SpriteAnimation> animations, double time);
 
 /// The pet in the room. Plays the animation of its genome and form for the
 /// [PetLook] from [petProvider] and cuddles it when tapped, which it answers
-/// with a heart and a happy face; a tapped egg is warmed and wobbles.
+/// with a heart and a happy face; a tapped egg is warmed and wobbles. An idle
+/// pet makes a [Gesture] now and then.
 ///
 /// A pet that grew into a stage the player hasn't seen keeps its old form until
 /// [evolutionMomentProvider] starts the moment, then flickers into the new one.
@@ -50,6 +52,16 @@ class PetComponent extends SpriteAnimationGroupComponent<PetLook>
   /// Seconds since the wobble started; null while still.
   double? _wobble;
 
+  /// The animations of the outfit that is worn: one per look, and the gestures
+  /// that take the place of the idle one for a moment.
+  Map<PetLook, SpriteAnimation> _looks = const {};
+  Map<Gesture, SpriteAnimation> _gestures = const {};
+
+  late final IdleGestures _idleGestures;
+
+  /// Whether a gesture is being played.
+  bool _gesturing = false;
+
   late final Sprite _heartSprite, _zSprite;
 
   /// The heart of the cuddle the pet is reacting to; null when there is none.
@@ -72,6 +84,7 @@ class PetComponent extends SpriteAnimationGroupComponent<PetLook>
     _heartSprite = await game.loadSprite('items/heart.png');
     _zSprite = await game.loadSprite('items/z.png');
     // [ref] works only once mounted; the game's own already does.
+    _idleGestures = IdleGestures(game.ref.read(gestureRandomProvider));
     final pet = game.ref.read(petProvider);
     await _wear(_outfitOf(pet));
     current = PetLook.of(pet);
@@ -141,7 +154,9 @@ class PetComponent extends SpriteAnimationGroupComponent<PetLook>
       _heart?.removeFromParent();
       _heart = null;
     }
-    current = _heart != null && look != PetLook.sick ? PetLook.happy : look;
+    final shown = _heart != null && look != PetLook.sick ? PetLook.happy : look;
+    if (shown != PetLook.idle || growing) _stopGesture();
+    current = shown;
 
     if (look == PetLook.asleep && !growing) {
       if (_zs == null) {
@@ -188,9 +203,47 @@ class PetComponent extends SpriteAnimationGroupComponent<PetLook>
   /// Shows the pet in [outfit], once its frames are drawn.
   Future<void> _wear(_Outfit outfit) async {
     _outfit = outfit;
-    final drawn = await _animations(outfit);
+    final looks = await _animations(outfit);
+    final gestures = await petGestures(
+      game.images,
+      outfit.genome,
+      outfit.form,
+      elder: outfit.elder,
+    );
     // Another pet or form may have come in the meantime.
-    if (_outfit == outfit && _growthSteps.isEmpty) animations = drawn;
+    if (_outfit != outfit || _growthSteps.isNotEmpty) return;
+    _gesturing = false;
+    _gestures = gestures;
+    animations = _looks = looks;
+  }
+
+  /// Ends the gesture being played and starts a new breath; does nothing
+  /// without one.
+  void _stopGesture() {
+    if (!_gesturing) return;
+    _gesturing = false;
+    animations = _looks;
+  }
+
+  /// Plays a gesture when one is due, between two breaths of an idle pet.
+  void _playGestures(double dt) {
+    if (_gesturing) {
+      if (animationTicker!.done()) _stopGesture();
+      return;
+    }
+    // The gestures of a new outfit may still be being drawn.
+    if (current != PetLook.idle ||
+        _growingTo != null ||
+        animation != _looks[PetLook.idle]) {
+      return;
+    }
+    final line = ref.read(petProvider).line;
+    _idleGestures.update(_outfit.elder ? dt / elderSlowness : dt, line);
+    if (animationTicker!.currentIndex != 0) return;
+    final gesture = _idleGestures.take(line);
+    if (gesture == null) return;
+    _gesturing = true;
+    animations = {..._looks, PetLook.idle: _gestures[gesture]!};
   }
 
   /// Plays the evolution animation from the form [pet] was last seen in to its own,
@@ -270,6 +323,7 @@ class PetComponent extends SpriteAnimationGroupComponent<PetLook>
   void update(double dt) {
     super.update(dt);
     _playGrowth(dt);
+    _playGestures(dt);
     final wobble = _wobble;
     if (wobble == null) return;
     final step = wobble ~/ _wobbleStepTime;
