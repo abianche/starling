@@ -52,14 +52,15 @@ abstract final class LookAhead {
         isUtc: now.isUtc,
       );
       final after = Simulator.advance(before, time, minute, schedule: schedule);
-      final night = schedule.isNight(minute);
+      final hours = schedule.forStage(before.stage);
+      final night = hours.isNight(minute);
       for (final need in Need.values) {
         if (night && need == Need.energy) continue;
         if (before.valueOf(need) >= reminderMark &&
             after.valueOf(need) < reminderMark) {
           return UpcomingNeed(
             need: need,
-            at: night ? schedule.nextWakeUp(minute) : minute,
+            at: night ? hours.nextWakeUp(minute) : minute,
           );
         }
       }

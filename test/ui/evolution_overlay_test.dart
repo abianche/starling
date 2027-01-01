@@ -33,6 +33,9 @@ void main() {
     form: form,
   );
 
+  PetState elder(AdultForm form) =>
+      adult(form).copyWith(stage: LifeStage.elder);
+
   Future<ProviderContainer> pump(
     WidgetTester tester,
     PetState pet, {
@@ -71,6 +74,13 @@ void main() {
     (adult(AdultForm.sage), 'en', 'Pip is growing up!', 'Sage'),
     (adult(AdultForm.aurora), 'en', 'Pip is growing up!', 'Aurora'),
     (adult(AdultForm.sage), 'it', 'Pip sta crescendo!', 'Saggio'),
+    (elder(AdultForm.mope), 'en', 'Pip is an Elder now!', 'Elder · Mope'),
+    (
+      elder(AdultForm.mope),
+      'it',
+      "Per Pip inizia l'età d'oro!",
+      'Anziano · Musone',
+    ),
     (juvenile(Line.swift), 'en', 'Pip is growing up!', 'Juvenile · Swift'),
     (juvenile(Line.swift), 'it', 'Pip sta crescendo!', 'Giovane · Veloce'),
   ]) {
@@ -98,7 +108,7 @@ void main() {
       for (final pet in [
         raisedPet.copyWith(seenStage: LifeStage.hatchling),
         for (final line in Line.values) juvenile(line),
-        for (final form in AdultForm.values) adult(form),
+        for (final form in AdultForm.values) ...[adult(form), elder(form)],
       ]) {
         // The widest name a player can give.
         await pump(tester, pet.copyWith(name: 'W' * 12), locale: locale);

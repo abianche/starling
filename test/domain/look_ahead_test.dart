@@ -62,6 +62,20 @@ void main() {
     expect(LookAhead.nextNeed(pet, noon), isNull);
   });
 
+  test("an Elder's reminder waits for 08:00, when it wakes up", () {
+    final pet = well.copyWith(
+      stage: LifeStage.elder,
+      fullness: 20,
+      rest: Rest.night,
+    );
+
+    // Awake at 07:30 in any other stage.
+    expect(
+      LookAhead.nextNeed(pet, DateTime(2026, 12, 21, 6, 42)),
+      UpcomingNeed(need: Need.fullness, at: DateTime(2026, 12, 21, 8)),
+    );
+  });
+
   test('a need crossing 20 at 02:00 waits for 07:00', () {
     // Asleep, a Fullness drop takes 48 minutes.
     final night = DateTime(2026, 12, 21, 1, 12);

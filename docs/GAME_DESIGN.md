@@ -18,12 +18,12 @@ Design pillars:
 The player visits the creature about three times a day, for 2–5 minutes each time. A visit goes like this:
 
 1. **Catch up.** On opening, the game simulates the time since the last visit and shows a short "while you were away" note.
-2. **Look at the creature.** Mood, animations and need bars show what it wants. It breathes and blinks, hops every few seconds when happy, sways slowly when sad or sick, and sleeps with rising "z"s. A cuddle gets a heart and, unless it's sick, a happy face.
+2. **Look at the creature.** Mood, animations and need bars show what it wants. It breathes and blinks, hops every few seconds when happy, sways slowly when sad or sick, and sleeps with rising "z"s. An Elder does it all more slowly. A cuddle gets a heart and, unless it's sick, a happy face.
 3. **Care.** Feed it, wash it, let it nap, give it medicine if it's sick.
 4. **Play.** One or two minigames. They raise Mood, grow a stat and earn coins for food and toys.
 5. **Leave.** The game saves and schedules a local notification for the next real need (for example when Fullness is running low).
 
-**Real time.** The creature follows the device clock. It falls asleep and wakes up on its own by the schedule (22:00–07:00 local time, changeable in settings), and while it sleeps its needs drop much more slowly. While it's awake, the player can start a nap.
+**Real time.** The creature follows the device clock. It falls asleep and wakes up on its own by the schedule (22:00–07:00 local time, 21:00–08:00 for an Elder), and while it sleeps its needs drop much more slowly. While it's awake, the player can start a nap.
 
 **Offline catch-up.** Save a `lastSeen` timestamp. On resume, simulate the gap in fixed 1-minute steps, capped at 48 hours, so a long absence can't wipe out progress. If the clock went backwards, ignore the gap instead of punishing or rewarding.
 
@@ -72,7 +72,9 @@ Evolution tree: play picks the line, care picks the outcome.
 
 A well-cared-for adult needs 60% care quality or more as a Juvenile; below that it grows up scruffy, still lovable but with a messier look.
 
-**The moment.** When the creature grows into a new stage it flickers into its new form with a golden halo, then a panel names the stage, line or form. If it grew while the player was away, the moment plays on their return, before the away note; several stages missed give one moment, straight to the current form. Hatching has no such moment: naming the creature marks it. The words are the same for every form, scruffy ones included.
+**The moment.** When the creature grows into a new stage it flickers into its new form with a golden halo, then a panel names the stage, line or form. If it grew while the player was away, the moment plays on their return, before the away note; several stages missed give one moment, straight to the current form. Hatching has no such moment: naming the creature marks it. The words are the same for every form, scruffy ones included; becoming an Elder has a title of its own, as it has already grown up.
+
+**Old age.** An Elder keeps its genome, line and adult form, with silvered plumage and a white beard. Nothing about it is sad: its needs, care and minigames work as for an Adult, it only moves more slowly and has a longer night. Until the next generation exists ([#139](https://github.com/abianche/starling/issues/139)) it stays an Elder.
 
 **Generations.** The Elder's egg starts with +10 in the parent's highest growth stat, and inherits its genome and its name. A Hall of Fame keeps every adult you raised, so filling all nine slots is the long-term goal.
 
@@ -129,6 +131,7 @@ The creature never dies from neglect. Neglect costs care quality and the well-ca
 Exact numbers for the rules above, so the domain can test them. They are tuned in the real-world test (milestone 7).
 
 - **Sleep:** while asleep, needs drop at a quarter of the awake rate and Energy rises by 1 every 3 minutes.
+- **Elder:** falls asleep an hour earlier and wakes up an hour later, 21:00–08:00, and its animations take half as long again.
 - **Naps:** last until Energy is 100, 60 minutes pass or the player wakes the creature.
 - **Mood:** drops twice as fast while any other need is below 25.
 - **Hatchling:** needs drop twice as fast, on top of the other rates: asleep too, and Mood four times as fast while another need is below 25.
@@ -145,7 +148,7 @@ Exact numbers for the rules above, so the domain can test them. They are tuned i
 - **Name:** asked as soon as the player sees the hatched creature, before the away note, and can't be skipped: 1–12 characters as the player sees them, without the spaces around them.
 - **Line ties on day 4:** Bond wins, then Smarts, then Agility, then Strength.
 - **Away note:** shown after an absence of 30 minutes or more, over the room until the player presses OK. It says whether the creature slept, then only the one thing that matters most: sickness (and that medicine helps), else its lowest need below 25, else that it's doing well. A creature still asleep gets no line about needs. Never a list of problems, never blame.
-- **Reminders:** one notification, when the next need drops below 20; at night it waits for 07:00. A need already below 20 gets none, nor does Energy dropping below 20 at bedtime, because sleep fills it up. The game offers them once, when the player closes the first away note, and doesn't ask again after a no.
+- **Reminders:** one notification, when the next need drops below 20; at night it waits for 07:00, or 08:00 for an Elder. A need already below 20 gets none, nor does Energy dropping below 20 at bedtime, because sleep fills it up. The game offers them once, when the player closes the first away note, and doesn't ask again after a no.
 - **Looks:** the creature looks sick while sick, else asleep while it naps or sleeps at night, else happy at Mood 75 or more and sad below 25.
 - **Room:** the pet stands on the floor of its room, between a window and food bowl on its left and a bed on its right, clear of the need bars and buttons. The window shows night while the pet sleeps for the night, and day otherwise: during naps and for an egg too.
 - **Need bars:** each need shows as a bar with an icon and a label; a bar below 25 is highlighted.
@@ -169,7 +172,7 @@ MVP-only rules:
 
 - **No shop.** Food is free; coins only buy medicine.
 - **Memory Song and Tug of War are visual only:** the keys flash instead of singing and the beat is a pulse, until audio lands.
-- **Sleep hours are fixed** at 22:00–07:00, with no settings screen.
+- **Sleep hours are fixed** at 22:00–07:00, an hour longer at each end for an Elder, with no settings screen.
 
 Milestones, one per GitHub milestone:
 
@@ -181,7 +184,11 @@ Milestones, one per GitHub milestone:
 6. **Look and feel.** The room, creature animations, minigame art, app icon and splash.
 7. **Real-world test.** Raise a creature at ×1 speed on a real phone for a week and tune the drop rates by feel.
 
-After the MVP: procedural pets and the pet lab (GitHub milestone M8), Elder, generations and Hall of Fame, sulking, holiday mode, a settings screen, Bubble Bath, Hide and Seek, room decoration, audio.
+After the MVP, done: procedural pets and the pet lab (GitHub milestone M8).
+
+Then the **public release** (GitHub milestone M10): the Elder and the next generation, the App Store, Play open testing and the portfolio pages. Development pauses after it.
+
+Parked while development is paused, so described in this doc but not in the game: pet sharing and visits, crossing pets and custom sleep hours (GitHub milestone Someday), the Hall of Fame, sulking, holiday mode, a settings screen, Bubble Bath, Hide and Seek, room decoration, audio.
 
 ## Design decisions
 

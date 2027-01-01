@@ -28,4 +28,5 @@ String stageName(AppLocalizations l10n, LifeStage stage) => switch (stage) {
   LifeStage.fledgling => l10n.stageFledgling,
   LifeStage.juvenile => l10n.stageJuvenile,
   LifeStage.adult => l10n.stageAdult,
+  LifeStage.elder => l10n.stageElder,
 };

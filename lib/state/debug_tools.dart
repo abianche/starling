@@ -31,10 +31,13 @@ class DebugTools {
   }
 
   /// Jumps to the next time the pet falls asleep for the night.
-  void jumpToBedtime() => _jumpTo(SleepSchedule.standard.nextBedtime);
+  void jumpToBedtime() => _jumpTo(_hours.nextBedtime);
 
   /// Jumps to the next time the pet wakes from the night.
-  void jumpToWakeUp() => _jumpTo(SleepSchedule.standard.nextWakeUp);
+  void jumpToWakeUp() => _jumpTo(_hours.nextWakeUp);
+
+  SleepSchedule get _hours =>
+      SleepSchedule.standard.forStage(_ref.read(petProvider).stage);
 
   void _jumpTo(DateTime Function(DateTime now) next) {
     final now = _ref.read(clockProvider)();

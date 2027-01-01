@@ -15,11 +15,13 @@ Grid _frame(
   Genome genome = plainGenome,
   CreatureForm form = CreatureForm.sage,
   Expression expression = Expression.idle,
+  bool elder = false,
 }) => creatureFrame(
   genome: genome,
   form: form,
   expression: expression,
   pose: pose,
+  elder: elder,
 );
 
 /// The first row of [grid] with anything of the creature on it.
@@ -52,15 +54,21 @@ void main() {
   test('every pose keeps the whole creature, inside an unbroken outline', () {
     for (var seed = 0; seed < 40; seed++) {
       final genome = Genome.fromSeed(seed);
-      for (final form in CreatureForm.values) {
+      for (final (form, elder) in [
+        for (final form in CreatureForm.values) (form, false),
+        for (final form in CreatureForm.values)
+          if (form.isAdult) (form, true),
+      ]) {
         for (final pose in Pose.values) {
           final grid = _frame(
             pose,
+            elder: elder,
             genome: genome,
             form: form,
             expression: Expression.sick,
           );
-          final reason = 'seed $seed, ${form.name}, ${pose.name}';
+          final reason =
+              'seed $seed, ${form.name}, ${pose.name}, elder: $elder';
           final last = grid.length - 1;
           var open = 0;
           for (final (y, row) in grid.indexed) {

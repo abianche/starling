@@ -13,17 +13,18 @@ import '../../domain/genome.dart';
 import 'pet_look.dart';
 
 /// The sprite of [genome] as [form] for every look, the egg included, with a
-/// golden halo around the creature if [glow].
+/// golden halo around the creature if [glow]. An [elder] is drawn grown old.
 ///
 /// Each one is drawn the first time it's asked for, then kept in [images].
 Future<Map<PetLook, Sprite>> petSprites(
   Images images,
   Genome genome,
   CreatureForm form, {
+  bool elder = false,
   bool glow = false,
 }) async => {
   for (final look in PetLook.values)
-    look: await _sprite(images, genome, form, look, glow: glow),
+    look: await _sprite(images, genome, form, look, elder: elder, glow: glow),
 };
 
 Future<Sprite> _sprite(
@@ -31,33 +32,35 @@ Future<Sprite> _sprite(
   Genome genome,
   CreatureForm form,
   PetLook look, {
+  bool elder = false,
   bool glow = false,
 }) async => Sprite(
   await images.fetchOrGenerate(
     look == PetLook.egg
         ? 'egg/${genome.palette.name}'
-        : 'creature/$genome/${form.name}/${look.name}${glow ? '/glow' : ''}',
-    () => gridImage(drawPet(genome, form, look, glow: glow)),
+        : 'creature/$genome/${form.name}${elder ? '/elder' : ''}/${look.name}${glow ? '/glow' : ''}',
+    () => gridImage(drawPet(genome, form, look, elder: elder, glow: glow)),
   ),
 );
 
 /// The animation of [genome] as [form] for every look; the egg's is its still
-/// sprite.
+/// sprite. An [elder] moves more slowly.
 ///
 /// Each frame is drawn the first time it's asked for, then kept in [images].
 Future<Map<PetLook, SpriteAnimation>> petAnimations(
   Images images,
   Genome genome,
-  CreatureForm form,
-) async => {
+  CreatureForm form, {
+  bool elder = false,
+}) async => {
   for (final look in PetLook.values)
     look: switch (look.expression) {
-      null => still(await _sprite(images, genome, form, look)),
+      null => still(await _sprite(images, genome, form, look, elder: elder)),
       final expression => SpriteAnimation([
         for (final (face, pose, time) in animations[expression]!)
           SpriteAnimationFrame(
-            await _frame(images, genome, form, face, pose),
-            time,
+            await _frame(images, genome, form, face, pose, elder: elder),
+            elder ? time * elderSlowness : time,
           ),
       ]),
     },
@@ -68,12 +71,19 @@ Future<Sprite> _frame(
   Genome genome,
   CreatureForm form,
   Expression face,
-  Pose pose,
-) async => Sprite(
+  Pose pose, {
+  required bool elder,
+}) async => Sprite(
   await images.fetchOrGenerate(
-    'creature/$genome/${form.name}/${face.name}/${pose.name}',
+    'creature/$genome/${form.name}${elder ? '/elder' : ''}/${face.name}/${pose.name}',
     () => gridImage(
-      creatureFrame(genome: genome, form: form, expression: face, pose: pose),
+      creatureFrame(
+        genome: genome,
+        form: form,
+        expression: face,
+        pose: pose,
+        elder: elder,
+      ),
     ),
   ),
 );
@@ -87,6 +97,7 @@ Grid drawPet(
   Genome genome,
   CreatureForm form,
   PetLook look, {
+  bool elder = false,
   bool glow = false,
 }) {
   final expression = look.expression;
@@ -96,6 +107,7 @@ Grid drawPet(
           genome: genome,
           form: form,
           expression: expression,
+          elder: elder,
           glow: glow,
         );
 }

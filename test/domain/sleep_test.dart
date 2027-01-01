@@ -121,6 +121,34 @@ void main() {
     });
   });
 
+  group('an Elder', () {
+    final elder = _pet().copyWith(stage: LifeStage.elder);
+
+    test('sleeps from 21:00 to 08:00', () {
+      for (final (time, rest) in [
+        (_at(20, 59), Rest.awake),
+        (_at(21), Rest.night),
+        (_at(7, 59, 20), Rest.night),
+        (_at(8, 0, 20), Rest.awake),
+      ]) {
+        expect(
+          Simulator.advance(elder, _at(20), time).rest,
+          rest,
+          reason: '$time',
+        );
+      }
+    });
+
+    test('has a longer night that can start before or end after midnight', () {
+      const late = SleepSchedule(fallAsleep: 30, wakeUp: 23 * 60 + 30);
+      final hours = late.forStage(LifeStage.elder);
+
+      expect(hours.fallAsleep, 23 * 60 + 30);
+      expect(hours.wakeUp, 30);
+      expect(late.forStage(LifeStage.adult), same(late));
+    });
+  });
+
   group('nap', () {
     test('starts while awake and below full Energy', () {
       final pet = Sleep.startNap(_pet(energy: 50), _at(12));

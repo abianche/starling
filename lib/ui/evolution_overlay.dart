@@ -31,9 +31,20 @@ class EvolutionOverlay extends ConsumerWidget {
     return MessagePanel(
       showPet: true,
       children: [
-        Semantics(header: true, child: Text(l10n.evolutionTitle(name))),
+        Semantics(
+          header: true,
+          child: Text(
+            stage == LifeStage.elder
+                ? l10n.evolutionElderTitle(name)
+                : l10n.evolutionTitle(name),
+          ),
+        ),
         Text(
-          stage == LifeStage.juvenile ? l10n.evolutionJuvenile(grown) : grown,
+          switch (stage) {
+            LifeStage.juvenile => l10n.evolutionJuvenile(grown),
+            LifeStage.elder => l10n.evolutionElder(grown),
+            _ => grown,
+          },
         ),
         PixelButton(
           onPressed: () =>

@@ -17,6 +17,7 @@ void main() {
     expect(petForm(adult, LifeStage.fledgling), CreatureForm.fledgling);
     expect(petForm(adult, LifeStage.juvenile), CreatureForm.clever);
     expect(petForm(adult, LifeStage.adult), CreatureForm.sage);
+    expect(petForm(adult, LifeStage.elder), CreatureForm.sage);
   });
 
   test('every line and adult form is drawn as itself', () {

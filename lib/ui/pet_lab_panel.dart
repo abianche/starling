@@ -64,6 +64,7 @@ class PetLabPanel extends ConsumerWidget {
               genome: shown.genome,
               form: form,
               expression: shown.expression,
+              elder: shown.elder,
             ),
             Expanded(
               child: Column(
@@ -132,6 +133,13 @@ class PetLabPanel extends ConsumerWidget {
                     formButton(null, l10n.stageEgg),
                     for (final value in CreatureForm.values)
                       formButton(value, formName(l10n, value)),
+                    // Only an adult form grows old.
+                    PixelButton(
+                      onPressed: form?.isAdult ?? false
+                          ? lab.toggleOldAge
+                          : null,
+                      label: shown.elder ? l10n.stageAdult : l10n.stageElder,
+                    ),
                   ],
                 ),
                 const SizedBox(height: 4),
@@ -332,11 +340,13 @@ class PetLabPreview extends StatefulWidget {
     required this.genome,
     required this.form,
     required this.expression,
+    required this.elder,
   });
 
   final Genome genome;
   final CreatureForm? form;
   final Expression expression;
+  final bool elder;
 
   @override
   State<PetLabPreview> createState() => _PetLabPreviewState();
@@ -356,7 +366,8 @@ class _PetLabPreviewState extends State<PetLabPreview> {
     super.didUpdateWidget(old);
     if (old.genome != widget.genome ||
         old.form != widget.form ||
-        old.expression != widget.expression) {
+        old.expression != widget.expression ||
+        old.elder != widget.elder) {
       unawaited(_draw());
     }
   }
@@ -371,6 +382,7 @@ class _PetLabPreviewState extends State<PetLabPreview> {
               genome: drawn.genome,
               form: form,
               expression: drawn.expression,
+              elder: drawn.elder,
             ),
     );
     // Closed, or asked for another pet in the meantime.
@@ -386,7 +398,8 @@ class _PetLabPreviewState extends State<PetLabPreview> {
   bool _shows(PetLabPreview drawn) =>
       drawn.genome == widget.genome &&
       drawn.form == widget.form &&
-      drawn.expression == widget.expression;
+      drawn.expression == widget.expression &&
+      drawn.elder == widget.elder;
 
   @override
   void dispose() {

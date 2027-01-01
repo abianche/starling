@@ -93,6 +93,20 @@ void main() {
     expect(pet(container).rest, Rest.night);
   });
 
+  test("jumping to bedtime and wake-up follows an Elder's longer night", () {
+    final container = start(
+      loaded: loadedPet(raisedPet.copyWith(stage: LifeStage.elder), noon),
+    );
+
+    tools(container).jumpToBedtime();
+    expect(now(container), DateTime(2026, 12, 20, 21));
+    expect(pet(container).rest, Rest.night);
+
+    tools(container).jumpToWakeUp();
+    expect(now(container), DateTime(2026, 12, 21, 8));
+    expect(pet(container).rest, Rest.awake);
+  });
+
   test('jumping to the wake-up at 23:00 leaves the pet awake', () {
     device.now = DateTime(2026, 12, 20, 23, 0, 12, 345);
     final container = start();

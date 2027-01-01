@@ -211,13 +211,13 @@ void main() {
     expect(find.text('Juvenile in 1 d 23 h 34 min'), findsOneWidget);
   });
 
-  testWidgets('an Adult shows its age only', (tester) async {
+  testWidgets('an Elder shows its age only', (tester) async {
     await pumpPanel(
       tester,
-      pet: hatched(const Duration(days: 12), stage: LifeStage.adult),
+      pet: hatched(const Duration(days: 26), stage: LifeStage.elder),
     );
 
-    expect(find.text('Age: 12 d 0 h 0 min'), findsOneWidget);
+    expect(find.text('Age: 26 d 0 h 0 min'), findsOneWidget);
     expect(find.textContaining(RegExp(r' in \d')), findsNothing);
   });
 
@@ -247,7 +247,7 @@ void main() {
           const Duration(hours: 1, minutes: 1),
           stage: LifeStage.hatchling,
         ),
-        32,
+        34,
       ),
       ('egg', PetState.newEgg(start, seed: 1), 15),
     ]) {

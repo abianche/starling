@@ -568,6 +568,24 @@
       }
     }
   },
+  "evolutionElderTitle": "{name} is an Elder now!",
+  "@evolutionElderTitle": {
+    "description": "Title of the panel shown when the pet has become an Elder. Warm, never sad. In Italian, avoid words that agree with the pet's gender.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "evolutionElder": "Elder · {form}",
+  "@evolutionElder": {
+    "description": "What the pet has become on day 25: its stage, then the adult form it keeps.",
+    "placeholders": {
+      "form": {
+        "type": "String"
+      }
+    }
+  },
   "evolutionDismiss": "OK",
   "@evolutionDismiss": {
     "description": "Button that closes the panel about the pet's new stage or form."
@@ -587,6 +605,10 @@
   "stageAdult": "Adult",
   "@stageAdult": {
     "description": "Name of the fifth life stage."
+  },
+  "stageElder": "Elder",
+  "@stageElder": {
+    "description": "Name of the last life stage. In the pet lab, also the button that shows an adult form grown old."
   },
   "lineSwift": "Swift",
   "@lineSwift": {

@@ -9,6 +9,7 @@ import 'package:flame_riverpod/flame_riverpod.dart';
 
 import '../../../art/creature.dart';
 import '../../../domain/genome.dart';
+import '../../../domain/pet_state.dart';
 import '../../../domain/seeded_random.dart';
 import '../../../state/minigame_session.dart';
 import '../../../state/pet.dart';
@@ -57,7 +58,12 @@ class TugOfWarMinigame extends MinigameComponent with TapCallbacks {
     final game = findGame()! as RiverpodGameMixin;
     // [ref] works only once mounted; the game's own already does.
     final pet = game.ref.read(petProvider);
-    _pet = await petSprites(game.images, pet.genome, petForm(pet, pet.stage));
+    _pet = await petSprites(
+      game.images,
+      pet.genome,
+      petForm(pet, pet.stage),
+      elder: pet.stage == LifeStage.elder,
+    );
     _rival = await petSprites(
       _rivalImages,
       _rivalOf(pet.genome),

@@ -33,7 +33,8 @@ abstract final class Simulator {
   /// ([Growth.hatchIfDue]), and the steps start from there.
   ///
   /// Each step applies the minute that just passed, then puts the pet to
-  /// sleep or wakes it by [schedule], read in [to]'s time zone, and ends a
+  /// sleep or wakes it by [schedule] for its stage
+  /// ([SleepSchedule.forStage]), read in [to]'s time zone, and ends a
   /// nap at full Energy or after [napMaxMinutes]. A need that drops below
   /// [lowNeedMark] is marked low from that minute ([Bond.track]), and every
   /// minute counts towards care quality ([CareQuality.track]) and towards
@@ -56,7 +57,10 @@ abstract final class Simulator {
         minute * Duration.millisecondsPerMinute,
         isUtc: to.isUtc,
       );
-      final next = _rest(_decay(pet), schedule.isNight(now));
+      final next = _rest(
+        _decay(pet),
+        schedule.forStage(pet.stage).isNight(now),
+      );
       pet = Growth.track(
         Sickness.track(
           pet,

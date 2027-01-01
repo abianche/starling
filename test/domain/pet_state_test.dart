@@ -161,6 +161,7 @@ void main() {
       LifeStage.fledgling,
       LifeStage.juvenile,
       LifeStage.adult,
+      LifeStage.elder,
     ]);
   });
 }
