@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:starling/data/save.dart';
+import 'package:starling/domain/minigame.dart';
 import 'package:starling/domain/pet_state.dart';
 import 'package:starling/state/away_note.dart';
 import 'package:starling/state/clock.dart';
@@ -119,6 +120,35 @@ void main() {
 
     session.close();
     expect(due(container), isTrue);
+  });
+
+  test('a run it retires in still counts, but no new one starts', () {
+    final container = start(
+      loadedPet(aged(const Duration(days: 27, hours: 23)), now),
+    );
+    final session = container.read(minigameSessionProvider.notifier)
+      ..openMenu()
+      ..start(Minigame.memorySong);
+    fake.advance(const Duration(hours: 2));
+    session.finish(1);
+
+    expect(pet(container).retired, isTrue);
+    expect(pet(container).smarts, 6);
+    expect(pet(container).coins, raisedPet.coins + 20);
+    expect(due(container), isFalse);
+
+    session
+      ..close()
+      ..openMenu()
+      ..start(Minigame.memorySong);
+    expect(
+      container.read(minigameSessionProvider),
+      isA<MinigameMenu>().having(
+        (menu) => menu.refusal,
+        'refusal',
+        MinigameRefusal.retired,
+      ),
+    );
   });
 
   test('closing it does nothing to a pet that has not retired', () {

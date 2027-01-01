@@ -131,6 +131,7 @@
   "minigameTugOfWar": "Tiro alla fune",
   "minigameLocked": "Da {stage}",
   "minigameMenuClose": "Chiudi",
+  "minigameRefusalRetired": "{name} ha prima qualcosa da dirti.",
   "minigameRefusalSick": "{name} non sta bene. Prima un po' di riposo.",
   "minigameRefusalEnergy": "{name} ha poca energia. Prima un po' di riposo?",
   "minigameRefusalMood": "{name} non ha voglia di giocare. Prima una coccola?",

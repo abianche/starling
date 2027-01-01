@@ -96,6 +96,11 @@ void main() {
 
   for (final (refusal, en, it) in [
     (
+      MinigameRefusal.retired,
+      'Pip has something to tell you first.',
+      'Pip ha prima qualcosa da dirti.',
+    ),
+    (
       MinigameRefusal.sick,
       'Pip is feeling poorly. Rest comes first.',
       "Pip non sta bene. Prima un po' di riposo.",

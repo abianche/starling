@@ -677,6 +677,16 @@
   "@minigameMenuClose": {
     "description": "Button that closes the menu of minigames."
   },
+  "minigameRefusalRetired": "{name} has something to tell you first.",
+  "@minigameRefusalRetired": {
+    "description": "Shown when an Elder that has retired won't play: its goodbye waits in the room. Gentle, and doesn't give the goodbye away. In Italian, avoid words that agree with the pet's gender.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Pip"
+      }
+    }
+  },
   "minigameRefusalSick": "{name} is feeling poorly. Rest comes first.",
   "@minigameRefusalSick": {
     "description": "Shown when a sick pet won't play. Gentle, never blames the player. In Italian, avoid words that agree with the pet's gender.",

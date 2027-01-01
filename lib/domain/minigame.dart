@@ -8,6 +8,9 @@ enum MinigameRefusal {
   /// The pet is younger than [minigameStage].
   locked,
 
+  /// The pet has retired and waits for the player's goodbye.
+  retired,
+
   sick,
 
   /// Energy is below [minigameMinEnergy].
@@ -71,6 +74,7 @@ abstract final class Minigames {
   /// A napping or sleeping pet plays too.
   static MinigameRefusal? refusal(PetState pet) => switch (pet) {
     _ when pet.stage.index < minigameStage.index => MinigameRefusal.locked,
+    PetState(retired: true) => MinigameRefusal.retired,
     PetState(sick: true) => MinigameRefusal.sick,
     PetState(energy: < minigameMinEnergy) => MinigameRefusal.lowEnergy,
     PetState(mood: < minigameMinMood) => MinigameRefusal.lowMood,
@@ -81,7 +85,7 @@ abstract final class Minigames {
   /// to 1.
   ///
   /// [refusal] is for the start of a play and isn't checked again: a pet that
-  /// got sick or tired during it still gets its reward. A sick pet doesn't
+  /// got sick or tired during it, or retired, still gets its reward. A sick pet doesn't
   /// grow, though, and the play doesn't count towards the daily plays.
   ///
   /// Mood raised by the play can answer a low need ([Bond.reward]).
