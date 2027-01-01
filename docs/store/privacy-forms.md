@@ -37,4 +37,4 @@ Both stores count data as collected only when it is sent off the device; data pr
 - The game has no accounts, servers, analytics, ads or crash reporting.
 - On Android, only debug and profile builds ask for `INTERNET`; the main manifest and the plugins don't. A release asks for `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED` and `VIBRATE`, all for the reminder, plus the app's own internal receiver permission.
 - The accelerometer is read only during Catch, and its readings are never stored.
-- OS backups, which can include the save ([#74](https://github.com/abianche/starling/issues/74)), are not collection by our reading, because the developer never receives them. Update the privacy policy when #74 is decided.
+- OS backups, which can include the save, are not collection by our reading: they go to the player's own Google or Apple account and the developer never receives them. The privacy policy covers them.
