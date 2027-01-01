@@ -461,8 +461,9 @@ void main() {
       },
     );
 
-    /// Lets the idle pet breathe until it starts [gesture].
-    void waitFor(PetComponent pet, Gesture gesture) {
+    /// Lets the idle pet breathe until it starts [gesture], and returns how
+    /// many seconds that took.
+    double waitFor(PetComponent pet, Gesture gesture) {
       bool playing() {
         final animation = pet.animation!;
         return !animation.loop &&
@@ -470,10 +471,12 @@ void main() {
             animation.frames.first.stepTime == gesture.frames.first.$3;
       }
 
-      for (var i = 0; i < 400 && !playing(); i++) {
+      var steps = 0;
+      for (; steps < 400 && !playing(); steps++) {
         pet.update(0.05);
       }
       expect(playing(), isTrue, reason: gesture.name);
+      return steps * 0.05;
     }
 
     room.testGameWidget(
@@ -540,6 +543,52 @@ void main() {
         );
       },
     );
+
+    room.testGameWidget(
+      'the pet has the temperament of its line',
+      verify: (game, tester) async {
+        final pet = await petIn(game, tester);
+        await show(tester, swift.copyWith(seenStage: LifeStage.juvenile));
+        await letDraw(tester);
+
+        // A wing shuffle for Swift, but the last gesture for the young.
+        dice.pick = 3;
+        // At most 12 seconds × 0.6, and the rest of a breath.
+        expect(waitFor(pet, Gesture.wingShuffle), lessThan(9));
+      },
+    );
+
+    for (final (stage, atLeast, atMost) in [
+      (LifeStage.adult, 5.5, 7.5),
+      // Half as long again.
+      (LifeStage.elder, 8.5, 11.0),
+    ]) {
+      room.testGameWidget(
+        'the longest wait for a blink, ${stage.name}',
+        verify: (game, tester) async {
+          final pet = await petIn(game, tester);
+          await show(
+            tester,
+            // Sturdy, whose other gestures come well after the first blink.
+            awake.copyWith(
+              line: Line.sturdy,
+              stage: stage,
+              form: AdultForm.bulwark,
+              seenStage: stage,
+            ),
+          );
+          await letDraw(tester);
+
+          // Found by its length, which is longer for an Elder too.
+          var time = 0.0;
+          while (pet.animation!.frames.length != 1 && time < 20) {
+            pet.update(0.05);
+            time += 0.05;
+          }
+          expect(time, inInclusiveRange(atLeast, atMost));
+        },
+      );
+    }
 
     room.testGameWidget(
       'only an idle pet makes gestures',

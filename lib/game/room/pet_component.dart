@@ -225,7 +225,8 @@ class PetComponent extends SpriteAnimationGroupComponent<PetLook>
     animations = _looks;
   }
 
-  /// Plays a gesture when one is due, between two breaths of an idle pet.
+  /// Plays a gesture when one is due. It waits for an idle pet to have breathed
+  /// in, as gestures are drawn standing straight.
   void _playGestures(double dt) {
     if (_gesturing) {
       if (animationTicker!.done()) _stopGesture();
