@@ -96,11 +96,11 @@ The native splash is the colour of the room's wall, which also fills the screen 
 
   | Platform | Covered by | Limits |
   |---|---|---|
-  | Android | Auto Backup to the player's Google account, and device transfer | 25 MB per app in the cloud (the save is under 2 KB); at most about once a day, when idle and on Wi-Fi |
+  | Android | Auto Backup to the player's Google account, and device transfer | 25 MB per app in the cloud (the save is under 2 KB); at most about once a day, when idle and, by default, on Wi-Fi |
   | iOS | iCloud device backup, and device transfer | Restored only when setting up a device from the backup |
 
-  It depends on the player having backups on, and never moves a pet between Android and iOS. The save then leaves the device, but only for the player's own account; the developer never receives it.
-- A restored save is an ordinary save with an older `lastSeen`: the usual catch-up covers the gap, so the pet may lose recent progress and some care quality, never its life. There is no merging; the restored file is the save.
+  It depends on the player having backups on, and never moves a pet between Android and iOS. The save then leaves the device, but only for the player's own account; the developer never receives it. On Android, reinstalling on the same phone can restore the save too, so uninstalling is not a sure way to start over.
+- A restored save is an ordinary save with an older `lastSeen`: the usual catch-up covers the gap, so the pet may lose recent progress and some care quality, never its life. There is no merging; the restored file is the save. Known limit: it can say reminders were accepted on a phone that never granted the permission, and they then stay off without a new prompt ([#150](https://github.com/abianche/starling/issues/150)).
 - Every save goes through this one interface, so an optional online feature such as cloud backup can be added later without touching game logic.
 - **Save format changes are migrations.** The save is the only copy of the player's pet, so every format change bumps the format version by one and adds a migration step; a released version is never edited. Each migration has a test that loads a save of every older version and checks the pet survives with its name, stage and stats. This is the only exception to the no-fallbacks rule.
 
