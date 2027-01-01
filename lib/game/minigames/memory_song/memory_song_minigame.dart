@@ -4,6 +4,7 @@ import 'dart:ui';
 import 'package:flame/components.dart';
 import 'package:flame_riverpod/flame_riverpod.dart';
 
+import '../../../domain/pet_state.dart';
 import '../../../state/minigame_session.dart';
 import '../../../state/pet.dart';
 import '../../room/pet_form.dart';
@@ -32,7 +33,12 @@ class MemorySongMinigame extends MinigameComponent {
     final game = findGame()! as RiverpodGameMixin;
     // [ref] works only once mounted; the game's own already does.
     final pet = game.ref.read(petProvider);
-    _pet = await petSprites(game.images, pet.genome, petForm(pet, pet.stage));
+    _pet = await petSprites(
+      game.images,
+      pet.genome,
+      petForm(pet, pet.stage),
+      elder: pet.stage == LifeStage.elder,
+    );
     for (final key in SongKey.values) {
       final column = key.index % 2, row = key.index ~/ 2;
       await add(

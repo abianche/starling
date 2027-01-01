@@ -74,6 +74,25 @@ void main() {
     }
   });
 
+  test('an Elder has sprites of its own and moves more slowly', () async {
+    final images = Images();
+    final adult = await petAnimations(images, plainGenome, CreatureForm.sage);
+    final elder = await petAnimations(
+      images,
+      plainGenome,
+      CreatureForm.sage,
+      elder: true,
+    );
+
+    for (final look in PetLook.values.where((look) => look != PetLook.egg)) {
+      final (old, young) = (elder[look]!.frames, adult[look]!.frames);
+      expect(old.first.sprite.image, isNot(same(young.first.sprite.image)));
+      for (final (i, frame) in old.indexed) {
+        expect(frame.stepTime, moreOrLessEquals(young[i].stepTime * 1.5));
+      }
+    }
+  });
+
   test('a sprite is drawn once, then reused', () async {
     final images = Images();
     final first = await petSprites(images, plainGenome, CreatureForm.sage);

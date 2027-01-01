@@ -54,6 +54,7 @@ class PetLabState {
     required this.genome,
     required this.form,
     required this.expression,
+    required this.oldAge,
   }) : seeds = List.unmodifiable(seeds);
 
   /// The seeds seen since the lab was opened, in order.
@@ -71,6 +72,12 @@ class PetLabState {
   /// The creature's look. The egg has none, but keeps it for the next form.
   final Expression expression;
 
+  /// Whether adult forms are shown grown old. Others keep it for the next form.
+  final bool oldAge;
+
+  /// Whether the pet shown is an Elder.
+  bool get elder => oldAge && (form?.isAdult ?? false);
+
   int get seed => seeds[position];
 
   bool get matchesSeed => genome == Genome.fromSeed(seed);
@@ -83,12 +90,14 @@ class PetLabState {
     Genome? genome,
     required CreatureForm? form,
     Expression? expression,
+    bool? oldAge,
   }) => PetLabState._(
     seeds: seeds,
     position: position,
     genome: genome ?? this.genome,
     form: form,
     expression: expression ?? this.expression,
+    oldAge: oldAge ?? this.oldAge,
   );
 
   /// Shows the pet of the seed at [position] of [seeds].
@@ -98,6 +107,7 @@ class PetLabState {
     genome: Genome.fromSeed(seeds[position]),
     form: form,
     expression: expression,
+    oldAge: oldAge,
   );
 }
 
@@ -112,6 +122,7 @@ class PetLab extends Notifier<PetLabState> {
       genome: Genome.fromSeed(seed),
       form: CreatureForm.sage,
       expression: Expression.idle,
+      oldAge: false,
     );
   }
 
@@ -161,6 +172,10 @@ class PetLab extends Notifier<PetLabState> {
 
   /// Shows the pet as [form], or the egg for null.
   void showForm(CreatureForm? form) => state = state._with(form: form);
+
+  /// Shows adult forms as Elders, or as Adults again.
+  void toggleOldAge() =>
+      state = state._with(form: state.form, oldAge: !state.oldAge);
 
   void showExpression(Expression expression) =>
       state = state._with(form: state.form, expression: expression);

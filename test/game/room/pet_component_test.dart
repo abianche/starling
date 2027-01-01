@@ -163,6 +163,7 @@ void main() {
       Genome genome,
       PetLook look, {
       CreatureForm form = CreatureForm.fledgling,
+      bool elder = false,
       bool glow = false,
     }) async {
       final (shown, drawn) = (await tester.runAsync(() async {
@@ -172,12 +173,13 @@ void main() {
         final frame = frames?[ticker.currentIndex];
         final image = await gridImage(
           frame == null
-              ? drawPet(genome, form, look, glow: glow)
+              ? drawPet(genome, form, look, elder: elder, glow: glow)
               : creatureFrame(
                   genome: genome,
                   form: form,
                   expression: frame.$1,
                   pose: frame.$2,
+                  elder: elder,
                 ),
         );
         return (
@@ -350,6 +352,35 @@ void main() {
         },
       );
     }
+
+    room.testGameWidget(
+      'an Adult flickers into an Elder of the same form',
+      verify: (game, tester) async {
+        final pet = await petIn(game, tester);
+        final elder = swift.copyWith(
+          stage: LifeStage.elder,
+          form: AdultForm.darter,
+          seenStage: LifeStage.adult,
+        );
+        await show(tester, elder);
+        await letDraw(tester, forms: 4);
+        game.update(5);
+        await letDraw(tester);
+
+        expect(
+          container.read(evolutionMomentProvider),
+          EvolutionPhase.announced,
+        );
+        await expectDrawn(
+          tester,
+          pet,
+          awake.genome,
+          PetLook.idle,
+          form: CreatureForm.darter,
+          elder: true,
+        );
+      },
+    );
 
     room.testGameWidget(
       'a new egg ends the animation',

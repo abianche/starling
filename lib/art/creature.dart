@@ -58,6 +58,9 @@ enum CreatureForm {
     this.mark = FormMark.none,
   });
 
+  /// Whether this is an adult form, which an Elder keeps.
+  bool get isAdult => scale == 1;
+
   /// Its size next to an adult, standing on the same ground.
   final double scale;
 
@@ -156,6 +159,7 @@ const _gold = '#F7C948';
 const _paleGold = '#FFF0A0';
 const _sickCheek = '#B5D68E';
 const _sweat = '#8FD0F2';
+const _beardShade = '#C9CCDA';
 
 const _size = 64;
 
@@ -188,13 +192,15 @@ double _eyeSpread(CreatureForm form) =>
 
 /// Draws the creature.
 ///
+/// [elder] draws an adult form grown old: silvered plumage and a white beard.
 /// [glow] swaps the outline for a golden halo (the evolution moment).
 Grid creature({
   required Genome genome,
   required CreatureForm form,
   Expression expression = Expression.idle,
+  bool elder = false,
   bool glow = false,
-}) => _finish(_figure(genome, form, expression), form, glow: glow);
+}) => _finish(_figure(genome, form, expression, elder), form, glow: glow);
 
 /// Draws the creature in [pose], with [frameMargin] around it. At
 /// [Pose.rest] it's the same drawing as [creature].
@@ -203,15 +209,22 @@ Grid creatureFrame({
   required CreatureForm form,
   required Expression expression,
   required Pose pose,
+  bool elder = false,
 }) => _finish(
-  _posed(_figure(genome, form, expression), form, pose),
+  _posed(_figure(genome, form, expression, elder), form, pose),
   form,
   margin: frameMargin,
 );
 
 /// The creature without its outline and shadow.
-Grid _figure(Genome genome, CreatureForm form, Expression expression) {
-  final p = palettes[genome.palette]!;
+Grid _figure(
+  Genome genome,
+  CreatureForm form,
+  Expression expression,
+  bool elder,
+) {
+  assert(!elder || form.isAdult, 'Only an adult form grows old');
+  final p = _plumage(genome, elder);
   final body = _Body(genome.body, form);
   final g = blank(_size, _size);
 
@@ -223,10 +236,12 @@ Grid _figure(Genome genome, CreatureForm form, Expression expression) {
   _drawBelly(g, p, form);
   _drawMarkings(g, p, body, genome.markings, beforeBelly: false);
   _drawFormMark(g, p, body, expression);
-  _drawEyes(g, p, form, genome, expression);
+  _drawEyes(g, p, form, genome, expression, elder);
   if (expression == Expression.sad && !form.mark.isBrows) {
     _drawSadBrows(g, form, genome.eyes);
   }
+  // Under the beak and the mouth.
+  if (elder) _drawBeard(g);
   _drawBeak(g, form, expression);
   _drawCheeks(g, p, form, expression);
   _drawFeet(g, form);
@@ -356,6 +371,12 @@ void _eachPixel(
       );
     }
   }
+}
+
+/// The colours of [genome], silvered with age for an [elder].
+Palette _plumage(Genome genome, bool elder) {
+  final palette = palettes[genome.palette]!;
+  return elder ? palette.silvered : palette;
 }
 
 /// The shade between dark and mid plumage.
@@ -788,8 +809,8 @@ _Eyes _eyes(EyesGene gene) => switch (gene) {
 };
 
 /// The colours around the eyes, which closed eyes are drawn on.
-List<String> eyeSurface(Genome genome) {
-  final p = palettes[genome.palette]!;
+List<String> eyeSurface(Genome genome, {bool elder = false}) {
+  final p = _plumage(genome, elder);
   // The ring is drawn over the mask.
   if (genome.eyes == EyesGene.ringed) return [p.speck];
   if (genome.markings == MarkingsGene.mask) return [p.accent];
@@ -797,7 +818,8 @@ List<String> eyeSurface(Genome genome) {
 }
 
 /// The colour closed eyes are drawn with.
-String eyeLine(Genome genome) => Palette.eyeLine(eyeSurface(genome));
+String eyeLine(Genome genome, {bool elder = false}) =>
+    Palette.eyeLine(eyeSurface(genome, elder: elder));
 
 void _drawEyes(
   Grid g,
@@ -805,12 +827,13 @@ void _drawEyes(
   CreatureForm form,
   Genome genome,
   Expression expression,
+  bool elder,
 ) {
   final face = form.face;
   final gene = _eyes(genome.eyes);
   final (rx, ry) = (gene.rx * face, gene.ry * face);
   final ringed = genome.eyes == EyesGene.ringed;
-  final line = eyeLine(genome);
+  final line = eyeLine(genome, elder: elder);
   final ey = _eyeLineY(form);
   final spread = _eyeSpread(form);
   for (final ex in [2 * _cx - spread, 2 * _cx + spread]) {
@@ -866,7 +889,7 @@ void _drawEyes(
     if (expression == Expression.sick) {
       // Heavy lids: the top of each eye is covered, with an outline at the
       // lid's edge.
-      final lid = eyeSurface(genome).first;
+      final lid = eyeSurface(genome, elder: elder).first;
       _eachPixel(form, (x, y, _, _) {
         if (!ellipseIn(x, y, ex, ey, rx, ry)) return;
         if (y < ey - 1) g[y][x] = lid;
@@ -915,6 +938,34 @@ void _drawSadBrows(Grid g, CreatureForm form, EyesGene gene) {
   }
   for (final (x, y) in brows) {
     g[y - lift][x] = line;
+  }
+}
+
+/// An elder's beard, with a dark edge that keeps it apart from a pale belly.
+void _drawBeard(Grid g) {
+  const beard = [
+    'iiwwwwwwwwwwii', //
+    'iwwwwwwwwwwwwi',
+    'iwwwwwwwwwwwwi',
+    'iwwwswwwwswwwi',
+    'iwwwswwwwswwwi',
+    '.iwwwswwswwwi.',
+    '.iwwwswwswwwi.',
+    '..iwwwsswwwi..',
+    '...iwwsswwi...',
+    '....iwwwwi....',
+    '.....iwwi.....',
+    '......ii......',
+  ];
+  for (final (dy, row) in beard.indexed) {
+    for (var dx = 0; dx < row.length; dx++) {
+      if (row[dx] == '.') continue;
+      g[37 + dy][25 + dx] = switch (row[dx]) {
+        'i' => ink,
+        'w' => _white,
+        _ => _beardShade,
+      };
+    }
   }
 }
 

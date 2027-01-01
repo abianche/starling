@@ -210,6 +210,23 @@ void main() {
     }
   });
 
+  testWidgets('shows an adult form grown old, and only those', (tester) async {
+    await pumpLab(tester);
+    await press(tester, 'Elder');
+    expect(preview(tester).elder, isTrue);
+
+    await press(tester, 'Mope');
+    expect(preview(tester).elder, isTrue);
+
+    await press(tester, 'Swift');
+    expect(preview(tester).elder, isFalse);
+    expect(enabled(tester, labelled('Elder')), isFalse);
+
+    await press(tester, 'Sage');
+    await press(tester, 'Adult');
+    expect(preview(tester).elder, isFalse);
+  });
+
   testWidgets('previews the stages before adult', (tester) async {
     await pumpLab(tester);
     for (final (label, form) in [

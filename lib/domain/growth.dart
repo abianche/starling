@@ -6,12 +6,14 @@ import 'pet_state.dart';
 const Duration fledglingAge = Duration(days: 1);
 const Duration juvenileAge = Duration(days: 4);
 const Duration adultAge = Duration(days: 11);
+const Duration elderAge = Duration(days: 25);
 
 /// The age each stage after Hatchling starts at, in order.
 const Map<LifeStage, Duration> stageAges = {
   LifeStage.fledgling: fledglingAge,
   LifeStage.juvenile: juvenileAge,
   LifeStage.adult: adultAge,
+  LifeStage.elder: elderAge,
 };
 
 /// The life stages: warming and hatching the egg, then growing up in real time since the hatch.

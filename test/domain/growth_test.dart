@@ -59,6 +59,7 @@ void main() {
         [
           (stage: LifeStage.juvenile, due: _day(4)),
           (stage: LifeStage.adult, due: _day(11)),
+          (stage: LifeStage.elder, due: _day(25)),
         ],
       );
     });
@@ -75,12 +76,13 @@ void main() {
       expect(stagesAt(_day(4, const Duration(seconds: -1))), [
         LifeStage.juvenile,
         LifeStage.adult,
+        LifeStage.elder,
       ]);
-      expect(stagesAt(_day(4)), [LifeStage.adult]);
+      expect(stagesAt(_day(4)), [LifeStage.adult, LifeStage.elder]);
     });
 
-    test('are none for an Adult or an egg', () {
-      expect(Growth.stagesToCome(_pet(LifeStage.adult), _day(11)), isEmpty);
+    test('are none for an Elder or an egg', () {
+      expect(Growth.stagesToCome(_pet(LifeStage.elder), _day(25)), isEmpty);
       expect(
         Growth.stagesToCome(PetState.newEgg(_hatch, seed: 1), _hatch),
         isEmpty,
@@ -93,6 +95,7 @@ void main() {
       (1, LifeStage.hatchling, LifeStage.fledgling),
       (4, LifeStage.fledgling, LifeStage.juvenile),
       (11, LifeStage.juvenile, LifeStage.adult),
+      (25, LifeStage.adult, LifeStage.elder),
     ]) {
       test('day $days turns a ${before.name} into a ${after.name}', () {
         final start = _day(days, const Duration(minutes: -5));
@@ -120,14 +123,14 @@ void main() {
       expect(pet.stage, LifeStage.juvenile);
     });
 
-    test('Adult is the last stage', () {
+    test('Elder is the last stage', () {
       final pet = Simulator.advance(
-        _pet(LifeStage.adult),
+        _pet(LifeStage.elder),
         _day(30),
         _day(30, const Duration(hours: 1)),
       );
 
-      expect(pet.stage, LifeStage.adult);
+      expect(pet.stage, LifeStage.elder);
       expect(pet.careQuality.minutes, 60);
     });
 
@@ -202,6 +205,22 @@ void main() {
 
       expect(pet.stage, LifeStage.adult);
       expect(pet.juvenileCareQuality, 100);
+    });
+
+    test('of weeks, past the cap, makes an Elder that keeps its form', () {
+      final adult = _pet(
+        LifeStage.adult,
+      ).copyWith(form: AdultForm.mope, juvenileCareQuality: 40);
+
+      final before = CatchUp.run(adult, _day(12), _day(25, -minute)).after;
+      final pet = CatchUp.run(adult, _day(12), _day(25)).after;
+
+      expect(before.stage, LifeStage.adult);
+      expect(pet.stage, LifeStage.elder);
+      expect(pet.form, AdultForm.mope);
+      expect(pet.line, adult.line);
+      expect(pet.genome, adult.genome);
+      expect(pet.juvenileCareQuality, 40);
     });
 
     test('stays split-proof across a stage change', () {

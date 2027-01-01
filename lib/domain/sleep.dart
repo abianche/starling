@@ -1,6 +1,10 @@
 import 'bond.dart';
 import 'pet_state.dart';
 
+/// How much earlier an Elder falls asleep, and how much later it wakes up, in
+/// minutes.
+const int elderExtraSleepMinutes = 60;
+
 /// The longest a nap lasts, in minutes.
 const int napMaxMinutes = 60;
 
@@ -22,6 +26,16 @@ class SleepSchedule {
     fallAsleep: 22 * Duration.minutesPerHour,
     wakeUp: 7 * Duration.minutesPerHour,
   );
+
+  /// The hours a pet in [stage] sleeps: an Elder's night is longer by
+  /// [elderExtraSleepMinutes] at each end.
+  SleepSchedule forStage(LifeStage stage) => stage == LifeStage.elder
+      ? SleepSchedule(
+          fallAsleep:
+              (fallAsleep - elderExtraSleepMinutes) % Duration.minutesPerDay,
+          wakeUp: (wakeUp + elderExtraSleepMinutes) % Duration.minutesPerDay,
+        )
+      : this;
 
   /// Whether [time], read in its own time zone, falls inside the night.
   bool isNight(DateTime time) {

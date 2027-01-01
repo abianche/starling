@@ -1,7 +1,7 @@
 import 'genome.dart';
 
 /// The life stages a pet goes through, in order.
-enum LifeStage { egg, hatchling, fledgling, juvenile, adult }
+enum LifeStage { egg, hatchling, fledgling, juvenile, adult, elder }
 
 /// The lines a Juvenile can take, each picked by one growth stat.
 enum Line { swift, clever, sturdy, gentle }
@@ -372,10 +372,11 @@ class PetState {
   /// null until it becomes an Adult.
   final int? juvenileCareQuality;
 
-  /// The line it took on becoming a Juvenile, kept as an Adult; null before.
+  /// The line it took on becoming a Juvenile, kept for life; null before.
   final Line? line;
 
-  /// The form it grew into; null until it becomes an Adult.
+  /// The form it grew into, which an Elder keeps; null until it becomes an
+  /// Adult.
   final AdultForm? form;
 
   /// The latest stage the player has seen the pet grow into. Hatching has no

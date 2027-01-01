@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:starling/art/creature.dart';
 import 'package:starling/art/pixels.dart';
 import 'package:starling/domain/genome.dart';
+import 'package:starling/domain/pet_state.dart';
 
 import 'fingerprint.dart';
 import 'genomes.dart';
@@ -378,5 +379,65 @@ void main() {
       fingerprints,
     );
     expect(fingerprints.keys.toSet(), CreatureForm.values.toSet());
+  });
+
+  test('an Elder is drawn as its own form grown old, in every look', () {
+    final forms = CreatureForm.values.where((form) => form.isAdult);
+    expect(forms, hasLength(AdultForm.values.length));
+    for (var seed = 0; seed < 20; seed++) {
+      final genome = Genome.fromSeed(seed);
+      for (final look in _looks) {
+        final drawn = {
+          for (final form in forms) ...[
+            _drawn(genome, form, look),
+            fingerprint(
+              creature(
+                genome: genome,
+                form: form,
+                expression: look,
+                elder: true,
+              ),
+            ),
+          ],
+        };
+        expect(
+          drawn,
+          hasLength(2 * forms.length),
+          reason: 'seed $seed, ${look.name}',
+        );
+      }
+    }
+  });
+
+  test('an Elder keeps its exact pixels', () {
+    expect(
+      fingerprint(
+        creature(
+          genome: Genome.fromSeed(1),
+          form: CreatureForm.sage,
+          elder: true,
+        ),
+      ),
+      '256de9a5',
+    );
+  });
+
+  test("an Elder's closed eyes stand out from its faded plumage", () {
+    for (final palette in PaletteGene.values) {
+      for (final markings in MarkingsGene.values) {
+        final genome = plainGenome.copyWith(
+          palette: palette,
+          markings: markings,
+        );
+        final line = eyeLine(genome, elder: true);
+        for (final colour in eyeSurface(genome, elder: true)) {
+          expect(
+            contrast(line, colour),
+            greaterThanOrEqualTo(3),
+            reason: '${palette.name}, ${markings.name}',
+          );
+        }
+      }
+    }
   });
 }

@@ -32,6 +32,22 @@ class Palette {
 
   final String cheek;
 
+  /// This plumage faded with age. The accent fades less, so markings still
+  /// show.
+  Palette get silvered {
+    String fade(String colour, double by) => mix(colour, '#DCDFE8', by);
+    return Palette(
+      dark: fade(dark, 0.3),
+      mid: fade(mid, 0.45),
+      light: fade(light, 0.6),
+      belly: fade(belly, 0.45),
+      bellyShade: fade(bellyShade, 0.45),
+      speck: speck,
+      accent: fade(accent, 0.25),
+      cheek: cheek,
+    );
+  }
+
   /// The dark and the pale line closed eyes and sad brows can be drawn with.
   static const darkLine = ink, paleLine = '#F7F3FF';
 

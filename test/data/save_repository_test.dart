@@ -7,6 +7,7 @@ import 'package:starling/data/save.dart';
 import 'package:starling/data/save_codec.dart';
 import 'package:starling/data/save_repository.dart';
 import 'package:starling/domain/bond.dart';
+import 'package:starling/domain/catch_up.dart';
 import 'package:starling/domain/genome.dart';
 import 'package:starling/domain/minigame.dart';
 import 'package:starling/domain/pet_state.dart';
@@ -150,7 +151,7 @@ void main() {
 
     final json = jsonDecode(await repository.file.readAsString()) as Map;
     expect(json['formatVersion'], saveFormatVersion);
-    expect(saveFormatVersion, 8);
+    expect(saveFormatVersion, 9);
   });
 
   test('saves in order and leaves no temporary file', () async {
@@ -310,6 +311,47 @@ void main() {
         );
       });
     }
+
+    test('an Adult past day 25 in a version 8 save becomes an Elder the '
+        'player has still to see', () {
+      final json = jsonDecode(_fixture(version: 8)) as Map<String, Object?>;
+      (json['pet']! as Map<String, Object?>).addAll({
+        'stage': 'adult',
+        'seenStage': 'adult',
+        'hatchedAt': '2026-11-20T08:30:00.000Z',
+        'juvenileCareQuality': 73,
+        'line': 'clever',
+        'form': 'sage',
+      });
+
+      final loaded = SaveCodec.decode(json);
+      expect(loaded.pet.stage, LifeStage.adult);
+      final pet = CatchUp.run(
+        loaded.pet,
+        loaded.lastSeen,
+        loaded.lastSeen.add(const Duration(minutes: 1)),
+      ).after;
+
+      expect(pet.stage, LifeStage.elder);
+      expect(pet.grewUnseen, isTrue);
+      expect(pet.name, 'Pip');
+      expect(pet.form, AdultForm.sage);
+      expect(pet.genome, loaded.pet.genome);
+      expect(
+        [pet.agility, pet.smarts, pet.strength, pet.bond],
+        [12, 9, 5, 18],
+      );
+    });
+
+    test('an Elder survives a save and load', () {
+      final elder = Save(
+        pet: pet.copyWith(stage: LifeStage.elder, seenStage: LifeStage.elder),
+        lastSeen: save.lastSeen,
+        reminders: save.reminders,
+      );
+
+      expect(SaveCodec.decode(SaveCodec.encode(elder)), elder);
+    });
 
     for (var version = 1; version < 4; version++) {
       test('an egg in a version $version save counts as laid when last '

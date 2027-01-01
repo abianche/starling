@@ -17,7 +17,7 @@ import 'pet_look.dart';
 import 'pet_sprites.dart';
 
 /// What the pet's sprites are drawn from.
-typedef _Outfit = (Genome, CreatureForm);
+typedef _Outfit = ({Genome genome, CreatureForm form, bool elder});
 
 /// One step of the evolution animation: what to show for each look, and for how
 /// many seconds.
@@ -36,7 +36,7 @@ class PetComponent extends SpriteAnimationGroupComponent<PetLook>
         HasGameReference<RiverpodGameMixin> {
   PetComponent({super.position}) : super(anchor: Anchor.center);
 
-  /// The genome and form being shown, or drawn to be shown next.
+  /// The outfit being shown, or drawn to be shown next.
   late _Outfit _outfit;
 
   /// The sideways steps of a wobble in whole game pixels, so the egg stays on
@@ -104,8 +104,14 @@ class PetComponent extends SpriteAnimationGroupComponent<PetLook>
   /// What [pet] wears: its new form only once it was seen growing into it.
   _Outfit _outfitOf(PetState pet) {
     final old = pet.grewUnseen && _phase != EvolutionPhase.announced;
-    return (pet.genome, petForm(pet, old ? pet.seenStage : pet.stage));
+    return _outfitIn(pet, old ? pet.seenStage : pet.stage);
   }
+
+  static _Outfit _outfitIn(PetState pet, LifeStage stage) => (
+    genome: pet.genome,
+    form: petForm(pet, stage),
+    elder: stage == LifeStage.elder,
+  );
 
   /// Brings what is shown in line with the pet and the evolution moment.
   void _refresh() {
@@ -146,7 +152,7 @@ class PetComponent extends SpriteAnimationGroupComponent<PetLook>
 
   /// Where the heart and the "z"s start, up and to the right of the face.
   Vector2 get _besideHead {
-    final scale = _outfit.$2.scale;
+    final scale = _outfit.form.scale;
     return Vector2(
       (frameMargin + 32 + 15 * scale).roundToDouble(),
       (frameMargin + 61 - 47 * scale).roundToDouble(),
@@ -173,8 +179,7 @@ class PetComponent extends SpriteAnimationGroupComponent<PetLook>
   /// Shows the pet in [outfit], once its frames are drawn.
   Future<void> _wear(_Outfit outfit) async {
     _outfit = outfit;
-    final (genome, form) = outfit;
-    final drawn = await petAnimations(game.images, genome, form);
+    final drawn = await _animations(outfit);
     // Another pet or form may have come in the meantime.
     if (_outfit == outfit && _growthSteps.isEmpty) animations = drawn;
   }
@@ -183,11 +188,10 @@ class PetComponent extends SpriteAnimationGroupComponent<PetLook>
   /// once its sprites are drawn.
   Future<void> _grow(PetState pet) async {
     _growingTo = pet.stage;
-    final from = petForm(pet, pet.seenStage);
-    final to = petForm(pet, pet.stage);
-    final before = await _glowing(pet.genome, from);
-    final after = await _glowing(pet.genome, to);
-    final grown = await petAnimations(game.images, pet.genome, to);
+    final to = _outfitIn(pet, pet.stage);
+    final before = await _glowing(_outfitIn(pet, pet.seenStage));
+    final after = await _glowing(to);
+    final grown = await _animations(to);
     // The pet may have grown again, or a new egg replaced it, in the meantime.
     if (_growingTo != pet.stage) return;
     _growthTime = 0;
@@ -206,12 +210,23 @@ class PetComponent extends SpriteAnimationGroupComponent<PetLook>
     animations = before;
   }
 
-  /// [genome] as [form] in its golden halo, standing still.
-  Future<Map<PetLook, SpriteAnimation>> _glowing(
-    Genome genome,
-    CreatureForm form,
-  ) async {
-    final sprites = await petSprites(game.images, genome, form, glow: true);
+  Future<Map<PetLook, SpriteAnimation>> _animations(_Outfit outfit) =>
+      petAnimations(
+        game.images,
+        outfit.genome,
+        outfit.form,
+        elder: outfit.elder,
+      );
+
+  /// The pet in [outfit] in its golden halo, standing still.
+  Future<Map<PetLook, SpriteAnimation>> _glowing(_Outfit outfit) async {
+    final sprites = await petSprites(
+      game.images,
+      outfit.genome,
+      outfit.form,
+      elder: outfit.elder,
+      glow: true,
+    );
     return sprites.map((look, sprite) => MapEntry(look, still(sprite)));
   }
 

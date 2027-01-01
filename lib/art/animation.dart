@@ -7,6 +7,9 @@ import 'creature.dart';
 /// One frame: the face, the pose and how many seconds it's shown for.
 typedef Frame = (Expression expression, Pose pose, double time);
 
+/// How many times longer an Elder takes over each frame.
+const elderSlowness = 1.5;
+
 /// The animation of each look the game shows. They all loop.
 const animations = <Expression, List<Frame>>{
   // Breathes, and blinks once in a while.
