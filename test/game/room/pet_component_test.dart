@@ -121,6 +121,11 @@ void main() {
       },
     );
 
+    Iterable<T> effects<T extends Component>(PetComponent pet) {
+      pet.game.processLifecycleEvents();
+      return pet.children.whereType<T>();
+    }
+
     /// Waits for the room to load and returns the pet in it.
     Future<PetComponent> petIn(StarlingGame game, WidgetTester tester) async {
       await tester.runAsync(game.ready);
@@ -379,6 +384,12 @@ void main() {
           form: CreatureForm.darter,
           elder: true,
         );
+
+        await show(
+          tester,
+          elder.copyWith(seenStage: LifeStage.elder, rest: Rest.napping),
+        );
+        expect(effects<SleepingZs>(pet).single.slowness, elderSlowness);
       },
     );
 
@@ -409,11 +420,6 @@ void main() {
         expect(container.read(petProvider).mood, 55);
       },
     );
-
-    Iterable<T> effects<T extends Component>(PetComponent pet) {
-      pet.game.processLifecycleEvents();
-      return pet.children.whereType<T>();
-    }
 
     room.testGameWidget(
       'plays every frame of the animation in turn, with no smoothing',

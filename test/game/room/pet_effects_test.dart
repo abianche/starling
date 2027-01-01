@@ -57,4 +57,22 @@ void main() {
     expect(highest, lessThan(-14));
     expect(restarts, greaterThan(2));
   });
+
+  test('slower "z"s take as many times longer', () async {
+    final sprite = Sprite(
+      await gridImage([
+        [ink],
+      ]),
+    );
+    List<Rect> after(double seconds, {double slowness = 1}) {
+      final canvas = _RecordingCanvas();
+      SleepingZs(sprite, position: Vector2.zero(), slowness: slowness)
+        ..update(seconds)
+        ..render(canvas);
+      return canvas.drawn;
+    }
+
+    expect(after(3, slowness: 1.5), after(2));
+    expect(after(3, slowness: 1.5), isNot(after(3)));
+  });
 }

@@ -32,11 +32,13 @@ class CuddleHeart extends SpriteComponent {
   }
 }
 
-/// The "z"s that rise one after the other from a sleeping pet.
+/// The "z"s that rise one after the other from a sleeping pet, [slowness] times
+/// as slowly as usual.
 class SleepingZs extends PositionComponent {
-  SleepingZs(this._sprite, {required super.position});
+  SleepingZs(this._sprite, {required super.position, this.slowness = 1});
 
   final Sprite _sprite;
+  final double slowness;
 
   static const _count = 2;
 
@@ -51,7 +53,7 @@ class SleepingZs extends PositionComponent {
   @override
   void update(double dt) {
     super.update(dt);
-    _time += dt;
+    _time += dt / slowness;
   }
 
   @override

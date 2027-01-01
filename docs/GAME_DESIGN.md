@@ -23,7 +23,7 @@ The player visits the creature about three times a day, for 2–5 minutes each t
 4. **Play.** One or two minigames. They raise Mood, grow a stat and earn coins for food and toys.
 5. **Leave.** The game saves and schedules a local notification for the next real need (for example when Fullness is running low).
 
-**Real time.** The creature follows the device clock. It falls asleep and wakes up on its own by the schedule (22:00–07:00 local time, changeable in settings), and while it sleeps its needs drop much more slowly. While it's awake, the player can start a nap.
+**Real time.** The creature follows the device clock. It falls asleep and wakes up on its own by the schedule (22:00–07:00 local time, 21:00–08:00 for an Elder), and while it sleeps its needs drop much more slowly. While it's awake, the player can start a nap.
 
 **Offline catch-up.** Save a `lastSeen` timestamp. On resume, simulate the gap in fixed 1-minute steps, capped at 48 hours, so a long absence can't wipe out progress. If the clock went backwards, ignore the gap instead of punishing or rewarding.
 
@@ -172,7 +172,7 @@ MVP-only rules:
 
 - **No shop.** Food is free; coins only buy medicine.
 - **Memory Song and Tug of War are visual only:** the keys flash instead of singing and the beat is a pulse, until audio lands.
-- **Sleep hours are fixed** at 22:00–07:00, with no settings screen.
+- **Sleep hours are fixed** at 22:00–07:00, an hour longer at each end for an Elder, with no settings screen.
 
 Milestones, one per GitHub milestone:
 
@@ -188,7 +188,7 @@ After the MVP, done: procedural pets and the pet lab (GitHub milestone M8).
 
 Then the **public release** (GitHub milestone M10): the Elder and the next generation, the App Store, Play open testing and the portfolio pages. Development pauses after it.
 
-Parked, not planned (GitHub milestone Someday): pet sharing and visits, crossing pets, custom sleep hours. Also not planned: the Hall of Fame, sulking, holiday mode, a settings screen, Bubble Bath, Hide and Seek, room decoration, audio.
+Parked while development is paused, so described in this doc but not in the game: pet sharing and visits, crossing pets and custom sleep hours (GitHub milestone Someday), the Hall of Fame, sulking, holiday mode, a settings screen, Bubble Bath, Hide and Seek, room decoration, audio.
 
 ## Design decisions
 

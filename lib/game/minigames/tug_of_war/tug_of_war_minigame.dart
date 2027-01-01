@@ -8,8 +8,8 @@ import 'package:flame_riverpod/flame_riverpod.dart';
 
 import '../../../art/creature.dart';
 import '../../../domain/genome.dart';
-import '../../../domain/seeded_random.dart';
 import '../../../domain/pet_state.dart';
+import '../../../domain/seeded_random.dart';
 import '../../../state/minigame_session.dart';
 import '../../../state/pet.dart';
 import '../../room/pet_form.dart';

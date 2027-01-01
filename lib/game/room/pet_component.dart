@@ -5,6 +5,7 @@ import 'package:flame/events.dart';
 import 'package:flame_riverpod/flame_riverpod.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../art/animation.dart' show elderSlowness;
 import '../../art/creature.dart';
 import '../../domain/care.dart';
 import '../../domain/genome.dart';
@@ -143,7 +144,15 @@ class PetComponent extends SpriteAnimationGroupComponent<PetLook>
     current = _heart != null && look != PetLook.sick ? PetLook.happy : look;
 
     if (look == PetLook.asleep && !growing) {
-      if (_zs == null) add(_zs = SleepingZs(_zSprite, position: _besideHead));
+      if (_zs == null) {
+        add(
+          _zs = SleepingZs(
+            _zSprite,
+            position: _besideHead,
+            slowness: _outfit.elder ? elderSlowness : 1,
+          ),
+        );
+      }
     } else {
       _zs?.removeFromParent();
       _zs = null;

@@ -43,7 +43,7 @@ The pure Dart rules of the pet, with no Flutter or Flame. It holds the pet's sta
 - A napping or sleeping pet plays minigames for now, and stays asleep. A refusal only stops a play from starting: a pet that got sick or tired during it still gets the coins and Mood. While sick it doesn't grow and the play doesn't count towards the day's.
 - Play raises Mood, so it can answer a low Mood for Bond like care does. A score outside 0 to 1, or a play finished before Fledgling, is a bug and throws.
 - Care quality rounds down, so 59.9% stays below a 60% threshold. A stage with no minutes yet is at 100%. A need at exactly 25 is not above it.
-- The look-ahead skips a need already below 20, and Energy dropping below it at bedtime, because sleep fills it up before 07:00. It finds nothing when no other need gets there, since Energy fills up again at night. Two needs dropping in the same minute give the first in the usual order.
+- The look-ahead skips a need already below 20, and Energy dropping below it at bedtime, because sleep fills it up before the pet wakes up. It finds nothing when no other need gets there, since Energy fills up again at night. Two needs dropping in the same minute give the first in the usual order.
 - Age is real time: sickness and time past the catch-up cap count too. After a long absence the first simulated minute brings the pet to its due stage, passing through any in between; a stage with no minutes lived finishes at 100% care quality. A clock moved back never undoes a stage.
 - Line ties go to Bond, then Smarts, Agility and Strength, so a pet with no growth at all is Gentle. Aurora ignores the line. Line and form are picked once and kept: later growth doesn't change them, and an Aurora keeps its line. An Elder keeps both.
 - Life stages run Egg, Hatchling, Fledgling, Juvenile, Adult, Elder. The hatch time is empty while the pet is an egg, and the name until the player gives one; once set, neither is ever changed or cleared. The egg's warmth goes when it hatches.
@@ -55,7 +55,7 @@ The pure Dart rules of the pet, with no Flutter or Flame. It holds the pet's sta
 - The state is immutable so the simulator can step it forward and tests can compare snapshots by value.
 - Leftover minutes live in the state (`DecayProgress`), not in the clock: later rules change rates (sleep, hatchlings, low needs), and a drop schedule tied to clock minutes can't express rates like every 2.5 minutes.
 - Decay progress is in quarter minutes so sleep's quarter rate stays exact across transitions; Energy's rise has its own counter (`energyGain`).
-- Night versus nap is part of the state (`Rest`) because only a nap ends at full Energy or by the player, and only the night ends at 07:00.
+- Night versus nap is part of the state (`Rest`) because only a nap ends at full Energy or by the player, and only the night ends at the wake-up time.
 - Catch-up simulates the 48 hours ending at `now`, not the 48 after `lastSeen`, so the pet's rest matches the current time.
 - Care returns a result instead of the unchanged pet so the UI can tell the player why nothing happened.
 - Low needs are marked with the time they dropped, not checked against the clock, because only the simulator sees the minute a need crosses 30; a care action happens later at its own `now`.
