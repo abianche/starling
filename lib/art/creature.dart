@@ -312,14 +312,24 @@ _Canvas _posed(_Canvas figure, CreatureForm form, Pose pose) {
   final bends = [
     for (final y in const [50.0, 43.0].take(pose.lean.abs())) _placeY(form, y),
   ];
+  int rightAt(int y) => pose.lean.sign * bends.where((bend) => y < bend).length;
   for (var y = -frameMargin; y < _size + frameMargin; y++) {
     // The rows a squash takes out.
     if (y >= waist && y < waist + pose.squash) continue;
     final down = (y < waist ? pose.squash : 0) - pose.lift;
-    final right = pose.lean.sign * bends.where((bend) => y < bend).length;
+    final right = rightAt(y);
     for (var x = -frameMargin; x < _size + frameMargin; x++) {
       final colour = figure[y][x];
       if (colour != null) out[y + down][x + right] = colour;
+    }
+  }
+  // At a bend, two pixels one above the other would only touch at a corner,
+  // which would cut a thin part of the tail in two.
+  for (final bend in bends) {
+    final below = bend.ceil(), above = below - 1;
+    for (var x = 0; x < _size; x++) {
+      if (figure[below][x] == null) continue;
+      out[above][x + rightAt(below)] ??= figure[above][x];
     }
   }
   return out;
@@ -547,6 +557,7 @@ void _drawTail(_Canvas g, Palette p, _Body body, TailGene tail, int up) {
   final left = math.min(side.floor() - 1, 52);
   final first = _placeY(form, top.toDouble()).round();
   final colours = {'m': _shade(p), 'd': p.dark, 'l': p.light, 'a': p.accent};
+  final bridges = <(int x, int y, String colour)>[];
   for (var dy = 0; dy < (rows.length * size).round(); dy++) {
     final row = rows[math.min(dy ~/ size, rows.length - 1)];
     final y = first + dy;
@@ -557,10 +568,30 @@ void _drawTail(_Canvas g, Palette p, _Body body, TailGene tail, int up) {
       }
     }
     final width = (row.length * size).round();
+    // Where the pixel to the left went: the tail's own, or the body's, which
+    // stays in place.
+    int? lastY;
     for (var dx = 0; dx < width; dx++) {
-      g[y - (up * dx / (width - 1)).round()][left + dx] ??=
-          colours[row[math.min(dx ~/ size, row.length - 1)]];
+      final colour = colours[row[math.min(dx ~/ size, row.length - 1)]];
+      final bentY = y - (up * dx / (width - 1)).round();
+      final onBody = g[y][left + dx] != null;
+      g[bentY][left + dx] ??= colour;
+      if (lastY != null && colour != null) {
+        for (var at = lastY; at != bentY; at += (bentY - at).sign) {
+          bridges.add((left + dx, at, colour));
+        }
+      }
+      lastY = colour != null
+          ? bentY
+          : onBody
+          ? y
+          : null;
     }
+  }
+  // Where it bends, two pixels side by side would only touch at a corner. Last,
+  // so these don't cover the tail itself.
+  for (final (x, y, colour) in bridges) {
+    g[y][x] ??= colour;
   }
 }
 

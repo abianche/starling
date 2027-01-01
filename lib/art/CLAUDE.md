@@ -21,6 +21,7 @@ Draws the pet and its egg as pixel art from the pet's genome, in pure Dart with 
 - Every combination of genes, form and look stays inside the sprite, with room for the outline.
 - A frame has 8 empty pixels on every side of the drawing, because some creatures already fill the 64×64 and a hop, a sway or open wings go out of it. Longer wings open less, to stay inside.
 - No part goes back and forth three times a second or more.
+- Where the tail or the body bends, a pixel is added if two would only touch at a corner, so the outline doesn't cut a thin tail in two.
 - A blink is the asleep face, which differs from idle only in the eyes. Happy eyes are drawn closed, so a happy pet doesn't blink.
 - Only adult forms grow old; asking for a young Elder is a bug and fails an assertion.
 - Closed eyes are drawn dark or pale, whichever stands out more from the plumage, mask or eye ring around them. Open eyes on pale plumage or among stripes get a dark rim, so their white doesn't fade into them.

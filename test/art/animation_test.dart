@@ -68,6 +68,33 @@ List<double> _turns(List<Frame> frames, int Function(Pose pose) part) {
   return turns;
 }
 
+/// How many separate pieces the creature in [grid] has inside its outline.
+int _pieces(Grid grid) {
+  bool filled((int, int) at) {
+    final (x, y) = at;
+    if (x < 0 || y < 0 || y >= grid.length || x >= grid[y].length) return false;
+    final colour = grid[y][x];
+    return colour != null && colour != ink && colour != _shadow;
+  }
+
+  final seen = <(int, int)>{};
+  var pieces = 0;
+  for (var y = 0; y < grid.length; y++) {
+    for (var x = 0; x < grid[y].length; x++) {
+      if (!filled((x, y)) || !seen.add((x, y))) continue;
+      pieces++;
+      final queue = [(x, y)];
+      while (queue.isNotEmpty) {
+        final (x, y) = queue.removeLast();
+        for (final next in [(x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)]) {
+          if (filled(next) && seen.add(next)) queue.add(next);
+        }
+      }
+    }
+  }
+  return pieces;
+}
+
 void main() {
   test('a pet at rest is the still drawing, with a margin', () {
     for (final form in CreatureForm.values) {
@@ -204,6 +231,37 @@ void main() {
             isNot(rest),
             reason: '$genome, ${form.name}, ${pose.name}',
           );
+        }
+      }
+    }
+  });
+
+  test('a moving tail stays in one piece, on any body and form', () {
+    for (final tail in TailGene.values) {
+      for (final body in BodyGene.values) {
+        final genome = plainGenome.copyWith(tail: tail, body: body);
+        for (final form in CreatureForm.values) {
+          // Below the head feathers and the stray ones, which can be loose.
+          int pieces(Pose pose) => _pieces(
+            _rows(
+              _frame(
+                pose,
+                genome: genome,
+                form: form,
+                expression: Expression.asleep,
+              ),
+              36,
+              64,
+            ),
+          );
+          final rest = pieces(Pose.rest);
+          for (final pose in Pose.values.where((pose) => pose.tail != 0)) {
+            expect(
+              pieces(pose),
+              lessThanOrEqualTo(rest),
+              reason: '${tail.name}, ${body.name}, ${form.name}, ${pose.name}',
+            );
+          }
         }
       }
     }

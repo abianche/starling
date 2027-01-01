@@ -58,7 +58,7 @@ const animations = <Expression, List<Frame>>{
   ],
 };
 
-/// What an idle creature does once in a while, between two breaths.
+/// What an idle creature does once in a while, breathed in.
 enum Gesture {
   blink([
     // Closed eyes are all that differs when asleep.
