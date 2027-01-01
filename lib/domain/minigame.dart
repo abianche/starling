@@ -85,8 +85,8 @@ abstract final class Minigames {
   /// to 1.
   ///
   /// [refusal] is for the start of a play and isn't checked again: a pet that
-  /// got sick or tired during it, or retired, still gets its reward. A sick pet doesn't
-  /// grow, though, and the play doesn't count towards the daily plays.
+  /// got sick or tired during it, or retired, still gets its reward. A sick pet
+  /// doesn't grow, though, and the play doesn't count towards the daily plays.
   ///
   /// Mood raised by the play can answer a low need ([Bond.reward]).
   static MinigameReward finish(
