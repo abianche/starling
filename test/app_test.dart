@@ -405,7 +405,10 @@ void main() {
 
     testWidgets('the system bars follow the scene', (tester) async {
       await startCatch(tester);
-      expect(SystemChrome.latestStyle, SystemBars.minigame);
+      expect(
+        SystemChrome.latestStyle,
+        SystemBars.minigame(Minigame.catchFruit),
+      );
 
       await tap(tester, 'Leave');
       expect(SystemChrome.latestStyle, SystemBars.room);

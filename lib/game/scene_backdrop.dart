@@ -6,10 +6,10 @@ import 'package:flame/extensions.dart';
 import 'package:flame_riverpod/flame_riverpod.dart';
 
 import '../state/minigame_session.dart';
+import 'minigames/minigame_component.dart';
 
-/// Fills the whole screen behind the game, so what is around it belongs to the
-/// scene: the edges of the room's picture stretched outwards, or black for a
-/// minigame.
+/// Fills the whole screen behind the game with the scene's picture, its edges
+/// stretched outwards, so what is around the game belongs to the scene.
 class SceneBackdrop extends Component with HasGameReference<RiverpodGameMixin> {
   SceneBackdrop() : super(priority: -1);
 
@@ -20,14 +20,26 @@ class SceneBackdrop extends Component with HasGameReference<RiverpodGameMixin> {
     0, 0, 0, 1,
   ]);
 
-  final _black = Paint()..color = const Color(0xFF000000);
-
   /// Null until the room is loaded.
   Paint? _room;
 
-  /// Called by the room once it's ready to be shown with its [picture], so the
-  /// two appear together.
-  void showRoom(Image picture) => _room = Paint()
+  /// The run being shown and its background.
+  (MinigameComponent, Paint)? _minigame;
+
+  /// Called by the room with its [picture] once it's ready to be shown, so the
+  /// two appear together, and when the picture changes.
+  void showRoom(Image picture) => _room = _stretched(picture);
+
+  /// Called by a [minigame] with its [picture] once it's ready to be shown.
+  void showMinigame(MinigameComponent minigame, Image picture) =>
+      _minigame = (minigame, _stretched(picture));
+
+  /// Called by a [minigame] that is gone.
+  void hideMinigame(MinigameComponent minigame) {
+    if (_minigame?.$1 == minigame) _minigame = null;
+  }
+
+  static Paint _stretched(Image picture) => Paint()
     ..isAntiAlias = false
     ..shader = ImageShader(
       picture,
@@ -39,21 +51,23 @@ class SceneBackdrop extends Component with HasGameReference<RiverpodGameMixin> {
 
   @override
   void render(Canvas canvas) {
-    final screen = game.canvasSize.toRect();
-    if (game.ref.read(minigameSessionProvider) is MinigamePlaying) {
-      canvas.drawRect(screen, _black);
-      return;
-    }
-    final room = _room;
-    if (room == null) return;
-    // On the game's own grid, so the edges line up with the room.
-    final origin = game.camera.viewport.position.toOffset();
+    final playing = game.ref.read(minigameSessionProvider) is MinigamePlaying;
+    // The room's picture stays until the minigame is loaded.
+    final (paint, lift) = switch (_minigame) {
+      (final minigame, final paint) when playing => (paint, minigame.lift),
+      _ => (_room, 0.0),
+    };
+    if (paint == null) return;
+    // On the game's own grid, so the edges line up with the game.
     final pixel = game.camera.viewfinder.zoom;
+    final origin =
+        game.camera.viewport.position.toOffset() - Offset(0, lift * pixel);
+    final screen = game.canvasSize.toRect();
     canvas
       ..save()
       ..translate(origin.dx, origin.dy)
       ..scale(pixel)
-      ..drawRect(-origin / pixel & screen.size / pixel, room)
+      ..drawRect(-origin / pixel & screen.size / pixel, paint)
       ..restore();
   }
 }

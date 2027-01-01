@@ -24,6 +24,14 @@ class CatchMinigame extends MinigameComponent {
   late final Map<DropKind, Sprite> _drops;
   late final Sprite _basket;
   late final Sprite _sparkle;
+  late final Sprite _leaves;
+
+  @override
+  late final Sprite scenery;
+
+  /// Above a system bar, like the buttons, so they never cover the play.
+  @override
+  double get lift => bottomInset;
 
   late final Motion _motion;
   StreamSubscription<Gravity>? _readings;
@@ -33,14 +41,16 @@ class CatchMinigame extends MinigameComponent {
   Future<void> onLoad() async {
     final images = findGame()!.images;
     Future<Sprite> load(String name) =>
-        Sprite.load('items/$name.png', images: images);
+        Sprite.load('$name.png', images: images);
     _drops = {
-      DropKind.apple: await load('apple'),
-      DropKind.pear: await load('pear'),
-      DropKind.rock: await load('pebble'),
+      DropKind.apple: await load('items/apple'),
+      DropKind.pear: await load('items/pear'),
+      DropKind.rock: await load('items/pebble'),
     };
-    _basket = await load('basket');
-    _sparkle = await load('sparkle');
+    _basket = await load('items/basket');
+    _sparkle = await load('items/sparkle');
+    scenery = await load('minigames/catch_orchard');
+    _leaves = await load('minigames/catch_leaves');
   }
 
   @override
@@ -98,9 +108,6 @@ class CatchMinigame extends MinigameComponent {
     if (run.over) finish(run.score);
   }
 
-  static final _sky = Paint()..color = const Color(0xFFBFE6FA);
-  static final _grass = Paint()..color = const Color(0xFF5FB36A);
-
   /// The sideways steps of the basket after a rock, in whole game pixels, and
   /// how long each one lasts in seconds.
   static const _shake = [-2, 2, -2, 2, -1, 1];
@@ -110,16 +117,9 @@ class CatchMinigame extends MinigameComponent {
 
   @override
   void render(Canvas canvas) {
-    canvas.drawRect(size.toRect(), _sky);
-    // Above a system bar, like the buttons, so they never cover the play.
-    final lift = bottomInset;
     canvas
       ..save()
       ..translate(0, -lift);
-    canvas.drawRect(
-      Rect.fromLTRB(0, CatchRun.groundY - 4, width, height + lift),
-      _grass,
-    );
     for (final drop in run.falling) {
       _draw(canvas, _drops[drop.kind]!, drop.x, drop.yAt(run.time));
     }
@@ -130,6 +130,9 @@ class CatchMinigame extends MinigameComponent {
     if ((run.sinceCatch ?? double.infinity) < _sparkleTime) {
       _draw(canvas, _sparkle, basketX, CatchRun.rimY - 8);
     }
+    // The background has them too; here they cover what falls, so it comes out
+    // from behind them.
+    _leaves.render(canvas);
     canvas.restore();
     drawTimeBar(canvas, 1 - run.time / CatchRun.length);
   }

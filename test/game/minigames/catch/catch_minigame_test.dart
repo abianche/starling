@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:starling/domain/pet_state.dart';
 import 'package:starling/game/minigames/catch/catch_minigame.dart';
 import 'package:starling/game/minigames/catch/catch_run.dart';
+import 'package:starling/game/minigames/minigame_colors.dart';
 import 'package:starling/game/minigames/minigames.dart';
 import 'package:starling/game/starling_game.dart';
 import 'package:starling/state/clock.dart';
@@ -154,13 +155,14 @@ void main() {
     tester.testGameWidget(
       'draws the play area above a system bar of $systemBar',
       verify: (game, tester) async {
-        final minigame = await start(game, tester);
+        await start(game, tester);
         // In physical pixels, two to a logical one.
         tester.view.padding = FakeViewPadding(bottom: systemBar * 2);
         await tester.pump();
 
         final recorder = PictureRecorder();
-        minigame.render(Canvas(recorder));
+        // One pixel per game pixel, from two logical ones.
+        game.render(Canvas(recorder)..scale(0.5));
         final pixels = (await tester.runAsync(() async {
           final image = await recorder.endRecording().toImage(180, 320);
           return image.toByteData();
@@ -175,15 +177,17 @@ void main() {
           );
         }
 
-        const sky = Color(0xFFBFE6FA);
-        const grass = Color(0xFF5FB36A);
+        // The bright edge of the grass.
+        const edge = Color(0xFF86CC7E);
         final top = CatchRun.groundY.toInt() - 4 - inset;
-        expect(at(2, top - 1), sky);
-        expect(at(2, top), grass);
-        expect(at(2, 319), grass);
-        // The basket, in the middle, moves along with the ground.
-        expect(at(90, CatchRun.rimY.toInt() + 4 - inset), isNot(sky));
-        expect(at(90, CatchRun.rimY.toInt() - 4 - inset), sky);
+        expect(at(2, top - 1), isNot(edge));
+        expect(at(2, top), edge);
+        expect(at(2, 319), orchardGrass);
+        // The basket, in the middle, moves along with the ground. Beside it is
+        // only the hill behind.
+        final rim = CatchRun.rimY.toInt() - inset;
+        expect(at(90, rim + 4), isNot(at(70, rim + 4)));
+        expect(at(90, rim - 4), at(70, rim - 4));
       },
     );
   }

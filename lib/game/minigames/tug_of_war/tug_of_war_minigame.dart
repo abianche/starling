@@ -4,6 +4,7 @@ import 'dart:ui';
 import 'package:flame/cache.dart';
 import 'package:flame/components.dart';
 import 'package:flame/events.dart';
+import 'package:flame/sprite.dart';
 import 'package:flame_riverpod/flame_riverpod.dart';
 
 import '../../../art/creature.dart';
@@ -35,6 +36,18 @@ class TugOfWarMinigame extends MinigameComponent with TapCallbacks {
   final Images _rivalImages = Images();
 
   late final Sprite _sparkle;
+  late final Sprite _ropePicture;
+  late final Sprite _knot;
+  late final Sprite _flag;
+  late final Sprite _drum;
+  late final Sprite _drumOnBeat;
+  late final Sprite _drumHit;
+
+  /// The ring in every size from the drum's up, a game pixel apart.
+  late final List<Sprite> _rings;
+
+  @override
+  late final Sprite scenery;
 
   /// The rope as drawn, which follows the run's smoothly.
   double _rope = 0;
@@ -50,7 +63,23 @@ class TugOfWarMinigame extends MinigameComponent with TapCallbacks {
       _rivalOf(pet.genome),
       CreatureForm.fledgling,
     );
-    _sparkle = await Sprite.load('items/sparkle.png', images: game.images);
+    Future<Sprite> load(String name) =>
+        Sprite.load('$name.png', images: game.images);
+    _sparkle = await load('items/sparkle');
+    scenery = await load('minigames/tug_field');
+    _ropePicture = await load('minigames/tug_rope');
+    _knot = await load('minigames/tug_knot');
+    _flag = await load('minigames/tug_flag');
+    _drum = await load('minigames/tug_drum');
+    _drumOnBeat = await load('minigames/tug_drum_beat');
+    _drumHit = await load('minigames/tug_drum_hit');
+    final sheet = SpriteSheet(
+      image: await game.images.load('minigames/tug_rings.png'),
+      srcSize: Vector2.all(_ringSize),
+    );
+    _rings = [
+      for (var i = 0; i <= _ringTravel; i++) sheet.getSpriteById(i),
+    ];
   }
 
   /// A random creature of another colour than [pet].
@@ -97,42 +126,31 @@ class TugOfWarMinigame extends MinigameComponent with TapCallbacks {
   /// How quickly the drawn rope follows the run's.
   static const _ropeFollow = 10.0;
 
-  static final _sky = Paint()..color = const Color(0xFFFFE3C2);
-  static final _ground = Paint()..color = const Color(0xFFD9A566);
-  static final _groundMark = Paint()..color = const Color(0xFFF6D9A8);
-  static final _ink = Paint()..color = const Color(0xFF1E1633);
-  static final _white = Paint()..color = const Color(0xFFFFFFFF);
-  static final _ropeLight = Paint()..color = const Color(0xFFF3E3B8);
-  static final _ropeDark = Paint()..color = const Color(0xFFC79A5B);
-  static final _flag = Paint()..color = const Color(0xFFE5533D);
-  static final _pad = Paint()..color = const Color(0xFF2A6583);
-  static final _padOnBeat = Paint()..color = const Color(0xFFF7C948);
-  static final _padHit = Paint()..color = const Color(0xFF5FB36A);
-
-  /// The top of the ground, and where the creatures stand.
-  static const _groundY = 120.0;
+  /// Where the creatures stand, and the middle of the rope.
   static const _feetY = 148.0;
-  static const _ropeY = 134.0;
+  static const _ropeY = 135.5;
 
   /// The creatures' centres with the rope in the middle.
   static const _petX = 38.0;
   static const _rivalX = 142.0;
 
-  /// How far the creatures and the flag move from the middle to an end.
+  /// How far the creatures and the flag move from the middle to an end. The
+  /// flag's three marks are part of the field's picture.
   static const _creatureTravel = 6.0;
-  static const _flagTravel = 22.0;
+  static const _flagTravel = 20.0;
 
   /// The lean back of whoever has just pulled.
   static const _tug = 2.0;
   static const _tugTime = 0.2;
 
-  static const _padY = 236.0;
-  static const _padRadius = 26;
+  static const _drumY = 236.0;
 
-  /// How far outside the pad the ring starts to close in on it.
+  /// How far outside the drum the ring starts to close in on it, and the size
+  /// of its picture.
   static const _ringTravel = 36;
+  static const _ringSize = 128.0;
 
-  /// How long the pad shows a hit, and the sideways steps it takes after a miss
+  /// How long the drum shows a hit, and the sideways steps it takes after a miss
   /// in whole game pixels.
   static const _hitTime = 0.25;
   static const _shake = [-2, 2, -2, 2, -1, 1];
@@ -140,11 +158,8 @@ class TugOfWarMinigame extends MinigameComponent with TapCallbacks {
 
   @override
   void render(Canvas canvas) {
-    canvas
-      ..drawRect(size.toRect(), _sky)
-      ..drawRect(Rect.fromLTRB(0, _groundY, width, height), _ground);
     _drawTug(canvas);
-    _drawPad(canvas);
+    _drawDrum(canvas);
     drawTimeBar(canvas, 1 - run.time / TugOfWarRun.length);
   }
 
@@ -158,18 +173,6 @@ class TugOfWarMinigame extends MinigameComponent with TapCallbacks {
     final rivalTug = _within(run.sinceMiss, _tugTime) ? _tug : 0;
     final petX = _petX + shift - petTug;
     final rivalX = _rivalX + shift + rivalTug;
-
-    // The middle, and the two ends the flag is pulled to.
-    for (final (dx, w) in const [
-      (-_flagTravel, 2.0),
-      (0.0, 4.0),
-      (_flagTravel, 2.0),
-    ]) {
-      canvas.drawRect(
-        Rect.fromLTWH(middle + dx - w / 2, _feetY - 6, w, 12),
-        _groundMark,
-      );
-    }
 
     final look = PetLook.of(ref.read(petProvider));
     _drawCreature(
@@ -189,90 +192,50 @@ class TugOfWarMinigame extends MinigameComponent with TapCallbacks {
 
     _drawRope(canvas, petX, rivalX);
     final flagX = (middle - _rope * _flagTravel).roundToDouble();
-    canvas
-      ..drawRect(Rect.fromLTWH(flagX - 4, _ropeY - 2, 8, 14), _ink)
-      ..drawRect(Rect.fromLTWH(flagX - 3, _ropeY - 1, 6, 12), _flag);
+    _draw(canvas, _flag, flagX, _ropeY + 2);
   }
+
+  /// Draws [sprite] centred on ([x], [y]), moved to the nearest whole game
+  /// pixel.
+  void _draw(Canvas canvas, Sprite sprite, double x, double y) => sprite.render(
+    canvas,
+    position: (Vector2(x, y) - sprite.srcSize / 2)..round(),
+  );
 
   void _drawCreature(Canvas canvas, Sprite sprite, double x) => sprite.render(
     canvas,
     position: Vector2(x - sprite.srcSize.x / 2, _feetY - sprite.srcSize.y),
   );
 
-  /// The rope from [left] to [right], with stripes that move along with it.
+  /// The rope from [left] to [right], its twists moving along with it, and the
+  /// knots it's held by.
   void _drawRope(Canvas canvas, double left, double right) {
+    final top = _ropeY - _ropePicture.srcSize.y / 2;
     canvas
-      ..drawRect(
-        Rect.fromLTRB(left - 1, _ropeY - 1, right + 1, _ropeY + 4),
-        _ink,
-      )
-      ..drawRect(Rect.fromLTRB(left, _ropeY, right, _ropeY + 3), _ropeLight);
-    for (var x = left + 2; x + 2 <= right; x += 5) {
-      canvas.drawRect(Rect.fromLTWH(x, _ropeY, 2, 3), _ropeDark);
-    }
+      ..save()
+      ..clipRect(Rect.fromLTRB(left, top, right, top + _ropePicture.srcSize.y));
+    _ropePicture.render(canvas, position: Vector2(left, top));
+    canvas.restore();
+    _draw(canvas, _knot, left, _ropeY);
+    _draw(canvas, _knot, right, _ropeY);
   }
 
-  /// The pad pulses on the beat, and a ring closes in on it to show when that
+  /// The drum pulses on the beat, and a ring closes in on it to show when that
   /// will be.
-  void _drawPad(Canvas canvas) {
+  void _drawDrum(Canvas canvas) {
     final hit = _within(run.sinceHit, _hitTime);
     final step = (run.sinceMiss ?? double.infinity) / _shakeStepTime;
     final x = width / 2 + (step < _shake.length ? _shake[step.floor()] : 0);
-    final radius = _padRadius + (run.onBeat ? 2 : 0);
-    _drawDisc(canvas, x, radius, _ink);
-    _drawDisc(canvas, x, radius - 2, run.onBeat || hit ? _white : _ink);
-    _drawDisc(
+    _draw(
       canvas,
+      hit ? _drumHit : (run.onBeat ? _drumOnBeat : _drum),
       x,
-      radius - 4,
-      hit ? _padHit : (run.onBeat ? _padOnBeat : _pad),
+      _drumY,
     );
     if (run.approach case final approach?) {
-      final ring = _padRadius + ((1 - approach) * _ringTravel).round();
-      _drawRing(canvas, ring + 2, 5, _ink);
-      _drawRing(canvas, ring + 1, 3, _white);
+      final size = ((1 - approach) * _ringTravel).round();
+      _draw(canvas, _rings[size], width / 2, _drumY);
     }
-    if (hit) {
-      _sparkle.render(
-        canvas,
-        position: Vector2(x, _padY) - _sparkle.srcSize / 2,
-      );
-    }
-  }
-
-  void _drawDisc(Canvas canvas, double x, int radius, Paint paint) {
-    for (var row = -radius; row < radius; row++) {
-      final half = _halfWidth(radius, row);
-      canvas.drawRect(
-        Rect.fromLTWH(x - half, _padY + row, half * 2, 1),
-        paint,
-      );
-    }
-  }
-
-  /// A ring around the pad, [thickness] game pixels wide inside [radius].
-  void _drawRing(Canvas canvas, int radius, int thickness, Paint paint) {
-    final inner = radius - thickness;
-    final x = width / 2;
-    for (var row = -radius; row < radius; row++) {
-      final half = _halfWidth(radius, row);
-      final hole = _halfWidth(inner, row);
-      canvas
-        ..drawRect(
-          Rect.fromLTRB(x - half, _padY + row, x - hole, _padY + row + 1),
-          paint,
-        )
-        ..drawRect(
-          Rect.fromLTRB(x + hole, _padY + row, x + half, _padY + row + 1),
-          paint,
-        );
-    }
-  }
-
-  /// Half the width of a disc's [row], counted from its middle.
-  static double _halfWidth(int radius, int row) {
-    final fromMiddle = row + 0.5;
-    final square = radius * radius - fromMiddle * fromMiddle;
-    return square <= 0 ? 0 : math.sqrt(square).roundToDouble();
+    if (hit) _draw(canvas, _sparkle, x, _drumY);
   }
 }
