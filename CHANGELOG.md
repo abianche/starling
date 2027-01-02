@@ -6,6 +6,18 @@ Each version is tagged per platform (`<version>+<build>-android`, `<version>+<bu
 
 ## Unreleased
 
+## [1.2.0] - 2027-01-02
+
+### Added
+- The room has a day and a night look.
+- Your pet moves on its own: it blinks, gestures, and moves its wings, tail and head feathers.
+- A cuddle is answered with a heart.
+- A grown pet becomes an Elder on day 25. When an Elder retires, a new generation starts from its egg.
+- The three minigames have new art.
+
+### Changed
+- The room reaches the edges of the screen, and the system bars stay readable over it.
+
 ## [1.1.0] - 2026-12-30
 
 ### Added
