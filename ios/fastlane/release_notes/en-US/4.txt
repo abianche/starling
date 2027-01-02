@@ -1,0 +1,8 @@
+Your creature now lives in a room with a day and a night look.
+• It moves on its own: it blinks, gestures, and moves its wings, tail and head feathers
+• A cuddle is answered with a heart
+• A grown creature becomes an Elder on day 25, and when it retires a new generation starts from its egg
+• The three minigames have new art
+• The room reaches the edges of the screen, and the system bars stay readable over it
+
+No account, no ads. Your creature lives on your device.
